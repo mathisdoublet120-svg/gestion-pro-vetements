@@ -121,7 +121,8 @@ export default function App() {
   const [tab, setTab] = useState('Accueil');
   const [stockSearch, setStockSearch] = useState('');
   const [salesPeriod, setSalesPeriod] = useState('Par mois');
-  const [analysisPeriod, setAnalysisPeriod] = useState('Mensuel');
+  const [salesPlatform, setSalesPlatform] = useState('Toutes');
+const [analysisPeriod, setAnalysisPeriod] = useState('Mensuel');
   const [productForm, setProductForm] = useState({
     name: '', brand: '', category: 'Haut', size: 'M', color: 'Noir',
     ref: '', season: 'Automne-hiver', qty: '1', buy: '0', sell: '0', supplier: ''
