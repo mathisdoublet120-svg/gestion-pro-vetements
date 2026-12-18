@@ -396,21 +396,35 @@ Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à 
             : seasonal.map(([key, amount]) => <Row key={key} title={key} detail="Chiffre d’affaires" amount={amount} />)}
         </Panel>
         <GoldButton title="＋  Ajouter une vente" onPress={() => setTab('Nouvelle vente')} />
-                <Panel title="HISTORIQUE DES VENTES">
-          <Segments
-            value={salesPlatform}
-            options={['Toutes', 'Vinted', 'Leboncoin', 'eBay', 'Autre']}
-            onChange={setSalesPlatform}
-          />
-          {filteredSales.length ? filteredSales.map(x =>
-            <Row
-              key={x.id}
-              title={`${x.product} ${x.brand || ''}`}
-              detail={`${x.date} · ${x.qty} × ${euro(x.price)} · taille ${x.size || '—'} · ${x.platform || 'Vinted'}`}
-              amount={x.qty * x.price}
-            />
-          ) : <Text style={styles.empty}>Aucune vente pour cette plateforme.</Text>}
-        </Panel>
+                
+<Panel title="HISTORIQUE DES VENTES">
+  <Segments
+    value={salesPlatform}
+    options={['Toutes', 'Vinted', 'Leboncoin', 'eBay', 'Autre']}
+    onChange={setSalesPlatform}
+  />
+
+  {filteredSales.length ? filteredSales.map(x =>
+    <View key={x.id} style={{ marginBottom: 14, padding: 10, backgroundColor: '#171717', borderRadius: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Row
+          title={`${x.product} ${x.brand || ''}`}
+          detail={`${x.date} · ${x.qty} × ${euro(x.price)} · taille ${x.size || '—'} · ${x.platform || 'Vinted'}`}
+          amount={x.qty * x.price}
+        />
+        <Text style={styles.empty}>
+          Marge estimée : {euro(x.qty * (x.price - x.cost) - x.fees)}
+        </Text>
+        <TouchableOpacity onPress={() => deleteSale(x)}>
+          <Text style={{ color: '#E57373', fontWeight: '800', marginTop: 8 }}>
+            Supprimer cette vente
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  ) : <Text style={styles.empty}>Aucune vente pour cette plateforme.</Text>}
+</Panel>
+
       </>}
 
       {tab === 'Nouvelle vente' && <>
