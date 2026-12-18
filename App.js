@@ -509,7 +509,9 @@ Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à 
       </>}
 
       {tab === 'Nouvelle vente' && <>
-        <Text style={styles.pageTitle}>Ajouter une vente</Text>
+        <Text style={styles.pageTitle}>
+  {editingSaleId ? 'Modifier une vente' : 'Ajouter une vente'}
+</Text>
         <Panel title="DÉTAILS DE LA VENTE">
           <ProductChips products={products} value={saleForm.productId} onChange={id => setSaleForm(x => ({ ...x, productId: id, price: String(products.find(p => p.id === id)?.sell ?? '') }))} />
           <Field label="Quantité vendue" value={saleForm.qty} onChange={v => setSF('qty', v)} keyboardType="numeric" />
