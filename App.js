@@ -436,7 +436,18 @@ const chartMonths = useMemo(() => {
       {tab === 'Analyse' && <>
         <View style={styles.screenIcon}>▥</View><Text style={styles.pageTitleCenter}>Analyse</Text>
         <Segments value={analysisPeriod} options={['Mensuel', 'Annuel']} onChange={setAnalysisPeriod} />
-        <Panel title={analysisPeriod === 'Mensuel' ? 'PERFORMANCE MENSUELLE' : 'PERFORMANCE ANNUELLE'}>
+        <Panel 
+        <Panel title="CHIFFRE D'AFFAIRES PAR PLATEFORME">
+          {salesByPlatform.length ? salesByPlatform.map(([platform, amount]) =>
+            <Row
+              key={platform}
+              title={platform}
+              detail="Chiffre d'affaires réalisé"
+              amount={amount}
+            />
+          ) : <Text style={styles.empty}>Aucune vente enregistrée.</Text>}
+        </Panel>
+title={analysisPeriod === 'Mensuel' ? 'PERFORMANCE MENSUELLE' : 'PERFORMANCE ANNUELLE'}>
           <BarChart items={chartMonths} />
           <View style={styles.totalBox}>
             <Text style={styles.totalTitle}>Total de l’activité</Text>
