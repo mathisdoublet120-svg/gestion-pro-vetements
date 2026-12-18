@@ -134,7 +134,8 @@ const [analysisPeriod, setAnalysisPeriod] = useState('Mensuel');
   fees: '0',
   platform: 'Vinted'
 });
-  const [purchaseForm, setPurchaseForm] = useState({ productId: '', qty: '1', cost: '', supplier: '' });
+  const [editingSaleId, setEditingSaleId] = useState(null);
+const [purchaseForm, setPurchaseForm] = useState({ productId: '', qty: '1', cost: '', supplier: '' });
   const [expenseForm, setExpenseForm] = useState({ label: '', amount: '0' });
 
   useEffect(() => {
