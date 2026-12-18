@@ -194,7 +194,14 @@ const chartMonths = useMemo(() => {
     });
     return Object.entries(result);
   }, [db.sales]);
-
+  const salesByPlatform = useMemo(() => {
+    const result = {};
+    db.sales.forEach(x => {
+      const platform = x.platform || 'Vinted';
+      result[platform] = (result[platform] || 0) + x.qty * x.price;
+    });
+    return Object.entries(result).sort((a, b) => b[1] - a[1]);
+  }, [db.sales]);
   const setPF = (k, v) => setProductForm(x => ({ ...x, [k]: v }));
   const setSF = (k, v) => setSaleForm(x => ({ ...x, [k]: v }));
   const setBF = (k, v) => setPurchaseForm(x => ({ ...x, [k]: v }));
