@@ -323,7 +323,13 @@ export default function App() {
           <Field label="Quantité vendue" value={saleForm.qty} onChange={v => setSF('qty', v)} keyboardType="numeric" />
           <Field label="Prix de vente unitaire (€)" value={saleForm.price} onChange={v => setSF('price', v)} keyboardType="decimal-pad" />
           <Field label="Frais de vente / plateforme (€)" value={saleForm.fees} onChange={v => setSF('fees', v)} keyboardType="decimal-pad" />
-          <GoldButton title="Valider la vente" onPress={addSale} />
+    <Text style={styles.label}>Plateforme de vente</Text>
+<Segments
+  value={saleForm.platform}
+  options={['Vinted', 'Leboncoin', 'eBay', 'Autre']}
+  onChange={v => setSF('platform', v)}
+/>      
+<GoldButton title="Valider la vente" onPress={addSale} />
         </Panel>
       </>}
 
