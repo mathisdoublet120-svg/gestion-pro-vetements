@@ -433,10 +433,27 @@ const chartMonths = useMemo(() => {
         </Panel>
       </>}
 
-      {tab === 'Analyse' && <>
-        <View style={styles.screenIcon}>▥</View><Text style={styles.pageTitleCenter}>Analyse</Text>
-        <Segments value={analysisPeriod} options={['Mensuel', 'Annuel']} onChange={setAnalysisPeriod} />
-        <Panel 
+            {tab === 'Analyse' && <>
+        <View style={styles.screenIcon}>▥</View>
+        <Text style={styles.pageTitleCenter}>Analyse</Text>
+
+        <Segments
+          value={analysisPeriod}
+          options={['Mensuel', 'Annuel']}
+          onChange={setAnalysisPeriod}
+        />
+
+        <Panel title={analysisPeriod === 'Mensuel' ? 'PERFORMANCE MENSUELLE' : 'PERFORMANCE ANNUELLE'}>
+          <BarChart items={chartMonths} />
+
+          <View style={styles.totalBox}>
+            <Text style={styles.totalTitle}>Total de l’activité</Text>
+            <Row title="Chiffre d’affaires" amount={revenue} />
+            <Row title="Achats fournisseurs" amount={purchasesTotal} accent={PURPLE} />
+            <Row title="Bénéfices nets estimés" amount={netProfit} accent={GREEN} />
+          </View>
+        </Panel>
+
         <Panel title="CHIFFRE D'AFFAIRES PAR PLATEFORME">
           {salesByPlatform.length ? salesByPlatform.map(([platform, amount]) =>
             <Row
@@ -447,17 +464,8 @@ const chartMonths = useMemo(() => {
             />
           ) : <Text style={styles.empty}>Aucune vente enregistrée.</Text>}
         </Panel>
-title={analysisPeriod === 'Mensuel' ? 'PERFORMANCE MENSUELLE' : 'PERFORMANCE ANNUELLE'}>
-          <BarChart items={chartMonths} />
-          <View style={styles.totalBox}>
-            <Text style={styles.totalTitle}>Total de l’activité</Text>
-            <Row title="Chiffre d’affaires" amount={revenue} />
-            <Row title="Achats fournisseurs" amount={purchasesTotal} accent={PURPLE} />
-            <Row title="Bénéfices nets estimés" amount={netProfit} accent={GREEN} />
-          </View>
-        </Panel>
-        <Panel title="FRAIS SUPPLÉMENTAIRES">
-          <Field label="Libellé (transport, emballage…)" value={expenseForm.label} onChange={v => setExpenseForm(x => ({ ...x, label: v }))} />
+                  <Panel title="FRAIS SUPPLÉMENTAIRES">
+<Field label="Libellé (transport, emballage…)" value={expenseForm.label} onChange={v => setExpenseForm(x => ({ ...x, label: v }))} />
           <Field label="Montant (€)" value={expenseForm.amount} onChange={v => setExpenseForm(x => ({ ...x, amount: v }))} keyboardType="decimal-pad" />
           <GoldButton title="Ajouter un frais" onPress={addExpense} />
           {db.expenses.map(x => <Row key={x.id} title={x.label} detail={x.date} amount={x.amount} />)}
