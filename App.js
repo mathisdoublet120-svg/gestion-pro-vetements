@@ -521,7 +521,10 @@ Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à 
   options={['Vinted', 'Leboncoin', 'eBay', 'Autre']}
   onChange={v => setSF('platform', v)}
 />      
-<GoldButton title="Valider la vente" onPress={addSale} />
+<GoldButton
+  title={editingSaleId ? 'Enregistrer les modifications' : 'Valider la vente'}
+  onPress={editingSaleId ? updateSale : addSale}
+/>
         </Panel>
       </>}
 
