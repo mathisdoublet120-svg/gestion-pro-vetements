@@ -283,6 +283,67 @@ Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à 
     setTab('Nouvelle vente');
   };
 
+  const updateSale = () => {
+    const oldSale = db.sales.find(x => x.id === editingSaleId);
+    const p = products.find(x => x.id === saleForm.productId);
+    const qty = val(saleForm.qty);
+    const price = val(saleForm.price);
+    const fees = val(saleForm.fees);
+
+    if (!oldSale || !p || qty <= 0) {
+      return Alert.alert('Erreur', 'Vérifie les informations de la vente.');
+    }
+
+    const available = p.qty + (p.id === oldSale.productId ? oldSale.qty : 0);
+
+    if (qty > available) {
+      return Alert.alert('Stock insuffisant', 'La quantité demandée dépasse le stock disponible.');
+    }
+
+    const updatedSale = {
+      ...oldSale,
+      productId: p.id,
+      product: p.name,
+      brand: p.brand,
+      size: p.size,
+      color: p.color,
+      qty,
+      price,
+      cost: p.buy,
+      fees,
+      platform: saleForm.platform || 'Vinted'
+    };
+
+    setDb(d => ({
+      ...d,
+      sales: d.sales.map(x => x.id === editingSaleId ? updatedSale : x),
+      products: d.products.map(item => {
+        if (item.id === oldSale.productId && item.id === p.id) {
+          return { ...item, qty: item.qty + oldSale.qty - qty };
+        }
+        if (item.id === oldSale.productId) {
+          return { ...item, qty: item.qty + oldSale.qty };
+        }
+        if (item.id === p.id) {
+          return { ...item, qty: item.qty - qty };
+        }
+        return item;
+      })
+    }));
+
+    setEditingSaleId(null);
+    setSaleForm({
+      productId: '',
+      qty: '1',
+      price: '',
+      fees: '0',
+      platform: 'Vinted'
+    });
+
+    setTab('Ventes');
+    Alert.alert('Vente modifiée', 'La vente et le stock ont été mis à jour.');
+  };
+
   const addPurchase = () => {
 
     const p = products.find(x => x.id === purchaseForm.productId);
