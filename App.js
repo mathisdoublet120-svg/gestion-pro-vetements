@@ -535,7 +535,12 @@ const cancelEditSale = () => {
 />      
 <GoldButton
   title={editingSaleId ? 'Enregistrer les modifications' : 'Valider la vente'}
-  onPress={editingSaleId ? updateSale : addSale}
+{editingSaleId && (
+  <GoldButton
+    title="Annuler la modification"
+    onPress={cancelEditSale}
+  />
+)}
 />
         </Panel>
       </>}
