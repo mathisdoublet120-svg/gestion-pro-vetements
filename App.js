@@ -126,7 +126,13 @@ export default function App() {
     name: '', brand: '', category: 'Haut', size: 'M', color: 'Noir',
     ref: '', season: 'Automne-hiver', qty: '1', buy: '0', sell: '0', supplier: ''
   });
-  const [saleForm, setSaleForm] = useState({ productId: '', qty: '1', price: '', fees: '0' });
+  const [saleForm, setSaleForm] = useState({
+  productId: '',
+  qty: '1',
+  price: '',
+  fees: '0',
+  platform: 'Vinted'
+});
   const [purchaseForm, setPurchaseForm] = useState({ productId: '', qty: '1', cost: '', supplier: '' });
   const [expenseForm, setExpenseForm] = useState({ label: '', amount: '0' });
 
