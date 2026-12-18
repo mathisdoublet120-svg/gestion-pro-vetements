@@ -445,7 +445,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: BG },
+  root: { flex: 1, backgroundColor: BG, paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 0 },
   loading: { color: GOLD, textAlign: 'center', marginTop: 40, fontWeight: '900', letterSpacing: 4 },
   topBar: { minHeight: 56, paddingHorizontal: 17, paddingTop: 7, paddingBottom: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: BORDER, backgroundColor: '#070707' },
   topBrand: { color: GOLD, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
