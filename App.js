@@ -298,6 +298,8 @@ const chartMonths = useMemo(() => {
       <View style={styles.topActions}><Text style={styles.topAction}>♧</Text><Text style={styles.topAction}>⚙</Text></View>
     </View>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      
+
       {tab === 'Accueil' && <>
         <View style={styles.hero}>
           <Text style={styles.hanger}>♧</Text>
@@ -305,29 +307,53 @@ const chartMonths = useMemo(() => {
           <Text style={styles.heroGold}>Vêtements</Text>
           <Text style={styles.heroCaption}>ACHAT · VENTE · PERFORMANCE</Text>
         </View>
-        <View style={styles.titleLine}><Text style={styles.pageTitle}>▮ Tableau de bord</Text><Text style={styles.periodPill}>Ce mois⌄</Text></View>
+
+        <View style={styles.titleLine}>
+          <Text style={styles.pageTitle}>▮ Tableau de bord</Text>
+          <Text style={styles.periodPill}>Vue globale</Text>
+        </View>
+
         <View style={styles.statGrid}>
           <StatCard icon="▣" label="Chiffre d’affaires" value={euro(revenue)} hint={`${db.sales.length} ventes`} />
           <StatCard icon="🛒" label="Ventes" value={String(soldQty)} hint="Articles vendus" green />
           <StatCard icon="♛" label="Bénéfices" value={euro(netProfit)} hint="Résultat estimé" />
         </View>
-        <TouchableOpacity style={styles.purchaseStrip} onPress={() => setTab('Achats')}>
-          <Text style={styles.purchaseIcon}>◉</Text><Text style={styles.purchaseText}>Dépenses (Achats)</Text>
-          <Text style={styles.purchaseValue}>{euro(purchasesTotal)}</Text><Text style={styles.chevron}>›</Text>
-        </TouchableOpacity>
+
+        <Panel title="PATRIMOINE COMMERCIAL">
+          <Row title="Valeur du stock restant" detail={`${stockQty} article(s) · ${products.length} référence(s)`} amount={stockValue} />
+          <Row title="Achats fournisseurs" detail="Total des achats enregistrés" amount={purchasesTotal} />
+          <Row title="Dépenses enregistrées" detail="Achats et frais" amount={purchasesTotal + otherExpenses} />
+        </Panel>
+
+        <Panel title="PERFORMANCES COMMERCIALES">
+          <Row title="Nombre de transactions" amount={db.sales.length} />
+          <Row title="Articles vendus" amount={soldQty} />
+          <Row title="Panier moyen" detail="Chiffre d’affaires moyen par vente" amount={db.sales.length ? revenue / db.sales.length : 0} />
+          <Row
+            title="Meilleure plateforme"
+            detail={salesByPlatform.length ? `${salesByPlatform[0][0]} · ${euro(salesByPlatform[0][1])} de CA` : "Aucune vente enregistrée"}
+          />
+        </Panel>
+
         <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
           <BarChart items={chartMonths} keys={['ca']} labels={['Chiffre d’affaires']} />
         </Panel>
+
         <View style={styles.quickGrid}>
           {[['＋', 'Achat', 'Achats'], ['🛒', 'Vente', 'Ventes'], ['⬡', 'Stock', 'Stock'], ['⇧', 'Export', 'Données']].map(([icon, label, dest]) =>
             <TouchableOpacity key={label} style={styles.quickCard} onPress={() => dest === 'Données' ? Alert.alert('Export', 'Retrouve les exports dans l’onglet Analyse.') : setTab(dest)}>
-              <Text style={styles.quickIcon}>{icon}</Text><Text style={styles.quickLabel}>{label}</Text>
-            </TouchableOpacity>)}
+              <Text style={styles.quickIcon}>{icon}</Text>
+              <Text style={styles.quickLabel}>{label}</Text>
+            </TouchableOpacity>
+          )}
         </View>
-        <Panel title="ACTIVITÉ RÉCENTE">
-          <Row title="Articles en stock" detail={`${stockQty} unité(s) · ${products.length} référence(s)`} amount={stockValue} />
-          <Row title="Ventes enregistrées" detail={`${db.sales.length} transaction(s)`} amount={revenue} />
-          <Row title="Bénéfice net estimé" detail="Après coût d’achat et frais" amount={netProfit} accent={GREEN} />
+
+        <Panel title="SYNTHÈSE FINANCIÈRE">
+          <Row title="Chiffre d’affaires" amount={revenue} />
+          <Row title="Achats fournisseurs" amount={purchasesTotal} />
+          <Row title="Frais de vente" amount={saleFees} />
+          <Row title="Autres frais" amount={otherExpenses} />
+          <Row title="Bénéfice net estimé" detail="Après coûts et frais enregistrés" amount={netProfit} accent={GREEN} />
         </Panel>
       </>}
 
