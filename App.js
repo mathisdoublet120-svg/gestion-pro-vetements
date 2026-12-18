@@ -221,7 +221,13 @@ export default function App() {
   platform: saleForm.platform || 'Vinted'
 };
     setDb(d => ({ ...d, sales: [sale, ...d.sales], products: d.products.map(x => x.id === p.id ? { ...x, qty: x.qty - qty } : x) }));
-    setSaleForm({ productId: '', qty: '1', price: '', fees: '0' });
+    setSaleForm({
+  productId: '',
+  qty: '1',
+  price: '',
+  fees: '0',
+  platform: 'Vinted'
+});
     Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à jour.');
   };
   const addPurchase = () => {
