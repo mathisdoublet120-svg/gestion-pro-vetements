@@ -428,7 +428,14 @@ Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à 
         <Text style={styles.empty}>
           Marge estimée : {euro(x.qty * (x.price - x.cost) - x.fees)}
         </Text>
-        <TouchableOpacity onPress={() => deleteSale(x)}>
+        
+        <TouchableOpacity onPress={() => startEditSale(x)}>
+          <Text style={{ color: '#D6B36A', fontWeight: '800', marginTop: 8 }}>
+            Modifier cette vente
+          </Text>
+        </TouchableOpacity>
+
+<TouchableOpacity onPress={() => deleteSale(x)}>
           <Text style={{ color: '#E57373', fontWeight: '800', marginTop: 8 }}>
             Supprimer cette vente
           </Text>
