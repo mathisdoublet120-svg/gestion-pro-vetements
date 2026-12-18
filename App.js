@@ -300,7 +300,7 @@ const cancelEditSale = () => {
     const price = val(saleForm.price);
     const fees = val(saleForm.fees);
 
-    if (!oldSale || !p || qty <= 0) {
+   if (!oldSale || !p || qty <= 0 || price <= 0 || fees < 0) {
       return Alert.alert('Erreur', 'Vérifie les informations de la vente.');
     }
 
