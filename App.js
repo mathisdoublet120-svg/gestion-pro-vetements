@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
   helper: { color: '#AAA397', fontSize: 11, lineHeight: 17, marginBottom: 10 },
   totalBox: { marginTop: 12, padding: 10, backgroundColor: '#090909', borderRadius: 12, borderWidth: 1, borderColor: '#332A18' },
   totalTitle: { color: GOLD_LIGHT, fontSize: 12, fontWeight: '900', marginBottom: 5 },
-  bottomNav: { minHeight: 59, flexDirection: 'row', backgroundColor: '#080808', borderTopWidth: 1, borderColor: '#6A501D', paddingTop: 7, paddingBottom: 5, justifyContent: 'space-around' },
+  bottomNav: { minHeight: 85, flexDirection: 'row', backgroundColor: '#080808', borderTopWidth: 1, borderColor: '#6A501D', paddingTop: 7, paddingBottom: 30, justifyContent: 'space-around' },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   navIcon: { color: '#B7B2A8', fontSize: 19 },
   navLabel: { color: '#B7B2A8', fontSize: 9, marginTop: 3 },
