@@ -206,7 +206,20 @@ export default function App() {
     const p = products.find(x => x.id === saleForm.productId);
     const qty = val(saleForm.qty), price = val(saleForm.price || p?.sell), fees = val(saleForm.fees);
     if (!p || qty <= 0 || qty > p.qty) return Alert.alert('Stock insuffisant', 'Choisis un article disponible et une quantité valide.');
-    const sale = { id: uid(), date: today(), productId: p.id, product: p.name, brand: p.brand, size: p.size, color: p.color, qty, price, cost: p.buy, fees };
+    const sale = {
+  id: uid(),
+  date: today(),
+  productId: p.id,
+  product: p.name,
+  brand: p.brand,
+  size: p.size,
+  color: p.color,
+  qty,
+  price,
+  cost: p.buy,
+  fees,
+  platform: saleForm.platform || 'Vinted'
+};
     setDb(d => ({ ...d, sales: [sale, ...d.sales], products: d.products.map(x => x.id === p.id ? { ...x, qty: x.qty - qty } : x) }));
     setSaleForm({ productId: '', qty: '1', price: '', fees: '0' });
     Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à jour.');
