@@ -240,9 +240,38 @@ const chartMonths = useMemo(() => {
   fees: '0',
   platform: 'Vinted'
 });
-    Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à jour.');
+   
+Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à jour.');
   };
+
+  const deleteSale = (sale) => {
+    Alert.alert(
+      'Supprimer cette vente ?',
+      'La quantité vendue sera remise dans le stock.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Supprimer',
+          style: 'destructive',
+          onPress: () => {
+            setDb(d => ({
+              ...d,
+              sales: d.sales.filter(x => x.id !== sale.id),
+              products: d.products.map(p =>
+                p.id === sale.productId
+                  ? { ...p, qty: p.qty + sale.qty }
+                  : p
+              )
+            }));
+            Alert.alert('Vente supprimée', 'Le stock a été restauré.');
+          }
+        }
+      ]
+    );
+  };
+
   const addPurchase = () => {
+
     const p = products.find(x => x.id === purchaseForm.productId);
     const qty = val(purchaseForm.qty), cost = val(purchaseForm.cost || p?.buy);
     if (!p || qty <= 0) return Alert.alert('Erreur', 'Choisis un vêtement et une quantité valide.');
