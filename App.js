@@ -167,7 +167,11 @@ const [analysisPeriod, setAnalysisPeriod] = useState('Mensuel');
     db.sales.forEach(x => { const key = x.date.slice(0, 7); map[key] = (map[key] || 0) + x.qty * x.price; });
     return Object.entries(map).sort((a, b) => b[0].localeCompare(a[0]));
   }, [db.sales]);
-  const chartMonths = useMemo(() => {
+    const filteredSales = useMemo(() => {
+    if (salesPlatform === 'Toutes') return db.sales;
+    return db.sales.filter(x => (x.platform || 'Vinted') === salesPlatform);
+  }, [db.sales, salesPlatform]);
+const chartMonths = useMemo(() => {
     const now = new Date();
     return Array.from({ length: 4 }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - 3 + i, 1);
