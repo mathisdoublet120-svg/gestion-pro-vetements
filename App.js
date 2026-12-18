@@ -330,7 +330,7 @@ export default function App() {
         </Panel>
         <GoldButton title="＋  Ajouter une vente" onPress={() => setTab('Nouvelle vente')} />
         <Panel title="HISTORIQUE DES VENTES">
-          {db.sales.length ? db.sales.map(x => <Row key={x.id} title={`${x.product} ${x.brand || ''}`} detail={`${x.date} · ${x.qty} × ${euro(x.price)} · taille ${x.size || '—'}`} amount={x.qty * x.price} />)
+          {db.sales.length ? db.sales.map(x => <Row key={x.id} title={`${x.product} ${x.brand || ''}`} detail={`${x.date} · ${x.qty} × ${euro(x.price)} · taille ${x.size || '—'} · ${x.platform || 'Vinted'}`} amount={x.qty * x.price} />)
             : <Text style={styles.empty}>Les ventes apparaîtront ici.</Text>}
         </Panel>
       </>}
