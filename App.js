@@ -271,6 +271,18 @@ Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à 
     );
   };
 
+  const startEditSale = (sale) => {
+    setEditingSaleId(sale.id);
+    setSaleForm({
+      productId: sale.productId,
+      qty: String(sale.qty),
+      price: String(sale.price),
+      fees: String(sale.fees || 0),
+      platform: sale.platform || 'Vinted'
+    });
+    setTab('Nouvelle vente');
+  };
+
   const addPurchase = () => {
 
     const p = products.find(x => x.id === purchaseForm.productId);
