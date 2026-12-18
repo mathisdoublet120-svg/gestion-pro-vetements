@@ -282,7 +282,17 @@ Alert.alert('Vente enregistrée', 'Le stock et les indicateurs ont été mis à 
     });
     setTab('Nouvelle vente');
   };
-
+const cancelEditSale = () => {
+  setEditingSaleId(null);
+  setSaleForm({
+    productId: '',
+    qty: '1',
+    price: '',
+    fees: '0',
+    platform: 'Vinted'
+  });
+  setTab('Ventes');
+};
   const updateSale = () => {
     const oldSale = db.sales.find(x => x.id === editingSaleId);
     const p = products.find(x => x.id === saleForm.productId);
