@@ -205,7 +205,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [period, setPeriod] = useState('Mensuel');
   const [salesPlatform, setSalesPlatform] = useState('Toutes');
-
+const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const [productForm, setProductForm] = useState({
     name: '',
     brand: '',
@@ -380,6 +380,48 @@ export default function App() {
   const filteredSales = sales.filter(s =>
     salesPlatform === 'Toutes' || (s.platform || 'Vinted') === salesPlatform
   );
+
+const salesGroups = useMemo(() => {
+  const groups = {};
+
+  filteredSales.forEach(s => {
+    const date = s.date || today();
+    const month = Number(date.slice(5, 7));
+    const year = date.slice(0, 4);
+
+    const key = salesPeriod === 'Par mois'
+      ? date.slice(0, 7)
+      : year + '-' + (
+          month >= 3 && month <= 8
+            ? 'Printemps-été'
+            : 'Automne-hiver'
+        );
+
+    if (!groups[key]) {
+      groups[key] = {
+        key,
+        label: salesPeriod === 'Par mois'
+          ? new Date(Number(year), month - 1, 1)
+              .toLocaleDateString('fr-FR', {
+                month: 'long',
+                year: 'numeric'
+              })
+          : key.replace(year + '-', '') + ' ' + year,
+        count: 0,
+        revenue: 0,
+        items: []
+      };
+    }
+
+    groups[key].count += 1;
+    groups[key].revenue += val(s.qty) * val(s.price);
+    groups[key].items.push(s);
+  });
+
+  return Object.values(groups).sort((a, b) =>
+    b.key.localeCompare(a.key)
+  );
+}, [filteredSales, salesPeriod]);
 
   const resetProductForm = () => {
     setEditingProductId(null);
