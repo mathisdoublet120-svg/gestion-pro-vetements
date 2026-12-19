@@ -1034,49 +1034,73 @@ const salesGroups = useMemo(() => {
           </Panel>
         </>}
 
-        {tab === 'Ventes' && <>
-          <Text style={styles.pageTitle}>Mes ventes</Text>
-          <View style={styles.statGrid}>
-            <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-            <Stat label="Bénéfice estimé" value={euro(netProfit)} color={GREEN} />
-          </View>
-          <Segments
-            value={salesPlatform}
-            options={['Toutes', 'Vinted', 'Leboncoin', 'eBay', 'Autre']}
-            onChange={setSalesPlatform}
-          />
-          <Button title="＋ Ajouter une vente" onPress={() => {
-            setEditingSaleId(null);
-            setSaleForm({
-              productId: '', qty: '1', price: '', fees: '0',
-              platform: 'Vinted', customer: ''
-            });
-            setTab('Nouvelle vente');
-          }} />
+        
+{tab === 'Ventes' && <>
+  <Text style={styles.pageTitle}>🛒 Ventes</Text>
 
-          <Panel title="HISTORIQUE DES VENTES">
-            {filteredSales.length ? filteredSales.map(s => (
-              <View key={s.id} style={styles.itemCard}>
-                <Row
-                  title={`${s.product || 'Article'} ${s.brand || ''}`}
-                  detail={`${s.date} · ${s.qty} unité(s) · ${s.platform || 'Vinted'}`}
-                  amount={val(s.qty) * val(s.price)}
-                />
-                <Text style={styles.hint}>
-                  Marge estimée : {euro(val(s.qty) * (val(s.price) - val(s.cost)) - val(s.fees))}
-                </Text>
-                <View style={styles.inlineButtons}>
-                  <TouchableOpacity onPress={() => startEditSale(s)}>
-                    <Text style={styles.actionText}>Modifier</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => deleteSale(s)}>
-                    <Text style={styles.deleteText}>Supprimer</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )) : <Text style={styles.empty}>Aucune vente enregistrée.</Text>}
-          </Panel>
-        </>}
+  <Segments
+    value={salesPeriod}
+    options={['Par mois', 'Par saison']}
+    onChange={setSalesPeriod}
+  />
+
+  <View style={styles.statGrid}>
+    <Stat label="Chiffre d'affaires" value={euro(revenue)} />
+    <Stat label="Bénéfice estimé" value={euro(netProfit)} color={GREEN} />
+  </View>
+
+  <Segments
+    value={salesPlatform}
+    options={['Toutes', 'Vinted', 'Leboncoin', 'eBay', 'Autre']}
+    onChange={setSalesPlatform}
+  />
+
+  <Button title="＋ Ajouter une vente" onPress={() => {
+    setEditingSaleId(null);
+    setSaleForm({
+      productId: '', qty: '1', price: '', fees: '0',
+      platform: 'Vinted', customer: ''
+    });
+    setTab('Nouvelle vente');
+  }} />
+
+  {salesGroups.length ? salesGroups.map(group => (
+    <Panel key={group.key} title={group.label.toUpperCase()}>
+      <Row
+        title={`${group.count} vente(s)`}
+        amount={group.revenue}
+      />
+
+      {group.items.map(s => (
+        <View key={s.id} style={styles.itemCard}>
+          <Row
+            title={`${s.product || 'Article'} ${s.brand || ''}`}
+            detail={`${s.date} · ${s.qty} unité(s) · ${s.platform || 'Vinted'}`}
+            amount={val(s.qty) * val(s.price)}
+          />
+          <Text style={styles.hint}>
+            Marge estimée : {euro(
+              val(s.qty) * (val(s.price) - val(s.cost)) - val(s.fees)
+            )}
+          </Text>
+          <View style={styles.inlineButtons}>
+            <TouchableOpacity onPress={() => startEditSale(s)}>
+              <Text style={styles.actionText}>Modifier</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => deleteSale(s)}>
+              <Text style={styles.deleteText}>Supprimer</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ))}
+    </Panel>
+  )) : (
+    <Panel title="HISTORIQUE DES VENTES">
+      <Text style={styles.empty}>Aucune vente enregistrée.</Text>
+    </Panel>
+  )}
+</>}
+
 
         {tab === 'Nouvelle vente' && <>
           <Text style={styles.pageTitle}>
