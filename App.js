@@ -811,61 +811,106 @@ export default function App() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {tab === 'Accueil' && <>
-          <View style={styles.hero}>
-            <Text style={styles.heroTitle}>Gestion Pro</Text>
-            <Text style={styles.heroGold}>Vêtements</Text>
-            <Text style={styles.heroSubtitle}>VOTRE ACTIVITÉ EN UN COUP D’ŒIL</Text>
-          </View>
+        
+{tab === 'Accueil' && <>
+  <View style={styles.hero}>
+    <Text style={{ color: GOLD, fontSize: 54 }}>♧</Text>
+    <Text style={styles.heroTitle}>Gestion Pro</Text>
+    <Text style={styles.heroGold}>Vêtements</Text>
+    <Text style={styles.heroSubtitle}>
+      VOTRE ACTIVITÉ EN UN COUP D’ŒIL
+    </Text>
+  </View>
 
-          <Text style={styles.pageTitle}>Tableau de bord</Text>
+  <Text style={styles.pageTitle}>📊 Tableau de bord</Text>
 
-          <View style={styles.statGrid}>
-            <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-            <Stat label="Bénéfice estimé" value={euro(netProfit)} color={GREEN} />
-          </View>
-          <View style={styles.statGrid}>
-            <Stat label="Articles en stock" value={stockQty} />
-            <Stat label="Articles vendus" value={soldQty} color={PURPLE} />
-          </View>
+  <View style={styles.statGrid}>
+    <Stat label="Chiffre d’affaires" value={euro(revenue)} />
+    <Stat label="Ventes" value={sales.length} color={GREEN} />
+    <Stat label="Bénéfices" value={euro(netProfit)} color={GREEN} />
+  </View>
 
-          <Panel title="PATRIMOINE COMMERCIAL">
-            <Row title="Valeur du stock restant" detail={`${products.length} références`} amount={stockValue} />
-            <Row title="Achats fournisseurs" amount={purchasesTotal} />
-            <Row title="Dépenses supplémentaires" amount={otherExpenses} />
-          </Panel>
+  <Panel title="DÉPENSES">
+    <Row
+      title="Dépenses (Achats)"
+      amount={purchasesTotal}
+      onPress={() => setTab('Achats')}
+    />
+  </Panel>
 
-          <Panel title="PERFORMANCES">
-            <Row title="Nombre de ventes" amount={sales.length} />
-            <Row title="Panier moyen" amount={sales.length ? revenue / sales.length : 0} />
-            <Row title="Marge brute" amount={revenue - cogs} color={GREEN} />
-            <Row title="Frais de vente" amount={saleFees} />
-            <Row title="Résultat net estimé" amount={netProfit} color={GREEN} />
-          </Panel>
+  <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
+    <Chart
+      items={monthlyData}
+      keys={['ca']}
+      labels={['Chiffre d’affaires']}
+    />
+  </Panel>
 
-          <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
-            <Chart items={monthlyData} keys={['ca']} labels={['Chiffre d’affaires']} />
-          </Panel>
+  <Panel title="PATRIMOINE COMMERCIAL">
+    <Row
+      title="Valeur du stock restant"
+      detail={`${products.length} références`}
+      amount={stockValue}
+    />
+    <Row title="Articles en stock" amount={stockQty} />
+    <Row title="Articles vendus" amount={soldQty} />
+    <Row title="Achats fournisseurs" amount={purchasesTotal} />
+    <Row title="Dépenses supplémentaires" amount={otherExpenses} />
+  </Panel>
 
-          <Panel title="MEILLEURE PLATEFORME">
-            {platformStats.length
-              ? <Row
-                  title={platformStats[0].name}
-                  detail={`${platformStats[0].transactions} transaction(s)`}
-                  amount={platformStats[0].revenue}
-                />
-              : <Text style={styles.empty}>Aucune vente enregistrée.</Text>}
-          </Panel>
+  <Panel title="ACTIONS RAPIDES">
+    <View style={styles.statGrid}>
+      <TouchableOpacity
+        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
+        onPress={() => setTab('Nouvel achat')}
+      >
+        <Text style={styles.buttonText}>＋ Achat</Text>
+      </TouchableOpacity>
 
-          <Button title="＋ Ajouter un article" onPress={() => {
-            resetProductForm();
-            setTab('Nouvel article');
-          }} />
-          <Button title="＋ Enregistrer une vente" onPress={() => {
-            setEditingSaleId(null);
-            setTab('Nouvelle vente');
-          }} secondary />
-        </>}
+      <TouchableOpacity
+        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
+        onPress={() => {
+          setEditingSaleId(null);
+          setSaleForm({
+            productId: '', qty: '1', price: '', fees: '0',
+            platform: 'Vinted', customer: ''
+          });
+          setTab('Nouvelle vente');
+        }}
+      >
+        <Text style={styles.buttonText}>＋ Vente</Text>
+      </TouchableOpacity>
+    </View>
+
+    <View style={styles.statGrid}>
+      <TouchableOpacity
+        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
+        onPress={() => setTab('Stock')}
+      >
+        <Text style={styles.buttonText}>□ Stock</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
+        onPress={exportJSON}
+      >
+        <Text style={styles.buttonText}>↑ Export</Text>
+      </TouchableOpacity>
+    </View>
+  </Panel>
+
+  <Panel title="MEILLEURE PLATEFORME">
+    {platformStats.length
+      ? <Row
+          title={platformStats[0].name}
+          detail={`${platformStats[0].transactions} transaction(s)`}
+          amount={platformStats[0].revenue}
+        />
+      : <Text style={styles.empty}>
+          Aucune vente enregistrée.
+        </Text>}
+  </Panel>
+</>}
 
         {tab === 'Stock' && <>
           <Text style={styles.pageTitle}>Mon stock</Text>
