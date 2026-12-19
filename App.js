@@ -1190,192 +1190,229 @@ export default function App() {
   );
 }
 
+
+    
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: BG,
+    backgroundColor: '#080808',
     paddingTop: Platform.OS === 'android'
       ? StatusBar.currentHeight || 24 : 0
   },
   loading: {
-    color: GOLD,
+    color: '#E8C477',
     textAlign: 'center',
     marginTop: 40,
     fontWeight: '900',
     letterSpacing: 4
   },
   topBar: {
-    minHeight: 58,
-    paddingHorizontal: 17,
+    minHeight: 68,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderColor: '#403526',
-    backgroundColor: '#141414'
+    borderColor: '#70552B',
+    backgroundColor: '#101010',
+    elevation: 8
   },
   brand: {
-    color: GOLD,
-    fontSize: 14,
+    color: '#F0CF83',
+    fontSize: 15,
     fontWeight: '900',
-    letterSpacing: 3
+    letterSpacing: 2.5
   },
   subtitle: {
-    color: '#AFA99D',
+    color: '#A99B7E',
     fontSize: 8,
-    letterSpacing: 1.4,
-    marginTop: 4
+    letterSpacing: 1.5,
+    marginTop: 5
   },
   topIcon: {
-    color: GOLD,
-    fontSize: 26
+    color: '#EBC779',
+    fontSize: 30,
+    textShadowColor: '#B88636',
+    textShadowRadius: 12
   },
   content: {
-    padding: 14,
-    paddingBottom: 30
+    padding: 15,
+    paddingBottom: 35
   },
   hero: {
     alignItems: 'center',
-    paddingVertical: 25,
-    marginBottom: 12,
-    borderBottomWidth: 1,
-    borderColor: '#403526'
+    paddingVertical: 30,
+    marginBottom: 17,
+    backgroundColor: '#12100C',
+    borderWidth: 1,
+    borderColor: '#74582D',
+    borderRadius: 22,
+    marginTop: 4,
+    elevation: 7,
+    shadowColor: '#D5A94F',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.22,
+    shadowRadius: 13
   },
   heroTitle: {
     color: '#FFFFFF',
     fontSize: 32,
-    fontWeight: '900'
+    fontWeight: '900',
+    letterSpacing: 1
   },
   heroGold: {
-    color: GOLD,
-    fontSize: 29,
-    fontWeight: '800',
-    fontStyle: 'italic'
+    color: '#EBC779',
+    fontSize: 30,
+    fontWeight: '900',
+    fontStyle: 'italic',
+    textShadowColor: '#9B6C25',
+    textShadowRadius: 12
   },
   heroSubtitle: {
-    color: '#AAA08D',
+    color: '#B5A27D',
     fontSize: 8,
     letterSpacing: 2,
-    marginTop: 8
+    marginTop: 10
   },
   pageTitle: {
     color: '#FFFFFF',
     fontSize: 23,
     fontWeight: '900',
-    marginBottom: 15
+    marginBottom: 16,
+    letterSpacing: 0.3
   },
   statGrid: {
     flexDirection: 'row',
-    gap: 9,
-    marginBottom: 10
+    gap: 10,
+    marginBottom: 11
   },
   stat: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: '#201C16',
+    backgroundColor: '#17140F',
     borderWidth: 1,
-    borderColor: '#625034',
-    borderRadius: 15,
-    padding: 12,
-    minHeight: 91,
-    justifyContent: 'center'
+    borderColor: '#806334',
+    borderRadius: 17,
+    padding: 14,
+    minHeight: 100,
+    justifyContent: 'center',
+    elevation: 5,
+    shadowColor: '#D6AD60',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8
   },
   statLabel: {
-    color: '#C9C1B3',
-    fontSize: 10
+    color: '#D0C4AA',
+    fontSize: 10,
+    fontWeight: '600'
   },
   statValue: {
-    fontSize: 17,
+    color: '#F2D18B',
+    fontSize: 19,
     fontWeight: '900',
-    marginTop: 7
+    marginTop: 9
   },
   hint: {
-    color: '#A9A295',
+    color: '#B0A58F',
     fontSize: 10,
-    marginTop: 5
+    marginTop: 6
   },
   panel: {
-    backgroundColor: PANEL,
-    borderRadius: 15,
+    backgroundColor: '#121212',
+    borderRadius: 17,
     borderWidth: 1,
-    borderColor: '#403526',
-    padding: 13,
-    marginBottom: 13
+    borderColor: '#514127',
+    padding: 15,
+    marginBottom: 14,
+    elevation: 4,
+    shadowColor: '#B88A42',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.10,
+    shadowRadius: 7
   },
   panelTitle: {
-    color: GOLD_LIGHT,
+    color: '#EBC779',
     fontSize: 11,
     fontWeight: '900',
-    letterSpacing: 0.8,
-    marginBottom: 10
+    letterSpacing: 1.1,
+    marginBottom: 12
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 11,
+    paddingVertical: 12,
     borderTopWidth: 1,
-    borderColor: '#302B24',
+    borderColor: '#29251D',
     gap: 8
   },
   rowTitle: {
-    color: '#F6F1E8',
+    color: '#F5F0E7',
     fontSize: 12,
     fontWeight: '700'
   },
   rowDetail: {
-    color: '#AAA397',
+    color: '#AAA08E',
     fontSize: 10,
     marginTop: 4
   },
   rowAmount: {
+    color: '#EBC779',
     fontSize: 12,
     fontWeight: '900'
   },
   arrow: {
-    color: GOLD,
+    color: '#EBC779',
     fontSize: 20
   },
   button: {
-    backgroundColor: GOLD,
+    backgroundColor: '#D9B66D',
     borderRadius: 25,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingVertical: 15,
+    paddingHorizontal: 17,
     alignItems: 'center',
-    marginVertical: 6
+    marginVertical: 7,
+    elevation: 4,
+    shadowColor: '#D9B66D',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.20,
+    shadowRadius: 7
   },
   buttonText: {
-    color: '#17130C',
+    color: '#17120A',
     fontSize: 12,
-    fontWeight: '900'
+    fontWeight: '900',
+    letterSpacing: 0.5
   },
   buttonSecondary: {
-    backgroundColor: '#292319',
+    backgroundColor: '#211B11',
     borderWidth: 1,
-    borderColor: '#79613B'
+    borderColor: '#A17B3C'
   },
   buttonSecondaryText: {
-    color: GOLD_LIGHT
+    color: '#F0D69E'
   },
   buttonDanger: {
     backgroundColor: '#572727'
   },
   field: {
-    marginBottom: 12,
+    marginBottom: 13,
     flex: 1
   },
   label: {
-    color: '#D8CDAF',
+    color: '#D8C69F',
     fontSize: 10,
-    marginBottom: 6
+    fontWeight: '700',
+    marginBottom: 7
   },
   input: {
-    backgroundColor: '#101010',
+    backgroundColor: '#0A0A0A',
     borderWidth: 1,
-    borderColor: '#594A35',
-    borderRadius: 10,
+    borderColor: '#69532F',
+    borderRadius: 12,
     color: '#FFFFFF',
-    paddingHorizontal: 11,
-    paddingVertical: 11,
+    paddingHorizontal: 13,
+    paddingVertical: 13,
     fontSize: 13,
     marginBottom: 10
   },
@@ -1385,36 +1422,38 @@ const styles = StyleSheet.create({
   },
   segments: {
     flexDirection: 'row',
-    backgroundColor: '#111111',
-    borderRadius: 24,
+    backgroundColor: '#0B0B0B',
+    borderRadius: 25,
     borderWidth: 1,
-    borderColor: '#4C4335',
-    padding: 3,
-    marginBottom: 13
+    borderColor: '#65502E',
+    padding: 4,
+    marginBottom: 14
   },
   segment: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 11,
     alignItems: 'center',
     borderRadius: 22
   },
   segmentActive: {
-    backgroundColor: GOLD
+    backgroundColor: '#D9B66D',
+    elevation: 3
   },
   segmentText: {
-    color: '#EEE8D9',
+    color: '#E8DFCD',
     fontSize: 10,
     fontWeight: '700'
   },
   segmentTextActive: {
-    color: '#17130C'
+    color: '#17120A',
+    fontWeight: '900'
   },
   chart: {
-    minHeight: 175,
-    paddingTop: 8
+    minHeight: 180,
+    paddingTop: 10
   },
   chartBars: {
-    height: 135,
+    height: 140,
     flexDirection: 'row',
     alignItems: 'stretch',
     justifyContent: 'space-around'
@@ -1433,80 +1472,86 @@ const styles = StyleSheet.create({
   chartLabel: {
     color: '#D5CEBD',
     fontSize: 9,
-    marginTop: 6
+    marginTop: 7
   },
   legend: {
     flexDirection: 'row',
     justifyContent: 'center',
     flexWrap: 'wrap',
     gap: 12,
-    marginTop: 10
+    marginTop: 11
   },
   legendText: {
-    color: '#BDB6A7',
+    color: '#C6BDAA',
     fontSize: 9
   },
   empty: {
-    color: '#AFA797',
+    color: '#B9AE9B',
     fontSize: 11,
-    paddingVertical: 12,
-    lineHeight: 17
+    paddingVertical: 13,
+    lineHeight: 18
   },
   itemCard: {
-    backgroundColor: '#151515',
-    borderRadius: 10,
-    padding: 8,
-    marginBottom: 9
+    backgroundColor: '#171717',
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#4C3D26',
+    padding: 11,
+    marginBottom: 10
   },
   inlineButtons: {
     flexDirection: 'row',
     gap: 22,
-    paddingVertical: 8
+    paddingVertical: 9
   },
   actionText: {
-    color: GOLD,
-    fontWeight: '800',
+    color: '#EBC779',
+    fontWeight: '900',
     fontSize: 11
   },
   deleteText: {
-    color: RED,
+    color: '#F08080',
     fontWeight: '800',
     fontSize: 11,
-    paddingVertical: 7
+    paddingVertical: 8
   },
   platformCard: {
-    backgroundColor: '#151515',
-    borderRadius: 10,
-    paddingHorizontal: 9,
-    marginBottom: 10
+    backgroundColor: '#171717',
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#493B27',
+    paddingHorizontal: 10,
+    marginBottom: 11
   },
   chip: {
-    paddingHorizontal: 11,
-    paddingVertical: 9,
-    backgroundColor: '#292319',
-    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: '#211B11',
+    borderRadius: 20,
     marginRight: 7,
     borderWidth: 1,
-    borderColor: '#655020',
+    borderColor: '#806334',
     marginBottom: 8
   },
   chipActive: {
-    backgroundColor: '#51401F',
-    borderColor: GOLD
+    backgroundColor: '#5B4520',
+    borderColor: '#F0CF83'
   },
   chipText: {
     color: '#FFF0C8',
-    fontSize: 10
+    fontSize: 10,
+    fontWeight: '700'
   },
   bottomNav: {
-    minHeight: 70,
+    minHeight: 73,
     flexDirection: 'row',
-    backgroundColor: '#141414',
+    backgroundColor: '#101010',
     borderTopWidth: 1,
-    borderColor: '#625034',
-    paddingTop: 8,
+    borderColor: '#806334',
+    paddingTop: 9,
     paddingBottom: Platform.OS === 'android' ? 12 : 20,
-    justifyContent: 'space-around'
+    justifyContent: 'space-around',
+    elevation: 12
   },
   navItem: {
     flex: 1,
@@ -1515,15 +1560,18 @@ const styles = StyleSheet.create({
   },
   navIcon: {
     color: '#A9A295',
-    fontSize: 18
+    fontSize: 19
   },
   navLabel: {
     color: '#A9A295',
     fontSize: 8,
-    marginTop: 4
+    marginTop: 5,
+    fontWeight: '700'
   },
   navSelected: {
-    color: GOLD,
-    fontWeight: '900'
+    color: '#F0CF83',
+    fontWeight: '900',
+    textShadowColor: '#B88636',
+    textShadowRadius: 8
   }
 });
