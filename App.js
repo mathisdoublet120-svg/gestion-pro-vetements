@@ -1201,48 +1201,81 @@ const salesGroups = useMemo(() => {
           </Panel>
         </>}
 
-        {tab === 'Analyse' && <>
-          <Text style={styles.pageTitle}>Analyse commerciale</Text>
-          <Segments
-            value={period}
-            options={['Mensuel', 'Annuel']}
-            onChange={setPeriod}
-          />
-          <Panel title={`PERFORMANCE ${period.toUpperCase()}`}>
-            <Chart items={chartData} />
-            <Row title="Chiffre d’affaires total" amount={revenue} />
-            <Row title="Coût des articles vendus" amount={cogs} />
-            <Row title="Bénéfice net estimé" amount={netProfit} color={GREEN} />
-          </Panel>
+        
+{tab === 'Analyse' && <>
+  <Text style={styles.pageTitle}>📊 Analyse</Text>
+  <Text style={styles.hint}>
+    PILOTAGE ET PERFORMANCE DE TON ACTIVITÉ
+  </Text>
 
-          <Panel title="CHIFFRE D’AFFAIRES PAR PLATEFORME">
-            {platformStats.length ? platformStats.map(p => (
-              <View key={p.name} style={styles.platformCard}>
-                <Row title={p.name} amount={p.revenue} />
-                <Row title="Transactions" amount={p.transactions} />
-                <Row title="Articles vendus" amount={p.units} />
-                <Row title="Frais de plateforme" amount={p.fees} />
-                <Row title="Bénéfice estimé" amount={p.profit} color={GREEN} />
-              </View>
-            )) : <Text style={styles.empty}>Aucune vente enregistrée.</Text>}
-          </Panel>
+  <Segments
+    value={period}
+    options={['Mensuel', 'Annuel']}
+    onChange={setPeriod}
+  />
 
-          <Panel title="FRAIS SUPPLÉMENTAIRES">
-            <Field label="Libellé" value={expenseForm.label} onChange={v => setExpenseForm(x => ({ ...x, label: v }))} />
-            <Field label="Montant (€)" value={expenseForm.amount} onChange={v => setExpenseForm(x => ({ ...x, amount: v }))} keyboardType="decimal-pad" />
-            <Button title="Ajouter un frais" onPress={addExpense} />
-            {expenses.map(x => (
-              <Row key={x.id} title={x.label} detail={x.date} amount={x.amount} />
-            ))}
-          </Panel>
+  <View style={styles.statGrid}>
+    <Stat label="Chiffre d'affaires" value={euro(revenue)} />
+    <Stat label="Achats" value={euro(purchasesTotal)} color={PURPLE} />
+    <Stat label="Bénéfice net" value={euro(netProfit)} color={GREEN} />
+  </View>
 
-          <Panel title="SAUVEGARDE ET EXPORT">
-            <Button title="Exporter la sauvegarde complète" onPress={exportJSON} />
-            <Button title="Exporter les ventes CSV" secondary onPress={() => exportCSV('ventes')} />
-            <Button title="Exporter les achats CSV" secondary onPress={() => exportCSV('achats')} />
-            <Button title="Importer une sauvegarde JSON" secondary onPress={importJSON} />
-          </Panel>
-        </>}
+  <Panel title={`ÉVOLUTION ${period.toUpperCase()}`}>
+    <Chart
+      items={chartData}
+      keys={['ca', 'achats', 'benef']}
+      labels={['Chiffre d’affaires', 'Achats', 'Bénéfices']}
+      colors={[GOLD, PURPLE, GREEN]}
+    />
+  </Panel>
+
+  <Panel title={`BILAN ${period.toUpperCase()}`}>
+    <Row title="Chiffre d'affaires total" amount={revenue} />
+    <Row title="Achats fournisseurs" amount={purchasesTotal} />
+    <Row title="Coût des articles vendus" amount={cogs} />
+    <Row title="Frais de vente" amount={saleFees} />
+    <Row title="Dépenses supplémentaires" amount={otherExpenses} />
+    <Row title="Bénéfice net estimé" amount={netProfit} color={GREEN} />
+  </Panel>
+
+  <Panel title="CHIFFRE D'AFFAIRES PAR PLATEFORME">
+    {platformStats.length ? platformStats.map(p => (
+      <View key={p.name} style={styles.platformCard}>
+        <Row title={p.name} amount={p.revenue} />
+        <Row title="Transactions" amount={p.transactions} />
+        <Row title="Articles vendus" amount={p.units} />
+        <Row title="Frais de plateforme" amount={p.fees} />
+        <Row title="Bénéfice estimé" amount={p.profit} color={GREEN} />
+      </View>
+    )) : <Text style={styles.empty}>Aucune vente enregistrée.</Text>}
+  </Panel>
+
+  <Panel title="FRAIS SUPPLÉMENTAIRES">
+    <Field
+      label="Libellé"
+      value={expenseForm.label}
+      onChange={v => setExpenseForm(x => ({ ...x, label: v }))}
+    />
+    <Field
+      label="Montant (€)"
+      value={expenseForm.amount}
+      onChange={v => setExpenseForm(x => ({ ...x, amount: v }))}
+      keyboardType="decimal-pad"
+    />
+    <Button title="＋ Ajouter un frais" onPress={addExpense} />
+    {expenses.length ? expenses.map(x => (
+      <Row key={x.id} title={x.label} detail={x.date} amount={x.amount} />
+    )) : <Text style={styles.empty}>Aucun frais supplémentaire.</Text>}
+  </Panel>
+
+  <Panel title="SAUVEGARDE ET EXPORT">
+    <Button title="Exporter la sauvegarde complète" onPress={exportJSON} />
+    <Button title="Exporter les ventes CSV" secondary onPress={() => exportCSV('ventes')} />
+    <Button title="Exporter les achats CSV" secondary onPress={() => exportCSV('achats')} />
+    <Button title="Importer une sauvegarde JSON" secondary onPress={importJSON} />
+  </Panel>
+</>}
+
 
         {tab === 'Contacts' && <>
           <Text style={styles.pageTitle}>Contacts professionnels</Text>
