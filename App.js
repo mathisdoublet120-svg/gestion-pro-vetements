@@ -208,7 +208,12 @@ const chartMonths = useMemo(() => {
   const setBF = (k, v) => setPurchaseForm(x => ({ ...x, [k]: v }));
 
   const addProduct = () => {
-    if (!productForm.name.trim() || val(productForm.qty) <= 0)
+    if (
+  !productForm.name.trim() ||
+  val(productForm.qty) <= 0 ||
+  val(productForm.buy) < 0 ||
+  val(productForm.sell) < 0
+)
       return Alert.alert('Informations manquantes', 'Indique le nom du vêtement et une quantité positive.');
     const item = { id: uid(), ...productForm, qty: val(productForm.qty), buy: val(productForm.buy), sell: val(productForm.sell), created: today() };
     setDb(d => ({ ...d, products: [item, ...d.products] }));
