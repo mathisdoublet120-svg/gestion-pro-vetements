@@ -1112,7 +1112,7 @@ const salesGroups = useMemo(() => {
 </>}
 
         {tab === 'Stock' && <>
-          <Text style={styles.pageTitle}>Mon stock</Text>
+          <PageHeader type="Stock" title="Stock" />
           <View style={styles.statGrid}>
             <Stat label="Quantité disponible" value={stockQty} />
             <Stat label="Valeur du stock" value={euro(stockValue)} color={GREEN} />
@@ -1193,7 +1193,7 @@ const salesGroups = useMemo(() => {
 
         
 {tab === 'Ventes' && <>
-  <Text style={styles.pageTitle}>🛒 Ventes</Text>
+  <PageHeader type="Ventes" title="Ventes" />
 
   <Segments
     value={salesPeriod}
@@ -1306,7 +1306,7 @@ const salesGroups = useMemo(() => {
         </>}
 
         {tab === 'Achats' && <>
-          <Text style={styles.pageTitle}>Achats fournisseurs</Text>
+          <PageHeader type="Achats" title="Achats" />
           <View style={styles.statGrid}>
             <Stat label="Total des achats" value={euro(purchasesTotal)} />
             <Stat label="Commandes" value={purchases.length} color={GREEN} />
@@ -1355,7 +1355,7 @@ const salesGroups = useMemo(() => {
 
         
 {tab === 'Analyse' && <>
-  <Text style={styles.pageTitle}>📊 Analyse</Text>
+  <PageHeader type="Analyse" title="Analyse" />
   <Text style={styles.hint}>
     PILOTAGE ET PERFORMANCE DE TON ACTIVITÉ
   </Text>
@@ -1430,7 +1430,7 @@ const salesGroups = useMemo(() => {
 
 
         {tab === 'Contacts' && <>
-          <Text style={styles.pageTitle}>Contacts professionnels</Text>
+         <PageHeader type="Contacts" title="Contacts" />
           <Panel title="AJOUTER UN CONTACT">
             <Segments
               value={directoryForm.type}
