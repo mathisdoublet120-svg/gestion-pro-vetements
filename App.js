@@ -151,7 +151,12 @@ function Segments({ value, options, onChange }) {
   );
 }
 
-function Chart({ items, keys = ['ca', 'benef'], labels = ['CA', 'Bénéfice'] }) {
+function Chart({
+  items,
+  keys = ['ca', 'benef'],
+  labels = ['CA', 'Bénéfice'],
+  colors = [GOLD, GREEN, PURPLE]
+}) {
   const max = Math.max(
     1,
     ...items.flatMap(item => keys.map(k => Math.max(0, item[k] || 0)))
@@ -173,7 +178,7 @@ function Chart({ items, keys = ['ca', 'benef'], labels = ['CA', 'Bénéfice'] })
                   style={{
                     flex: 1,
                     height: `${Math.max(2, Math.max(0, item[key] || 0) / max * 100)}%`,
-                    backgroundColor: [GOLD, GREEN, PURPLE][j],
+                    backgroundColor: colors[j],
                     marginHorizontal: 2,
                     borderTopLeftRadius: 4,
                     borderTopRightRadius: 4
@@ -188,7 +193,7 @@ function Chart({ items, keys = ['ca', 'benef'], labels = ['CA', 'Bénéfice'] })
       <View style={styles.legend}>
         {labels.map((label, i) => (
           <Text key={label} style={styles.legendText}>
-            <Text style={{ color: [GOLD, GREEN, PURPLE][i] }}>● </Text>
+            <Text style={{ color: colors[i] }}>● </Text>
             {label}
           </Text>
         ))}
