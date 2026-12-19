@@ -315,46 +315,70 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const setBF = (key, value) =>
     setPurchaseForm(old => ({ ...old, [key]: value }));
 
+ 
   const monthlyData = useMemo(() => {
     const map = {};
+
     sales.forEach(s => {
       const key = (s.date || today()).slice(0, 7);
       if (!map[key]) map[key] = { ca: 0, benef: 0, achats: 0 };
       map[key].ca += val(s.qty) * val(s.price);
       map[key].benef += val(s.qty) * (val(s.price) - val(s.cost)) - val(s.fees);
     });
+
     purchases.forEach(p => {
       const key = (p.date || today()).slice(0, 7);
       if (!map[key]) map[key] = { ca: 0, benef: 0, achats: 0 };
       map[key].achats += val(p.total);
     });
 
-    return Object.keys(map).sort().slice(-6).map(key => ({
-      key,
-      label: key.slice(5, 7) + '/' + key.slice(2, 4),
-      ...map[key]
-    }));
+    const now = new Date();
+
+    return Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+      return {
+        key,
+        label: d.toLocaleDateString('fr-FR', { month: 'short' }),
+        ca: map[key]?.ca || 0,
+        benef: map[key]?.benef || 0,
+        achats: map[key]?.achats || 0
+      };
+    });
   }, [sales, purchases]);
 
   const yearlyData = useMemo(() => {
     const map = {};
+
     sales.forEach(s => {
       const year = (s.date || today()).slice(0, 4);
       if (!map[year]) map[year] = { ca: 0, benef: 0, achats: 0 };
       map[year].ca += val(s.qty) * val(s.price);
       map[year].benef += val(s.qty) * (val(s.price) - val(s.cost)) - val(s.fees);
     });
+
     purchases.forEach(p => {
       const year = (p.date || today()).slice(0, 4);
       if (!map[year]) map[year] = { ca: 0, benef: 0, achats: 0 };
       map[year].achats += val(p.total);
     });
-    return Object.keys(map).sort().map(key => ({
-      key,
-      label: key,
-      ...map[key]
-    }));
+
+    const currentYear = new Date().getFullYear();
+
+    return Array.from({ length: 5 }, (_, i) => {
+      const year = String(currentYear - 4 + i);
+
+      return {
+        key: year,
+        label: year,
+        ca: map[year]?.ca || 0,
+        benef: map[year]?.benef || 0,
+        achats: map[year]?.achats || 0
+      };
+    });
   }, [sales, purchases]);
+
 
   const chartData = period === 'Mensuel' ? monthlyData : yearlyData;
 
