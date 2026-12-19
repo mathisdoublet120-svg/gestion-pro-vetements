@@ -220,7 +220,24 @@ const chartMonths = useMemo(() => {
     setDb(d => ({ ...d, products: [item, ...d.products] }));
     setProductForm(x => ({ ...x, name: '', ref: '', qty: '1', buy: '0', sell: '0', supplier: '' }));
     Alert.alert('Article ajouté', 'Le vêtement est enregistré dans le stock.');
-  };
+ const startEditProduct = (product) => {
+  setEditingProductId(product.id);
+  setProductForm({
+    name: product.name || '',
+    brand: product.brand || '',
+    category: product.category || 'Haut',
+    size: product.size || 'M',
+    color: product.color || 'Noir',
+    ref: product.ref || '',
+    season: product.season || 'Automne-hiver',
+    qty: String(product.qty ?? 1),
+    buy: String(product.buy ?? 0),
+    sell: String(product.sell ?? 0),
+    supplier: product.supplier || ''
+  });
+  setTab('Nouvel article');
+};
+ };
   const addSale = () => {
     const p = products.find(x => x.id === saleForm.productId);
     const qty = val(saleForm.qty), price = val(saleForm.price || p?.sell), fees = val(saleForm.fees);
