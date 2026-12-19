@@ -1353,21 +1353,19 @@ const salesGroups = useMemo(() => {
             style={styles.navItem}
           >
             {name === 'Analyse' ? (
-  <View style={{
-    height: 20,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'center'
-  }}>
+  <View style={{ height: 20, flexDirection: 'row', alignItems: 'flex-end' }}>
     <View style={{ width: 4, height: 7, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
     <View style={{ width: 4, height: 13, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
     <View style={{ width: 4, height: 19, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
   </View>
+) : name === 'Ventes' ? (
+  <Text style={{ color: '#FFFFFF', fontSize: 22 }}>🛒</Text>
+) : name === 'Stock' ? (
+  <Text style={{ color: '#FFFFFF', fontSize: 22 }}>📦</Text>
+) : name === 'Achats' ? (
+  <Text style={{ color: '#FFFFFF', fontSize: 22 }}>👜</Text>
 ) : (
-  <Text style={[
-    styles.navIcon,
-    tab === name && styles.navSelected
-  ]}>{icon}</Text>
+  <Text style={[styles.navIcon, tab === name && styles.navSelected]}>{icon}</Text>
 )}
             <Text style={[
               styles.navLabel,
