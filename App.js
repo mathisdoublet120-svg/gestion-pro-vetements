@@ -209,18 +209,41 @@ const chartMonths = useMemo(() => {
   const setBF = (k, v) => setPurchaseForm(x => ({ ...x, [k]: v }));
 
   const addProduct = () => {
-    if (
-  !productForm.name.trim() ||
-  val(productForm.qty) <= 0 ||
-  val(productForm.buy) < 0 ||
-  val(productForm.sell) < 0
-)
-      return Alert.alert('Informations manquantes', 'Indique le nom du vêtement et une quantité positive.');
-    const item = { id: uid(), ...productForm, qty: val(productForm.qty), buy: val(productForm.buy), sell: val(productForm.sell), created: today() };
-    setDb(d => ({ ...d, products: [item, ...d.products] }));
-    setProductForm(x => ({ ...x, name: '', ref: '', qty: '1', buy: '0', sell: '0', supplier: '' }));
-    Alert.alert('Article ajouté', 'Le vêtement est enregistré dans le stock.');
- const startEditProduct = (product) => {
+  if (
+    !productForm.name.trim() ||
+    val(productForm.qty) <= 0 ||
+    val(productForm.buy) < 0 ||
+    val(productForm.sell) < 0
+  ) {
+    return Alert.alert(
+      'Informations manquantes',
+      'Indique le nom du vêtement et une quantité positive.'
+    );
+  }
+
+  const item = {
+    id: uid(),
+    ...productForm,
+    qty: val(productForm.qty),
+    buy: val(productForm.buy),
+    sell: val(productForm.sell),
+    created: today()
+  };
+
+  setDb(d => ({ ...d, products: [item, ...d.products] }));
+  setProductForm(x => ({
+    ...x,
+    name: '',
+    ref: '',
+    qty: '1',
+    buy: '0',
+    sell: '0',
+    supplier: ''
+  }));
+  Alert.alert('Article ajouté', 'Le vêtement est enregistré dans le stock.');
+};
+
+const startEditProduct = (product) => {
   setEditingProductId(product.id);
   setProductForm({
     name: product.name || '',
@@ -237,7 +260,52 @@ const chartMonths = useMemo(() => {
   });
   setTab('Nouvel article');
 };
- };
+
+const updateProduct = () => {
+  if (
+    !productForm.name.trim() ||
+    val(productForm.qty) < 0 ||
+    val(productForm.buy) < 0 ||
+    val(productForm.sell) < 0
+  ) {
+    return Alert.alert(
+      'Informations incorrectes',
+      'Vérifie le nom, la quantité et les prix.'
+    );
+  }
+
+  setDb(d => ({
+    ...d,
+    products: d.products.map(p =>
+      p.id === editingProductId
+        ? {
+            ...p,
+            ...productForm,
+            qty: val(productForm.qty),
+            buy: val(productForm.buy),
+            sell: val(productForm.sell)
+          }
+        : p
+    )
+  }));
+
+  setEditingProductId(null);
+  setProductForm({
+    name: '',
+    brand: '',
+    category: 'Haut',
+    size: 'M',
+    color: 'Noir',
+    ref: '',
+    season: 'Automne-hiver',
+    qty: '1',
+    buy: '0',
+    sell: '0',
+    supplier: ''
+  });
+
+  Alert.alert('Article modifié', 'Les modifications ont été enregistrées.');
+};
   const addSale = () => {
     const p = products.find(x => x.id === saleForm.productId);
     const qty = val(saleForm.qty), price = val(saleForm.price || p?.sell), fees = val(saleForm.fees);
