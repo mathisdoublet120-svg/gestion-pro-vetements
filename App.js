@@ -850,13 +850,13 @@ const salesGroups = useMemo(() => {
   };
 
   const nav = [
-    ['Accueil', '⌂'],
-    ['Ventes', '€'],
-    ['Stock', '▣'],
-    ['Achats', '＋'],
-    ['Analyse', '▥'],
-    ['Contacts', '♙']
-  ];
+  ['Accueil', '⌂'],
+  ['Ventes', '🛒'],
+  ['Stock', '📦'],
+  ['Achats', '🧺'],
+  ['Analyse', '▂▄▆'],
+  ['Contacts', '♙']
+];
 
   if (!loaded) {
     return (
@@ -1352,10 +1352,23 @@ const salesGroups = useMemo(() => {
             onPress={() => setTab(name)}
             style={styles.navItem}
           >
-            <Text style={[
-              styles.navIcon,
-              tab === name && styles.navSelected
-            ]}>{icon}</Text>
+            {name === 'Analyse' ? (
+  <View style={{
+    height: 20,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'center'
+  }}>
+    <View style={{ width: 4, height: 7, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
+    <View style={{ width: 4, height: 13, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
+    <View style={{ width: 4, height: 19, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
+  </View>
+) : (
+  <Text style={[
+    styles.navIcon,
+    tab === name && styles.navSelected
+  ]}>{icon}</Text>
+)}
             <Text style={[
               styles.navLabel,
               tab === name && styles.navSelected
