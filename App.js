@@ -885,13 +885,17 @@ const salesGroups = useMemo(() => {
         
 {tab === 'Accueil' && <>
   <View style={styles.hero}>
-    <Text style={{ color: GOLD, fontSize: 54 }}>♧</Text>
-    <Text style={styles.heroTitle}>Gestion Pro</Text>
-    <Text style={styles.heroGold}>Vêtements</Text>
-    <Text style={styles.heroSubtitle}>
-      VOTRE ACTIVITÉ EN UN COUP D’ŒIL
-    </Text>
-  </View>
+  <View style={styles.auroraOne} />
+  <View style={styles.auroraTwo} />
+  <View style={styles.auroraThree} />
+
+  <Text style={{ color: GOLD, fontSize: 54 }}>♧</Text>
+  <Text style={styles.heroTitle}>Gestion Pro</Text>
+  <Text style={styles.heroGold}>Vêtements</Text>
+  <Text style={styles.heroSubtitle}>
+    VOTRE ACTIVITÉ EN UN COUP D’ŒIL
+  </Text>
+</View>
 
   <Text style={styles.pageTitle}>📊 Tableau de bord</Text>
 
@@ -1416,21 +1420,60 @@ root: {
     paddingBottom: 35
   },
   hero: {
-    alignItems: 'center',
-    paddingVertical: 30,
-    marginBottom: 17,
-    backgroundColor: '#12100C',
-    borderWidth: 1,
-    borderColor: '#74582D',
-    borderRadius: 22,
-    marginTop: 4,
-    elevation: 7,
-    shadowColor: '#D5A94F',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.22,
-    shadowRadius: 13
-  },
-  heroTitle: {
+  alignItems: 'center',
+  paddingVertical: 38,
+  marginBottom: 17,
+  backgroundColor: 'transparent',
+  borderWidth: 0,
+  borderRadius: 0,
+  marginTop: 4,
+  elevation: 0,
+  position: 'relative',
+  overflow: 'hidden'
+},
+ auroraOne: {
+  position: 'absolute',
+  width: 300,
+  height: 75,
+  top: 5,
+  left: -65,
+  backgroundColor: 'rgba(214,179,106,0.13)',
+  borderRadius: 100,
+  transform: [{ rotate: '-18deg' }],
+  shadowColor: '#E8C477',
+  shadowOpacity: 0.9,
+  shadowRadius: 35,
+  elevation: 8
+},
+auroraTwo: {
+  position: 'absolute',
+  width: 280,
+  height: 65,
+  top: 35,
+  right: -75,
+  backgroundColor: 'rgba(240,217,162,0.12)',
+  borderRadius: 100,
+  transform: [{ rotate: '20deg' }],
+  shadowColor: '#D6B36A',
+  shadowOpacity: 0.9,
+  shadowRadius: 30,
+  elevation: 7
+},
+auroraThree: {
+  position: 'absolute',
+  width: 240,
+  height: 55,
+  top: 65,
+  left: 30,
+  backgroundColor: 'rgba(184,138,70,0.10)',
+  borderRadius: 100,
+  transform: [{ rotate: '-10deg' }],
+  shadowColor: '#F0D9A2',
+  shadowOpacity: 0.8,
+  shadowRadius: 28,
+  elevation: 6
+},
+ heroTitle: {
     color: '#FFFFFF',
     fontSize: 32,
     fontWeight: '900',
