@@ -218,7 +218,13 @@ const chartMonths = useMemo(() => {
   const addSale = () => {
     const p = products.find(x => x.id === saleForm.productId);
     const qty = val(saleForm.qty), price = val(saleForm.price || p?.sell), fees = val(saleForm.fees);
-    if (!p || qty <= 0 || qty > p.qty) return Alert.alert('Stock insuffisant', 'Choisis un article disponible et une quantité valide.');
+    if (!p || qty <= 0 || qty > p.qty) {
+  return Alert.alert('Stock insuffisant', 'Choisis un article disponible et une quantité valide.');
+}
+
+if (price <= 0 || fees < 0) {
+  return Alert.alert('Erreur', 'Le prix doit être positif et les frais ne peuvent pas être négatifs.');
+}
     const sale = {
   id: uid(),
   date: today(),
@@ -358,7 +364,9 @@ const cancelEditSale = () => {
 
     const p = products.find(x => x.id === purchaseForm.productId);
     const qty = val(purchaseForm.qty), cost = val(purchaseForm.cost || p?.buy);
-    if (!p || qty <= 0) return Alert.alert('Erreur', 'Choisis un vêtement et une quantité valide.');
+    if (!p || qty <= 0 || cost <= 0) {
+  return Alert.alert('Erreur', 'Choisis un vêtement, une quantité et un coût d’achat valides.');
+}
     const item = { id: uid(), date: today(), productId: p.id, product: p.name, brand: p.brand, size: p.size, color: p.color, qty, cost, supplier: purchaseForm.supplier || p.supplier, total: qty * cost };
     setDb(d => ({ ...d, purchases: [item, ...d.purchases], products: d.products.map(x => x.id === p.id ? { ...x, qty: x.qty + qty, buy: cost } : x) }));
     setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '' });
