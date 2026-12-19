@@ -1193,12 +1193,15 @@ export default function App() {
 
     
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#080808',
-    paddingTop: Platform.OS === 'android'
-      ? StatusBar.currentHeight || 24 : 0
-  },
+  
+root: {
+  flex: 1,
+  backgroundColor: '#080808',
+  paddingTop: Platform.OS === 'android'
+    ? StatusBar.currentHeight || 24 : 0,
+  paddingBottom: Platform.OS === 'android' ? 36 : 0
+},
+
   loading: {
     color: '#E8C477',
     textAlign: 'center',
