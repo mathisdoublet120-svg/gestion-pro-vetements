@@ -201,7 +201,131 @@ function Chart({
     </View>
   );
 }
+function PageHeader({ type, title }) {
+  const GOLD = '#FFD34F';
 
+  const glow = {
+    shadowColor: '#FFC400',
+    shadowOpacity: 1,
+    shadowRadius: 18,
+    elevation: 15,
+  };
+
+  const line = {
+    position: 'absolute',
+    borderColor: GOLD,
+    borderWidth: 3,
+    ...glow,
+  };
+
+  return (
+    <View style={{
+      alignItems: 'center',
+      marginTop: 18,
+      marginBottom: 26,
+    }}>
+      <View style={{
+        width: 90,
+        height: 76,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 9,
+      }}>
+        {type === 'Ventes' && <>
+          <View style={[line, {
+            width: 48, height: 29, left: 23, top: 24,
+            borderTopWidth: 3, borderRadius: 5,
+            transform: [{ skewX: '-12deg' }],
+          }]} />
+          <View style={[line, {
+            width: 10, height: 10, borderRadius: 10,
+            left: 32, top: 58,
+          }]} />
+          <View style={[line, {
+            width: 10, height: 10, borderRadius: 10,
+            left: 66, top: 58,
+          }]} />
+          <View style={[line, {
+            width: 4, height: 39, left: 13, top: 12,
+            borderRadius: 4,
+          }]} />
+          <View style={[line, {
+            width: 17, height: 3, left: 10, top: 10,
+            borderRadius: 4,
+          }]} />
+        </>}
+
+        {type === 'Analyse' && <>
+          {[18, 32, 46].map((h, i) => (
+            <View key={i} style={[line, {
+              width: 10,
+              height: h,
+              left: 16 + i * 22,
+              bottom: 10,
+              borderRadius: 3,
+            }]} />
+          ))}
+          <View style={[line, {
+            width: 70, height: 3, left: 10, bottom: 7,
+            borderRadius: 3,
+          }]} />
+        </>}
+
+        {type === 'Stock' && <>
+          <View style={[line, {
+            width: 48, height: 42, left: 21, top: 19,
+            borderRadius: 4,
+          }]} />
+          <View style={[line, {
+            width: 28, height: 28, left: 31, top: 5,
+            transform: [{ rotate: '45deg' }],
+            borderRightWidth: 0, borderBottomWidth: 0,
+          }]} />
+          <View style={[line, {
+            width: 3, height: 40, left: 44, top: 20,
+          }]} />
+        </>}
+
+        {type === 'Achats' && <>
+          <View style={[line, {
+            width: 48, height: 43, left: 21, top: 25,
+            borderRadius: 5,
+          }]} />
+          <View style={[line, {
+            width: 25, height: 22, left: 32, top: 10,
+            borderBottomWidth: 0,
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+          }]} />
+        </>}
+
+        {type === 'Contacts' && <>
+          <View style={[line, {
+            width: 23, height: 23, left: 34, top: 7,
+            borderRadius: 20,
+          }]} />
+          <View style={[line, {
+            width: 55, height: 31, left: 18, top: 39,
+            borderTopLeftRadius: 30,
+            borderTopRightRadius: 30,
+            borderBottomWidth: 0,
+          }]} />
+        </>}
+      </View>
+
+      <Text style={{
+        color: '#FFFFFF',
+        fontSize: 21,
+        fontWeight: '900',
+        letterSpacing: 3,
+        textShadowColor: '#FFFFFF',
+        textShadowRadius: 8,
+      }}>
+        {title.toUpperCase()}
+      </Text>
+    </View>
+  );
+}
 export default function App() {
   const [db, setDb] = useState(EMPTY);
   const [loaded, setLoaded] = useState(false);
