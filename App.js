@@ -1543,16 +1543,16 @@ const styles = StyleSheet.create({
     fontWeight: '700'
   },
   bottomNav: {
-    minHeight: 73,
-    flexDirection: 'row',
-    backgroundColor: '#101010',
-    borderTopWidth: 1,
-    borderColor: '#806334',
-    paddingTop: 9,
-    paddingBottom: Platform.OS === 'android' ? 12 : 20,
-    justifyContent: 'space-around',
-    elevation: 12
-  },
+  minHeight: 78,
+  flexDirection: 'row',
+  backgroundColor: '#101010',
+  borderTopWidth: 1,
+  borderColor: '#806334',
+  paddingTop: 8,
+  paddingBottom: 8,
+  justifyContent: 'space-around',
+  elevation: 12
+},
   navItem: {
     flex: 1,
     alignItems: 'center',
