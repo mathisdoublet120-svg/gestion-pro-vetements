@@ -1369,7 +1369,7 @@ const styles = StyleSheet.create({
   
 root: {
   flex: 1,
-  backgroundColor: '#080808',
+  backgroundColor: '#070707',
   paddingTop: Platform.OS === 'android'
     ? StatusBar.currentHeight || 24 : 0,
   paddingBottom: Platform.OS === 'android' ? 36 : 0
@@ -1463,50 +1463,54 @@ root: {
     marginBottom: 11
   },
   stat: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: '#17140F',
-    borderWidth: 1,
-    borderColor: '#806334',
-    borderRadius: 17,
-    padding: 14,
-    minHeight: 100,
-    justifyContent: 'center',
-    elevation: 5,
-    shadowColor: '#D6AD60',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8
-  },
+  flex: 1,
+  minWidth: 0,
+  backgroundColor: '#15130F',
+  borderWidth: 1,
+  borderColor: '#A17B3C',
+  borderRadius: 20,
+  padding: 16,
+  minHeight: 112,
+  justifyContent: 'center',
+  elevation: 7,
+  shadowColor: '#D6AD60',
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.20,
+  shadowRadius: 10
+},
   statLabel: {
-    color: '#D0C4AA',
-    fontSize: 10,
-    fontWeight: '600'
-  },
+  color: '#E2C98F',
+  fontSize: 10,
+  fontWeight: '800',
+  letterSpacing: 0.8,
+  marginBottom: 5
+},
   statValue: {
-    color: '#F2D18B',
-    fontSize: 19,
-    fontWeight: '900',
-    marginTop: 9
-  },
+  color: '#F5D99A',
+  fontSize: 21,
+  fontWeight: '900',
+  marginTop: 8,
+  letterSpacing: 0.3
+},
   hint: {
-    color: '#B0A58F',
-    fontSize: 10,
-    marginTop: 6
-  },
+  color: '#C4B99F',
+  fontSize: 10,
+  marginTop: 7,
+  lineHeight: 15
+},
   panel: {
-    backgroundColor: '#121212',
-    borderRadius: 17,
-    borderWidth: 1,
-    borderColor: '#514127',
-    padding: 15,
-    marginBottom: 14,
-    elevation: 4,
-    shadowColor: '#B88A42',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.10,
-    shadowRadius: 7
-  },
+  backgroundColor: '#15130F',
+  borderRadius: 20,
+  borderWidth: 1,
+  borderColor: '#806334',
+  padding: 17,
+  marginBottom: 16,
+  elevation: 6,
+  shadowColor: '#D6AD60',
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.18,
+  shadowRadius: 10
+},
   panelTitle: {
     color: '#EBC779',
     fontSize: 11,
@@ -1542,18 +1546,18 @@ root: {
     fontSize: 20
   },
   button: {
-    backgroundColor: '#D9B66D',
-    borderRadius: 25,
-    paddingVertical: 15,
-    paddingHorizontal: 17,
-    alignItems: 'center',
-    marginVertical: 7,
-    elevation: 4,
-    shadowColor: '#D9B66D',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.20,
-    shadowRadius: 7
-  },
+  backgroundColor: '#C9A45E',
+  borderRadius: 28,
+  paddingVertical: 16,
+  paddingHorizontal: 18,
+  alignItems: 'center',
+  marginVertical: 8,
+  elevation: 5,
+  shadowColor: '#D6AD60',
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.25,
+  shadowRadius: 9
+},
   buttonText: {
     color: '#17120A',
     fontSize: 12,
@@ -1625,9 +1629,16 @@ root: {
     fontWeight: '900'
   },
   chart: {
-    minHeight: 180,
-    paddingTop: 10
-  },
+  minHeight: 195,
+  paddingTop: 14,
+  paddingBottom: 8,
+  backgroundColor: '#15130F',
+  borderRadius: 16,
+  borderWidth: 1,
+  borderColor: '#5E4929',
+  paddingHorizontal: 10,
+  marginTop: 8
+},
   chartBars: {
     height: 140,
     flexDirection: 'row',
@@ -1662,19 +1673,26 @@ root: {
     fontSize: 9
   },
   empty: {
-    color: '#B9AE9B',
-    fontSize: 11,
-    paddingVertical: 13,
-    lineHeight: 18
-  },
+  color: '#D6C7A8',
+  fontSize: 11,
+  paddingVertical: 16,
+  paddingHorizontal: 10,
+  lineHeight: 19,
+  textAlign: 'center'
+},
   itemCard: {
-    backgroundColor: '#171717',
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: '#4C3D26',
-    padding: 11,
-    marginBottom: 10
-  },
+  backgroundColor: '#15130F',
+  borderRadius: 17,
+  borderWidth: 1,
+  borderColor: '#806334',
+  padding: 14,
+  marginBottom: 13,
+  elevation: 4,
+  shadowColor: '#D6AD60',
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.14,
+  shadowRadius: 8
+},
   inlineButtons: {
     flexDirection: 'row',
     gap: 22,
@@ -1719,15 +1737,20 @@ root: {
     fontWeight: '700'
   },
   bottomNav: {
-  minHeight: 78,
+  minHeight: 82,
   flexDirection: 'row',
-  backgroundColor: '#101010',
+  backgroundColor: '#0B0A08',
   borderTopWidth: 1,
-  borderColor: '#806334',
-  paddingTop: 8,
-  paddingBottom: 8,
+  borderColor: '#A17B3C',
+  paddingTop: 10,
+  paddingBottom: 10,
   justifyContent: 'space-around',
-  elevation: 12
+  alignItems: 'center',
+  elevation: 14,
+  shadowColor: '#D6AD60',
+  shadowOffset: { width: 0, height: -3 },
+  shadowOpacity: 0.18,
+  shadowRadius: 8
 },
   navItem: {
     flex: 1,
