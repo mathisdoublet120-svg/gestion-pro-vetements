@@ -1718,12 +1718,16 @@ const salesGroups = useMemo(() => {
 ) : (
   <Text style={[styles.navIcon, tab === name && styles.navSelected]}>{icon}</Text>
 )}
-            styles.navLabelBase,
+          <Text style={[
+  styles.navLabelBase,
 tab === name && styles.navLabelActive
-            ]}>{name}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+  ]}
+>
+  {name}
+</Text>
+</TouchableOpacity>
+))}
+</View>
     </SafeAreaView>
   );
 }
