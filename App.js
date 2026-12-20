@@ -1157,36 +1157,51 @@ const salesGroups = useMemo(() => {
     <View style={styles.hero}>
 <Svg
   width="100%"
-  height="150"
-  viewBox="0 0 360 150"
+  height="190"
+  viewBox="0 0 360 190"
   style={{ position: 'absolute', top: 0, left: 0 }}
 >
   <Defs>
-    <SvgGradient id="auroraGold" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#8C6428" stopOpacity="0" />
-      <Stop offset="0.45" stopColor="#FFF9D9" stopOpacity="1" />
-      <Stop offset="1" stopColor="#D6A743" stopOpacity="0" />
+    <SvgGradient id="auroraGold" x1="0" y1="1" x2="1" y2="0">
+      <Stop offset="0" stopColor="#FFB52E" stopOpacity="0" />
+      <Stop offset="0.35" stopColor="#FFD15C" stopOpacity="1" />
+      <Stop offset="0.7" stopColor="#FFF1C2" stopOpacity="0.8" />
+      <Stop offset="1" stopColor="#C58A25" stopOpacity="0" />
     </SvgGradient>
   </Defs>
 
   <Path
-    d="M-20 65 C70 5 115 115 205 55 S315 5 390 45"
+    d="M-25 150 C45 105 85 85 135 55 S205 5 225 -25"
+    stroke="#FFB52E"
+    strokeWidth="28"
+    opacity="0.07"
+    fill="none"
+  />
+  <Path
+    d="M-25 150 C45 105 85 85 135 55 S205 5 225 -25"
+    stroke="#FFB52E"
+    strokeWidth="12"
+    opacity="0.16"
+    fill="none"
+  />
+  <Path
+    d="M-25 150 C45 105 85 85 135 55 S205 5 225 -25"
     stroke="url(#auroraGold)"
+    strokeWidth="4"
+    fill="none"
+  />
+  <Path
+    d="M-10 175 C40 125 90 100 130 78 S175 45 190 10"
+    stroke="#F5B52F"
     strokeWidth="2"
+    opacity="0.9"
     fill="none"
   />
   <Path
-    d="M-20 85 C75 25 125 130 220 75 S320 25 390 65"
-    stroke="#F8D77D"
-    strokeWidth="1"
-    opacity="0.85"
-    fill="none"
-  />
-  <Path
-    d="M-20 105 C65 55 130 145 225 95 S325 50 390 85"
-    stroke="#FFF5C4"
-    strokeWidth="1.5"
-    opacity="0.75"
+    d="M5 185 C55 135 100 115 145 92"
+    stroke="#FFD56C"
+    strokeWidth="1.2"
+    opacity="0.8"
     fill="none"
   />
 </Svg>
