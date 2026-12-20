@@ -1693,12 +1693,15 @@ const salesGroups = useMemo(() => {
 
       </ScrollView>
 
-      <View style={styles.bottomNav}>
+      <View style={styles.bottomNavFrame}>
         {nav.map(([name, icon]) => (
           <TouchableOpacity
             key={name}
             onPress={() => setTab(name)}
-            style={styles.navItem}
+            style={[
+  styles.navItemBase,
+  tab === name && styles.navItemActiveBox
+]}
           >
             {name === 'Analyse' ? (
   <View style={{ height: 20, flexDirection: 'row', alignItems: 'flex-end' }}>
@@ -1715,9 +1718,8 @@ const salesGroups = useMemo(() => {
 ) : (
   <Text style={[styles.navIcon, tab === name && styles.navSelected]}>{icon}</Text>
 )}
-            <Text style={[
-              styles.navLabel,
-              tab === name && styles.navSelected
+            styles.navLabelBase,
+tab === name && styles.navLabelActive
             ]}>{name}</Text>
           </TouchableOpacity>
         ))}
@@ -2164,21 +2166,56 @@ pageTitle: {
     fontSize: 10,
     fontWeight: '700'
   },
-  bottomNav: {
-  minHeight: 82,
+  
+bottomNavFrame: {
+  minHeight: 76,
   flexDirection: 'row',
-  backgroundColor: '#0B0A08',
-  borderTopWidth: 1,
-  borderColor: '#A17B3C',
-  paddingTop: 10,
-  paddingBottom: 10,
+  backgroundColor: '#080807',
+  borderWidth: 1.5,
+  borderColor: '#D6AD60',
+  borderRadius: 22,
+  marginHorizontal: 10,
+  marginBottom: 8,
+  paddingVertical: 8,
+  paddingHorizontal: 2,
   justifyContent: 'space-around',
   alignItems: 'center',
-  elevation: 14,
-  shadowColor: '#D6AD60',
-  shadowOffset: { width: 0, height: -3 },
-  shadowOpacity: 0.18,
-  shadowRadius: 8
+  elevation: 16,
+  shadowColor: '#FFD45E',
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.5,
+  shadowRadius: 12,
+},
+navItemBase: {
+  flex: 1,
+  minWidth: 0,
+  alignItems: 'center',
+  justifyContent: 'center',
+  paddingVertical: 8,
+  marginHorizontal: 2,
+  borderRadius: 15,
+},
+
+navItemActiveBox: {
+  backgroundColor: '#292014',
+  borderWidth: 1,
+  borderColor: '#FFD45E',
+  shadowColor: '#FFD45E',
+  shadowOpacity: 0.45,
+  shadowRadius: 8,
+  elevation: 6,
+},
+
+navLabelBase: {
+  color: '#FFFFFF',
+  fontSize: 9,
+  marginTop: 5,
+  fontWeight: '500',
+},
+
+navLabelActive: {
+  color: '#FFD45E',
+  fontWeight: 'bold',
 },
   navItem: {
     flex: 1,
