@@ -9,6 +9,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G } from 'react-native-svg';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -1153,10 +1154,41 @@ const salesGroups = useMemo(() => {
       >
         
 {tab === 'Accueil' && <>
-  <View style={styles.hero}>
-  <View style={styles.auroraOne} />
-  <View style={styles.auroraTwo} />
-  <View style={styles.auroraThree} />
+  <Svg
+  width="100%"
+  height="150"
+  viewBox="0 0 360 150"
+  style={{ position: 'absolute', top: 0, left: 0 }}
+>
+  <Defs>
+    <SvgGradient id="auroraGold" x1="0" y1="0" x2="1" y2="0">
+      <Stop offset="0" stopColor="#8C6428" stopOpacity="0" />
+      <Stop offset="0.45" stopColor="#FFF9D9" stopOpacity="1" />
+      <Stop offset="1" stopColor="#D6A743" stopOpacity="0" />
+    </SvgGradient>
+  </Defs>
+
+  <Path
+    d="M-20 65 C70 5 115 115 205 55 S315 5 390 45"
+    stroke="url(#auroraGold)"
+    strokeWidth="2"
+    fill="none"
+  />
+  <Path
+    d="M-20 85 C75 25 125 130 220 75 S320 25 390 65"
+    stroke="#F8D77D"
+    strokeWidth="1"
+    opacity="0.85"
+    fill="none"
+  />
+  <Path
+    d="M-20 105 C65 55 130 145 225 95 S325 50 390 85"
+    stroke="#FFF5C4"
+    strokeWidth="1.5"
+    opacity="0.75"
+    fill="none"
+  />
+</Svg>
 
   <View style={styles.heroTop}>
     <View style={styles.heroBrand}>
