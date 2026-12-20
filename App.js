@@ -1164,51 +1164,51 @@ const salesGroups = useMemo(() => {
   <Defs>
     <SvgGradient id="auroraGold" x1="0" y1="1" x2="1" y2="0">
       <Stop offset="0" stopColor="#FFB52E" stopOpacity="0" />
-      <Stop offset="0.28" stopColor="#FFB52E" stopOpacity="0.9" />
-      <Stop offset="0.55" stopColor="#FFF1B8" stopOpacity="1" />
+      <Stop offset="0.25" stopColor="#FFB52E" stopOpacity="0.9" />
+      <Stop offset="0.55" stopColor="#FFF1C2" stopOpacity="1" />
       <Stop offset="1" stopColor="#D69A32" stopOpacity="0" />
     </SvgGradient>
   </Defs>
 
   <Path
-    d="M-25 150 C35 112 55 75 115 55 C175 35 205 20 225 -20"
+    d="M-25 145 C25 105 65 75 125 55 C185 35 215 5 245 -25"
     stroke="#FFB52E"
-    strokeWidth="32"
-    opacity="0.10"
+    strokeWidth="22"
+    opacity="0.07"
     fill="none"
   />
   <Path
-    d="M-25 150 C35 112 55 75 115 55 C175 35 205 20 225 -20"
+    d="M-25 145 C25 105 65 75 125 55 C185 35 215 5 245 -25"
     stroke="#E8A52D"
-    strokeWidth="15"
-    opacity="0.22"
+    strokeWidth="9"
+    opacity="0.18"
     fill="none"
   />
   <Path
-    d="M-25 150 C35 112 55 75 115 55 C175 35 205 20 225 -20"
+    d="M-25 145 C25 105 65 75 125 55 C185 35 215 5 245 -25"
     stroke="url(#auroraGold)"
-    strokeWidth="4"
+    strokeWidth="3"
     fill="none"
   />
   <Path
-    d="M-15 165 C45 112 80 95 125 76 C175 55 195 30 205 5"
-    stroke="#FFD36A"
-    strokeWidth="1.8"
-    opacity="0.95"
-    fill="none"
-  />
-  <Path
-    d="M5 185 C55 135 95 115 145 92 C185 72 210 45 220 20"
-    stroke="#D99B32"
-    strokeWidth="1.2"
-    opacity="0.85"
-    fill="none"
-  />
-  <Path
-    d="M-20 135 C35 100 65 65 120 45 C175 25 195 5 205 -15"
+    d="M-20 153 C35 112 75 88 130 68 C185 48 215 20 235 -5"
     stroke="#FFF0B0"
-    strokeWidth="1.4"
+    strokeWidth="1.5"
+    opacity="0.9"
+    fill="none"
+  />
+  <Path
+    d="M-10 165 C45 120 90 100 145 80 C195 60 225 35 250 5"
+    stroke="#D99B32"
+    strokeWidth="1"
     opacity="0.8"
+    fill="none"
+  />
+  <Path
+    d="M-20 125 C35 85 75 60 135 40 C190 20 215 -5 230 -25"
+    stroke="#FFF8D9"
+    strokeWidth="1.2"
+    opacity="0.65"
     fill="none"
   />
 </Svg>
