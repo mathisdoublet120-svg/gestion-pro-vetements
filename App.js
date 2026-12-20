@@ -1122,15 +1122,25 @@ const salesGroups = useMemo(() => {
   <View style={styles.auroraTwo} />
   <View style={styles.auroraThree} />
 
-  <Text style={{ color: GOLD, fontSize: 54 }}>♧</Text>
-  <Text style={styles.heroTitle}>Gestion Pro</Text>
-  <Text style={styles.heroGold}>Vêtements</Text>
+  <View style={styles.heroTop}>
+    <View style={styles.heroBrand}>
+      <Text style={styles.heroLogo}>♧</Text>
+      <View>
+        <Text style={styles.heroTitle}>Gestion Pro</Text>
+        <Text style={styles.heroGold}>Vêtements</Text>
+      </View>
+    </View>
+
+    <View style={styles.heroActions}>
+      <Text style={styles.heroAction}>♧</Text>
+      <Text style={styles.heroAction}>⚙</Text>
+    </View>
+  </View>
+
   <Text style={styles.heroSubtitle}>
     VOTRE ACTIVITÉ EN UN COUP D’ŒIL
   </Text>
 </View>
-
-  <Text style={styles.pageTitle}>📊 Tableau de bord</Text>
 
   <View style={styles.statGrid}>
     <Stat label="Chiffre d’affaires" value={euro(revenue)} />
