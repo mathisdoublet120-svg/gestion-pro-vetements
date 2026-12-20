@@ -96,7 +96,8 @@ function Panel({ title, children }) {
 function Stat({ label, value, color = GOLD, hint }) {
   const isSales = label === 'Ventes';
   const mainColor = isSales ? '#43D58A' : '#E8BD68';
-  const lightColor = isSales ? '#173F2D' : '#49351B';
+  const cardIcon = isSales ? '🛒' :
+    label === 'Bénéfices' ? '🏆' : '👜';
 
   return (
     <LinearGradient
@@ -114,14 +115,24 @@ function Stat({ label, value, color = GOLD, hint }) {
         elevation: 8,
       }]}
     >
-      <Text style={[styles.statLabel, { color: mainColor }]}>
+      <Text style={{ fontSize: 29, marginBottom: 8 }}>
+        {cardIcon}
+      </Text>
+
+      <Text style={[styles.statLabel, {
+        color: '#FFFFFF',
+        textAlign: 'center',
+      }]}>
         {label}
       </Text>
 
       <Text
         adjustsFontSizeToFit
         numberOfLines={1}
-        style={[styles.statValue, { color: '#FFFFFF' }]}
+        style={[styles.statValue, {
+          color: '#FFFFFF',
+          textAlign: 'center',
+        }]}
       >
         {value}
       </Text>
@@ -1175,8 +1186,8 @@ const salesGroups = useMemo(() => {
 </View>
   <View style={styles.statGrid}>
     <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-    <Stat label="Ventes" value={sales.length} color={GREEN} />
-    <Stat label="Bénéfices" value={euro(netProfit)} color={GREEN} />
+<Stat label="Ventes" value={sales.length} />
+<Stat label="Bénéfices" value={euro(netProfit)} />
   </View>
 
   <Panel title="DÉPENSES">
