@@ -328,18 +328,31 @@ function PageHeader({ type, title }) {
           }]} />
         </>}
 
-        {type === 'Analyse' && <>
-          {[18, 32, 46].map((h, i) => (
-            <View key={i} style={[line, {
-              width: 10,
-              height: h,
-              left: 16 + i * 22,
-              bottom: 10,
-              borderRadius: 3,
-            }]} />
-          ))}
+               {type === 'Analyse' && <>
+          {/* Barre verticale gauche */}
           <View style={[line, {
-            width: 70, height: 3, left: 10, bottom: 7,
+            width: 5,
+            height: 25,
+            left: 25,
+            top: 39,
+            borderRadius: 3,
+          }]} />
+
+          {/* Barre verticale centrale */}
+          <View style={[line, {
+            width: 5,
+            height: 39,
+            left: 38,
+            top: 25,
+            borderRadius: 3,
+          }]} />
+
+          {/* Barre verticale droite */}
+          <View style={[line, {
+            width: 5,
+            height: 31,
+            left: 51,
+            top: 33,
             borderRadius: 3,
           }]} />
         </>}
