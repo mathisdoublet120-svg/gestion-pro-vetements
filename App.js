@@ -231,27 +231,100 @@ function PageHeader({ type, title }) {
         justifyContent: 'center',
         marginBottom: 9,
       }}>
-        {type === 'Ventes' && <>
+                {type === 'Ventes' && <>
+          {/* Poignée du caddie */}
           <View style={[line, {
-            width: 48, height: 29, left: 23, top: 24,
-            borderTopWidth: 3, borderRadius: 5,
-            transform: [{ skewX: '-12deg' }],
+            width: 17,
+            height: 3,
+            left: 9,
+            top: 20,
+            borderWidth: 0,
+            backgroundColor: GOLD,
           }]} />
+
+          {/* Barre reliant la poignée au panier */}
           <View style={[line, {
-            width: 10, height: 10, borderRadius: 10,
-            left: 32, top: 58,
+            width: 3,
+            height: 10,
+            left: 23,
+            top: 20,
+            borderWidth: 0,
+            backgroundColor: GOLD,
           }]} />
+
+          {/* Bord supérieur du panier */}
           <View style={[line, {
-            width: 10, height: 10, borderRadius: 10,
-            left: 66, top: 58,
+            width: 49,
+            height: 3,
+            left: 25,
+            top: 27,
+            borderWidth: 0,
+            backgroundColor: GOLD,
           }]} />
+
+          {/* Côté gauche du panier */}
           <View style={[line, {
-            width: 4, height: 39, left: 13, top: 12,
-            borderRadius: 4,
+            width: 3,
+            height: 27,
+            left: 27,
+            top: 28,
+            borderWidth: 0,
+            backgroundColor: GOLD,
+            transform: [{ rotate: '-13deg' }],
           }]} />
+
+          {/* Côté droit du panier */}
           <View style={[line, {
-            width: 17, height: 3, left: 10, top: 10,
-            borderRadius: 4,
+            width: 3,
+            height: 27,
+            left: 70,
+            top: 28,
+            borderWidth: 0,
+            backgroundColor: GOLD,
+            transform: [{ rotate: '13deg' }],
+          }]} />
+
+          {/* Fond du panier */}
+          <View style={[line, {
+            width: 38,
+            height: 3,
+            left: 31,
+            top: 53,
+            borderWidth: 0,
+            backgroundColor: GOLD,
+          }]} />
+
+          {/* Structure basse du caddie */}
+          <View style={[line, {
+            width: 3,
+            height: 12,
+            left: 66,
+            top: 52,
+            borderWidth: 0,
+            backgroundColor: GOLD,
+            transform: [{ rotate: '-25deg' }],
+          }]} />
+
+          {/* Roue gauche vide */}
+          <View style={[line, {
+            width: 11,
+            height: 11,
+            left: 35,
+            top: 65,
+            borderRadius: 10,
+            borderWidth: 3,
+            backgroundColor: 'transparent',
+          }]} />
+
+          {/* Roue droite vide */}
+          <View style={[line, {
+            width: 11,
+            height: 11,
+            left: 65,
+            top: 65,
+            borderRadius: 10,
+            borderWidth: 3,
+            backgroundColor: 'transparent',
           }]} />
         </>}
 
