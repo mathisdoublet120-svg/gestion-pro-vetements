@@ -1109,13 +1109,7 @@ const salesGroups = useMemo(() => {
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
 
-      <View style={styles.topBar}>
-        <View>
-          <Text style={styles.brand}>GESTION PRO</Text>
-          <Text style={styles.subtitle}>ACHAT · REVENTE · PERFORMANCE</Text>
-        </View>
-        <Text style={styles.topIcon}>♧</Text>
-      </View>
+      
 
       <ScrollView
         contentContainerStyle={styles.content}
