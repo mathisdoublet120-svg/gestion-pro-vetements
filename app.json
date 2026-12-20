@@ -14,7 +14,7 @@
     "android": {
       "package": "fr.gestionpro.vetements",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/logo.png",
+        "foregroundImage": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
         "backgroundColor": "#070707"
       }
     },
