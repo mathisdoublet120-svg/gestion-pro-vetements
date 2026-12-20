@@ -1164,51 +1164,59 @@ const salesGroups = useMemo(() => {
   <Defs>
     <SvgGradient id="auroraGold" x1="0" y1="1" x2="1" y2="0">
       <Stop offset="0" stopColor="#FFB52E" stopOpacity="0" />
-      <Stop offset="0.25" stopColor="#FFB52E" stopOpacity="0.9" />
-      <Stop offset="0.55" stopColor="#FFF1C2" stopOpacity="1" />
+      <Stop offset="0.3" stopColor="#FFB52E" stopOpacity="0.9" />
+      <Stop offset="0.65" stopColor="#FFF4C7" stopOpacity="1" />
       <Stop offset="1" stopColor="#D69A32" stopOpacity="0" />
     </SvgGradient>
   </Defs>
 
+  {/* Halo diffus */}
   <Path
-    d="M-25 145 C25 105 65 75 125 55 C185 35 215 5 245 -25"
-    stroke="#FFB52E"
-    strokeWidth="22"
-    opacity="0.07"
+    d="M-25 155 C35 120 65 65 125 55 C190 45 220 65 275 -15"
+    stroke="#E9A52D"
+    strokeWidth="30"
+    opacity="0.10"
     fill="none"
   />
+
   <Path
-    d="M-25 145 C25 105 65 75 125 55 C185 35 215 5 245 -25"
-    stroke="#E8A52D"
-    strokeWidth="9"
+    d="M-25 155 C35 120 65 65 125 55 C190 45 220 65 275 -15"
+    stroke="#FFBE42"
+    strokeWidth="12"
     opacity="0.18"
     fill="none"
   />
+
+  {/* Ruban lumineux principal */}
   <Path
-    d="M-25 145 C25 105 65 75 125 55 C185 35 215 5 245 -25"
+    d="M-25 155 C35 120 65 65 125 55 C190 45 220 65 275 -15"
     stroke="url(#auroraGold)"
-    strokeWidth="3"
+    strokeWidth="3.5"
     fill="none"
   />
+
+  {/* Filaments indépendants */}
   <Path
-    d="M-20 153 C35 112 75 88 130 68 C185 48 215 20 235 -5"
-    stroke="#FFF0B0"
+    d="M-20 170 C45 125 75 82 145 70 C205 60 240 35 290 -20"
+    stroke="#FFD36A"
     strokeWidth="1.5"
     opacity="0.9"
     fill="none"
   />
+
   <Path
-    d="M-10 165 C45 120 90 100 145 80 C195 60 225 35 250 5"
-    stroke="#D99B32"
-    strokeWidth="1"
+    d="M-10 135 C45 100 80 45 145 40 C205 35 235 48 270 5"
+    stroke="#FFF1B8"
+    strokeWidth="1.3"
     opacity="0.8"
     fill="none"
   />
+
   <Path
-    d="M-20 125 C35 85 75 60 135 40 C190 20 215 -5 230 -25"
-    stroke="#FFF8D9"
-    strokeWidth="1.2"
-    opacity="0.65"
+    d="M5 185 C65 135 100 105 165 90 C225 75 255 40 310 -15"
+    stroke="#D99B32"
+    strokeWidth="1"
+    opacity="0.75"
     fill="none"
   />
 </Svg>
