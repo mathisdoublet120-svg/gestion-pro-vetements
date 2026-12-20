@@ -94,15 +94,40 @@ function Panel({ title, children }) {
 }
 
 function Stat({ label, value, color = GOLD, hint }) {
+  const isSales = label === 'Ventes';
+  const mainColor = isSales ? '#43D58A' : '#E8BD68';
+  const lightColor = isSales ? '#173F2D' : '#49351B';
+
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text adjustsFontSizeToFit numberOfLines={1}
-        style={[styles.statValue, { color }]}>
+    <LinearGradient
+      colors={isSales
+        ? ['#10271D', '#1B5236', '#10271D']
+        : ['#21190F', '#59401D', '#21190F']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.stat, {
+        borderColor: mainColor,
+        borderWidth: 1.5,
+        shadowColor: mainColor,
+        shadowOpacity: 0.75,
+        shadowRadius: 12,
+        elevation: 8,
+      }]}
+    >
+      <Text style={[styles.statLabel, { color: mainColor }]}>
+        {label}
+      </Text>
+
+      <Text
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        style={[styles.statValue, { color: '#FFFFFF' }]}
+      >
         {value}
       </Text>
+
       {!!hint && <Text style={styles.hint}>{hint}</Text>}
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -1793,21 +1818,19 @@ pageTitle: {
     gap: 10,
     marginBottom: 11
   },
-  stat: {
+ stat: {
   flex: 1,
   minWidth: 0,
-  backgroundColor: '#15130F',
-  borderWidth: 1,
-  borderColor: '#A17B3C',
+  borderWidth: 1.5,
   borderRadius: 20,
-  padding: 16,
-  minHeight: 112,
+  padding: 14,
+  minHeight: 125,
   justifyContent: 'center',
-  elevation: 7,
-  shadowColor: '#D6AD60',
+  alignItems: 'center',
+  elevation: 10,
   shadowOffset: { width: 0, height: 0 },
-  shadowOpacity: 0.20,
-  shadowRadius: 10
+  shadowOpacity: 0.8,
+  shadowRadius: 13,
 },
   statLabel: {
   color: '#E2C98F',
