@@ -271,18 +271,47 @@ function PageHeader({ type, title }) {
           }]} />
         </>}
 
-        {type === 'Stock' && <>
+               {type === 'Stock' && <>
+          {/* Contour de la boîte */}
           <View style={[line, {
-            width: 48, height: 42, left: 21, top: 19,
-            borderRadius: 4,
+            width: 52,
+            height: 40,
+            left: 19,
+            top: 27,
+            borderRadius: 3,
+            borderWidth: 3,
+            backgroundColor: 'transparent',
           }]} />
+
+          {/* Couvercle de la boîte */}
           <View style={[line, {
-            width: 28, height: 28, left: 31, top: 5,
-            transform: [{ rotate: '45deg' }],
-            borderRightWidth: 0, borderBottomWidth: 0,
+            width: 56,
+            height: 12,
+            left: 17,
+            top: 17,
+            borderRadius: 2,
+            borderWidth: 3,
+            backgroundColor: 'transparent',
           }]} />
+
+          {/* Ligne centrale verticale */}
           <View style={[line, {
-            width: 3, height: 40, left: 44, top: 20,
+            width: 3,
+            height: 38,
+            left: 44,
+            top: 28,
+            borderWidth: 0,
+            backgroundColor: GOLD,
+          }]} />
+
+          {/* Ligne horizontale du couvercle */}
+          <View style={[line, {
+            width: 54,
+            height: 3,
+            left: 18,
+            top: 27,
+            borderWidth: 0,
+            backgroundColor: GOLD,
           }]} />
         </>}
 
