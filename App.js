@@ -1141,7 +1141,13 @@ const salesGroups = useMemo(() => {
     VOTRE ACTIVITÉ EN UN COUP D’ŒIL
   </Text>
 </View>
-
+<View style={styles.dashboardHeading}>
+  <Text style={styles.pageTitle}>Tableau de bord</Text>
+  <View style={styles.monthFilter}>
+    <Text style={styles.monthFilterText}>Ce mois</Text>
+    <Text style={styles.monthArrow}>⌄</Text>
+  </View>
+</View>
   <View style={styles.statGrid}>
     <Stat label="Chiffre d’affaires" value={euro(revenue)} />
     <Stat label="Ventes" value={sales.length} color={GREEN} />
@@ -1685,47 +1691,47 @@ root: {
   position: 'relative',
   overflow: 'hidden'
 },
- auroraOne: {
+auroraOne: {
   position: 'absolute',
-  width: 190,
-  height: 22,
-  top: 12,
-  left: -25,
-  backgroundColor: 'rgba(214,179,106,0.16)',
+  width: 230,
+  height: 2,
+  top: 25,
+  left: -35,
+  backgroundColor: '#FFF8DC',
   borderRadius: 100,
-  transform: [{ rotate: '-28deg' }],
-  shadowColor: '#E8C477',
-  shadowOpacity: 0.9,
-  shadowRadius: 22,
-  elevation: 5
+  transform: [{ rotate: '-22deg' }],
+  shadowColor: '#FFD34F',
+  shadowOpacity: 1,
+  shadowRadius: 18,
+  elevation: 12,
 },
 auroraTwo: {
   position: 'absolute',
-  width: 170,
-  height: 18,
-  top: 48,
-  right: -15,
-  backgroundColor: 'rgba(240,217,162,0.14)',
+  width: 210,
+  height: 2,
+  top: 65,
+  right: -35,
+  backgroundColor: '#FFFFFF',
   borderRadius: 100,
-  transform: [{ rotate: '25deg' }],
-  shadowColor: '#D6B36A',
-  shadowOpacity: 0.9,
+  transform: [{ rotate: '19deg' }],
+  shadowColor: '#E8B94F',
+  shadowOpacity: 1,
   shadowRadius: 20,
-  elevation: 5
+  elevation: 12,
 },
 auroraThree: {
   position: 'absolute',
-  width: 150,
-  height: 16,
-  top: 78,
-  left: 65,
-  backgroundColor: 'rgba(184,138,70,0.13)',
+  width: 180,
+  height: 2,
+  top: 100,
+  left: 75,
+  backgroundColor: '#FFF1B8',
   borderRadius: 100,
-  transform: [{ rotate: '-18deg' }],
-  shadowColor: '#F0D9A2',
-  shadowOpacity: 0.8,
-  shadowRadius: 18,
-  elevation: 4
+  transform: [{ rotate: '-12deg' }],
+  shadowColor: '#FFD34F',
+  shadowOpacity: 1,
+  shadowRadius: 16,
+  elevation: 10,
 },
 
 
@@ -1749,7 +1755,33 @@ auroraThree: {
     letterSpacing: 2,
     marginTop: 10
   },
-  pageTitle: {
+  dashboardHeading: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginBottom: 16,
+},
+monthFilter: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: '#1A1711',
+  borderWidth: 1,
+  borderColor: '#D6B36A',
+  borderRadius: 20,
+  paddingVertical: 8,
+  paddingHorizontal: 13,
+},
+monthFilterText: {
+  color: '#F0D9A2',
+  fontSize: 12,
+  fontWeight: '700',
+},
+monthArrow: {
+  color: '#FFD34F',
+  fontSize: 17,
+  marginLeft: 8,
+},
+pageTitle: {
     color: '#FFFFFF',
     fontSize: 23,
     fontWeight: '900',
