@@ -1164,43 +1164,50 @@ const salesGroups = useMemo(() => {
   <Defs>
     <SvgGradient id="auroraGold" x1="0" y1="1" x2="1" y2="0">
       <Stop offset="0" stopColor="#FFB52E" stopOpacity="0" />
-      <Stop offset="0.35" stopColor="#FFD15C" stopOpacity="1" />
-      <Stop offset="0.7" stopColor="#FFF1C2" stopOpacity="0.8" />
-      <Stop offset="1" stopColor="#C58A25" stopOpacity="0" />
+      <Stop offset="0.28" stopColor="#FFB52E" stopOpacity="0.9" />
+      <Stop offset="0.55" stopColor="#FFF1B8" stopOpacity="1" />
+      <Stop offset="1" stopColor="#D69A32" stopOpacity="0" />
     </SvgGradient>
   </Defs>
 
   <Path
-    d="M-25 150 C45 105 85 85 135 55 S205 5 225 -25"
+    d="M-25 150 C35 112 55 75 115 55 C175 35 205 20 225 -20"
     stroke="#FFB52E"
-    strokeWidth="28"
-    opacity="0.07"
+    strokeWidth="32"
+    opacity="0.10"
     fill="none"
   />
   <Path
-    d="M-25 150 C45 105 85 85 135 55 S205 5 225 -25"
-    stroke="#FFB52E"
-    strokeWidth="12"
-    opacity="0.16"
+    d="M-25 150 C35 112 55 75 115 55 C175 35 205 20 225 -20"
+    stroke="#E8A52D"
+    strokeWidth="15"
+    opacity="0.22"
     fill="none"
   />
   <Path
-    d="M-25 150 C45 105 85 85 135 55 S205 5 225 -25"
+    d="M-25 150 C35 112 55 75 115 55 C175 35 205 20 225 -20"
     stroke="url(#auroraGold)"
     strokeWidth="4"
     fill="none"
   />
   <Path
-    d="M-10 175 C40 125 90 100 130 78 S175 45 190 10"
-    stroke="#F5B52F"
-    strokeWidth="2"
-    opacity="0.9"
+    d="M-15 165 C45 112 80 95 125 76 C175 55 195 30 205 5"
+    stroke="#FFD36A"
+    strokeWidth="1.8"
+    opacity="0.95"
     fill="none"
   />
   <Path
-    d="M5 185 C55 135 100 115 145 92"
-    stroke="#FFD56C"
+    d="M5 185 C55 135 95 115 145 92 C185 72 210 45 220 20"
+    stroke="#D99B32"
     strokeWidth="1.2"
+    opacity="0.85"
+    fill="none"
+  />
+  <Path
+    d="M-20 135 C35 100 65 65 120 45 C175 25 195 5 205 -15"
+    stroke="#FFF0B0"
+    strokeWidth="1.4"
     opacity="0.8"
     fill="none"
   />
