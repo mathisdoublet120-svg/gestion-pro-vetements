@@ -1155,71 +1155,132 @@ const salesGroups = useMemo(() => {
         
 {tab === 'Accueil' && <>
     <View style={styles.hero}>
+
 <Svg
   width="100%"
-  height="190"
-  viewBox="0 0 360 190"
+  height="230"
+  viewBox="0 0 360 230"
   style={{ position: 'absolute', top: 0, left: 0 }}
 >
   <Defs>
     <SvgGradient id="auroraGold" x1="0" y1="1" x2="1" y2="0">
+      <Stop offset="0" stopColor="#8B5B12" stopOpacity="0" />
+      <Stop offset="0.25" stopColor="#D99A28" stopOpacity="0.7" />
+      <Stop offset="0.55" stopColor="#FFD65C" stopOpacity="1" />
+      <Stop offset="0.8" stopColor="#FFF2B0" stopOpacity="0.9" />
+      <Stop offset="1" stopColor="#D99A28" stopOpacity="0" />
+    </SvgGradient>
+
+    <SvgGradient id="auroraLight" x1="0" y1="1" x2="1" y2="0">
       <Stop offset="0" stopColor="#FFB52E" stopOpacity="0" />
-      <Stop offset="0.3" stopColor="#FFB52E" stopOpacity="0.9" />
-      <Stop offset="0.65" stopColor="#FFF4C7" stopOpacity="1" />
-      <Stop offset="1" stopColor="#D69A32" stopOpacity="0" />
+      <Stop offset="0.4" stopColor="#FFC83D" stopOpacity="0.9" />
+      <Stop offset="0.7" stopColor="#FFF9D8" stopOpacity="1" />
+      <Stop offset="1" stopColor="#FFF0A0" stopOpacity="0" />
+    </SvgGradient>
+
+    <SvgGradient id="auroraShadow" x1="0" y1="0" x2="1" y2="1">
+      <Stop offset="0" stopColor="#5B390B" stopOpacity="0" />
+      <Stop offset="0.5" stopColor="#C18A24" stopOpacity="0.6" />
+      <Stop offset="1" stopColor="#5B390B" stopOpacity="0" />
     </SvgGradient>
   </Defs>
 
-  {/* Halo diffus */}
+  {/* Grand halo diffus */}
   <Path
-    d="M-25 155 C35 120 65 65 125 55 C190 45 220 65 275 -15"
-    stroke="#E9A52D"
-    strokeWidth="30"
-    opacity="0.10"
+    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
+    stroke="#D99A25"
+    strokeWidth="58"
+    opacity="0.09"
     fill="none"
   />
 
   <Path
-    d="M-25 155 C35 120 65 65 125 55 C190 45 220 65 275 -15"
-    stroke="#FFBE42"
-    strokeWidth="12"
-    opacity="0.18"
+    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
+    stroke="#FFB82E"
+    strokeWidth="35"
+    opacity="0.13"
     fill="none"
   />
 
-  {/* Ruban lumineux principal */}
+  {/* Voile inférieur */}
   <Path
-    d="M-25 155 C35 120 65 65 125 55 C190 45 220 65 275 -15"
+    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
+    stroke="url(#auroraShadow)"
+    strokeWidth="22"
+    opacity="0.75"
+    fill="none"
+  />
+
+  {/* Ruban doré principal */}
+  <Path
+    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
     stroke="url(#auroraGold)"
-    strokeWidth="3.5"
+    strokeWidth="8"
+    opacity="0.9"
     fill="none"
   />
 
-  {/* Filaments indépendants */}
+  {/* Cœur lumineux */}
   <Path
-    d="M-20 170 C45 125 75 82 145 70 C205 60 240 35 290 -20"
-    stroke="#FFD36A"
+    d="M-30 143 C35 103 65 52 130 43 C210 32 255 55 335 -42"
+    stroke="url(#auroraLight)"
+    strokeWidth="3"
+    opacity="1"
+    fill="none"
+  />
+
+  {/* Deuxième voile courbé */}
+  <Path
+    d="M-25 175 C45 125 80 90 145 75 C220 57 270 20 345 -55"
+    stroke="#D89A32"
+    strokeWidth="19"
+    opacity="0.13"
+    fill="none"
+  />
+
+  <Path
+    d="M-25 175 C45 125 80 90 145 75 C220 57 270 20 345 -55"
+    stroke="url(#auroraGold)"
+    strokeWidth="5"
+    opacity="0.85"
+    fill="none"
+  />
+
+  {/* Filaments fins */}
+  <Path
+    d="M-15 190 C55 135 95 105 165 88 C240 68 285 30 350 -45"
+    stroke="#FFE39A"
     strokeWidth="1.5"
     opacity="0.9"
     fill="none"
   />
 
   <Path
-    d="M-10 135 C45 100 80 45 145 40 C205 35 235 48 270 5"
-    stroke="#FFF1B8"
-    strokeWidth="1.3"
+    d="M-20 125 C40 90 75 38 145 30 C220 22 270 40 320 -25"
+    stroke="#FFF1BD"
+    strokeWidth="1.2"
     opacity="0.8"
     fill="none"
   />
 
   <Path
-    d="M5 185 C65 135 100 105 165 90 C225 75 255 40 310 -15"
-    stroke="#D99B32"
+    d="M5 205 C75 150 115 125 180 108 C250 90 295 48 355 -25"
+    stroke="#C58B2B"
     strokeWidth="1"
-    opacity="0.75"
+    opacity="0.8"
+    fill="none"
+  />
+
+  {/* Éclat final */}
+  <Path
+    d="M-5 150 C65 105 95 60 155 50 C230 38 275 45 340 -35"
+    stroke="#FFF8D9"
+    strokeWidth="0.8"
+    opacity="0.95"
     fill="none"
   />
 </Svg>
+
 
   <View style={styles.heroTop}>
     <View style={styles.heroBrand}>
