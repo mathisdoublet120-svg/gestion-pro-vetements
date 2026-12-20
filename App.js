@@ -1154,7 +1154,8 @@ const salesGroups = useMemo(() => {
       >
         
 {tab === 'Accueil' && <>
-  <Svg
+    <View style={styles.hero}>
+<Svg
   width="100%"
   height="150"
   viewBox="0 0 360 150"
