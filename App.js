@@ -1237,7 +1237,7 @@ const salesGroups = useMemo(() => {
       labels={['Chiffre d’affaires']}
     />
   </Panel>
-
+</>}
   <Panel title="PATRIMOINE COMMERCIAL">
     <Row
       title="Valeur du stock restant"
