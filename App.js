@@ -1348,25 +1348,31 @@ const salesGroups = useMemo(() => {
     <View style={styles.hero}>
 
 
-      <View
+      <Svg
         pointerEvents="none"
+        width={57}
+        height={57}
+        viewBox="0 0 57 57"
         style={{
           position: 'absolute',
           top: 0,
           left: 0,
-          width: 57,
-          height: 57,
           zIndex: 1,
           opacity: 0.9,
         }}
       >
-        <LinearGradient
-          colors={['rgba(246,201,67,0.04)', 'rgba(246,201,67,0.38)', 'rgba(246,201,67,0.04)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ width: '100%', height: '100%', borderRadius: 2 }}
+        <Defs>
+          <SvgGradient id="goldWaveTriangle" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#F6C943" stopOpacity="0.04" />
+            <Stop offset="0.52" stopColor="#F6C943" stopOpacity="0.38" />
+            <Stop offset="1" stopColor="#F6C943" stopOpacity="0.04" />
+          </SvgGradient>
+        </Defs>
+        <Path
+          d="M 0 0 L 57 0 C 48 9 53 17 40 27 C 29 36 28 45 0 57 Z"
+          fill="url(#goldWaveTriangle)"
         />
-      </View>
+      </Svg>
 
   <View style={styles.heroUtilityRow}>
     <View style={{ flex: 1 }} />
