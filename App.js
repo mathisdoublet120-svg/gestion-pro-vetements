@@ -1495,7 +1495,7 @@ const salesGroups = useMemo(() => {
 
 
 
-  <View style={{ marginTop: 4 }}>
+  <View style={{ marginTop: 8 }}>
     <Panel title="PATRIMOINE COMMERCIAL" compact small>
       <Row
         title="Valeur du stock restant"
@@ -1510,7 +1510,7 @@ const salesGroups = useMemo(() => {
     </Panel>
   </View>
 
-  <View style={{ marginTop: 9 }}>
+  <View style={{ marginTop: 13 }}>
   <Panel title="MEILLEURE PLATEFORME">
     {platformStats.length
       ? <Row
