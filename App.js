@@ -1303,10 +1303,16 @@ const salesGroups = useMemo(() => {
 </View>
 <View style={styles.dashboardHeading}>
   <Text style={styles.pageTitle}>Tableau de bord</Text>
-  <View style={styles.monthFilter}>
-    <Text style={styles.monthFilterText}>Ce mois</Text>
-    <Text style={styles.monthArrow}>⌄</Text>
-  </View>
+  
+<TouchableOpacity
+  style={styles.monthFilter}
+  onPress={() => setShowPeriodMenu(!showPeriodMenu)}
+  activeOpacity={0.8}
+>
+  <Text style={styles.monthFilterText}>{selectedPeriod}</Text>
+  <Text style={styles.monthArrow}>⌄</Text>
+</TouchableOpacity>
+
 </View>
   <View style={styles.statGrid}>
     <Stat label="Chiffre d’affaires" value={euro(revenue)} />
