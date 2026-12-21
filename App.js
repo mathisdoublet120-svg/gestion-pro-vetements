@@ -1402,8 +1402,8 @@ const salesGroups = useMemo(() => {
   <View style={styles.heroUtilityRow}>
     <View style={{ flex: 1 }} />
     <View style={styles.heroActions}>
-      <Text style={styles.heroAction}>♧</Text>
-      <Text style={styles.heroAction}>⚙</Text>
+      <Text style={styles.heroAction}>🔔</Text>
+      <Text style={styles.heroAction}>⚙️</Text>
     </View>
   </View>
 
