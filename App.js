@@ -1309,23 +1309,21 @@ const salesGroups = useMemo(() => {
     </SvgGradient>
   </Defs>
 
-  {/* Rubans lumineux supérieurs gauche */}
-  <Path d="M-35 93 C18 45 67 18 123 -22 C91 28 45 68 -15 123 Z" fill="url(#auroraShadow)" opacity="0.7" />
-  <Path d="M-28 91 C24 49 69 17 123 -22" stroke="url(#auroraGold)" strokeWidth="13" opacity="0.55" fill="none" />
-  <Path d="M-25 99 C27 56 77 23 132 -14" stroke="url(#auroraGold)" strokeWidth="4.5" fill="none" />
-  <Path d="M-20 112 C35 69 84 35 140 -4" stroke="url(#auroraWhite)" strokeWidth="1.8" fill="none" />
-  <Path d="M-10 132 C44 87 93 52 151 8" stroke="url(#auroraGold)" strokeWidth="1.2" opacity="0.7" fill="none" />
+  {/* Aurore boréale supérieure gauche : rubans souples et superposés */}
+  <Path d="M-28 92 C18 53 53 22 103 -8 C83 22 48 59 -12 119 C-24 131 -31 119 -28 92Z" fill="url(#auroraShadow)" opacity="0.72" />
+  <Path d="M-30 83 C20 49 59 12 111 -18" stroke="#D59A2A" strokeWidth="19" opacity="0.16" fill="none" strokeLinecap="round" />
+  <Path d="M-29 82 C20 48 62 13 113 -18" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.8" fill="none" strokeLinecap="round" />
+  <Path d="M-23 96 C29 59 68 25 126 -8" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.9" fill="none" strokeLinecap="round" />
+  <Path d="M-18 119 C35 79 82 44 143 5" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
+  <Path d="M-8 145 C44 105 93 69 151 30" stroke="#D9AC54" strokeWidth="0.9" opacity="0.45" fill="none" strokeLinecap="round" />
 
-  {/* Grand mouvement lumineux inférieur droit */}
-  <Path d="M220 207 C274 172 317 126 389 71 L389 113 C326 157 281 190 242 218 Z" fill="url(#auroraShadow)" opacity="0.8" />
-  <Path d="M220 205 C278 169 325 124 389 75" stroke="url(#auroraGold)" strokeWidth="15" opacity="0.48" fill="none" />
-  <Path d="M225 202 C282 165 330 122 389 82" stroke="url(#auroraGold)" strokeWidth="4.5" fill="none" />
-  <Path d="M237 207 C292 172 338 132 392 91" stroke="url(#auroraWhite)" strokeWidth="1.8" fill="none" />
-  <Path d="M210 213 C269 181 317 143 380 99" stroke="url(#auroraGold)" strokeWidth="1.1" opacity="0.7" fill="none" />
-
-  {/* Fines traînées secondaires */}
-  <Path d="M-5 145 C48 103 98 68 155 26" stroke="#C18A24" strokeWidth="0.8" opacity="0.45" fill="none" />
-  <Path d="M249 188 C298 158 340 123 375 94" stroke="#FFF0B7" strokeWidth="0.8" opacity="0.65" fill="none" />
+  {/* Aurore inférieure droite : grand mouvement courbe autour du logo */}
+  <Path d="M229 208 C270 177 309 143 370 81 L372 118 C321 162 282 191 245 218Z" fill="url(#auroraShadow)" opacity="0.7" />
+  <Path d="M226 207 C274 173 322 130 378 75" stroke="#D59A2A" strokeWidth="21" opacity="0.14" fill="none" strokeLinecap="round" />
+  <Path d="M226 205 C278 169 326 126 379 77" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.82" fill="none" strokeLinecap="round" />
+  <Path d="M239 207 C290 173 337 134 390 91" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.92" fill="none" strokeLinecap="round" />
+  <Path d="M215 215 C270 185 318 149 375 105" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
+  <Path d="M251 211 C302 181 343 147 386 111" stroke="#E4B85A" strokeWidth="0.9" opacity="0.55" fill="none" strokeLinecap="round" />
 </Svg>
 
 
