@@ -552,6 +552,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     cost: '',
     supplier: ''
   });
+  const [purchaseMode, setPurchaseMode] = useState('choice');
 
   const [expenseForm, setExpenseForm] = useState({
     label: '',
@@ -1067,6 +1068,30 @@ const salesGroups = useMemo(() => {
         }))
       }
     ]);
+  };
+
+  const addPurchaseNewProduct = () => {
+    if (!productForm.name.trim() || val(productForm.qty) <= 0 || val(productForm.buy) <= 0) {
+      return Alert.alert('Informations incorrectes', 'Indique un nom, une quantité positive et un coût d’achat valide.');
+    }
+    const qty = val(productForm.qty);
+    const cost = val(productForm.buy);
+    const product = {
+      id: uid(), ...productForm, qty, buy: cost,
+      sell: val(productForm.sell), created: today()
+    };
+    const purchase = {
+      id: uid(), date: today(), productId: product.id,
+      product: product.name, brand: product.brand, size: product.size,
+      color: product.color, qty, cost,
+      supplier: product.supplier || '', total: qty * cost
+    };
+    setDb(d => ({ ...d, products: [product, ...d.products], purchases: [purchase, ...d.purchases] }));
+    resetProductForm();
+    setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '' });
+    setPurchaseMode('choice');
+    setTab('Achats');
+    Alert.alert('Achat enregistré', 'Le nouvel article a été créé et ajouté au stock.');
   };
 
   const addPurchase = () => {
@@ -1718,7 +1743,7 @@ const salesGroups = useMemo(() => {
             <Stat label="Total des achats" value={euro(purchasesTotal)} />
             <Stat label="Commandes" value={purchases.length} color={GREEN} />
           </View>
-          <Button title="＋ Enregistrer un achat" onPress={() => setTab('Nouvel achat')} />
+          <Button title="＋ Enregistrer un achat" onPress={() => { setPurchaseMode('choice'); setTab('Nouvel achat'); }} />
           <Panel title="HISTORIQUE DES ACHATS">
             {purchases.length ? purchases.map(p => (
               <Row
@@ -1733,6 +1758,31 @@ const salesGroups = useMemo(() => {
 
         {tab === 'Nouvel achat' && <>
           <Text style={styles.pageTitle}>Nouvel achat</Text>
+          {purchaseMode === 'choice' && <Panel title="TYPE D’ACHAT">
+            <Text style={styles.hint}>Choisis comment enregistrer ton achat.</Text>
+            <Button title="＋ Acheter un nouvel article" onPress={() => { resetProductForm(); setPurchaseMode('new'); }} />
+            <Button title="↻ Réapprovisionner un article existant" secondary onPress={() => setPurchaseMode('restock')} />
+          </Panel>}
+          {purchaseMode === 'new' && <Panel title="NOUVEL ARTICLE ET ACHAT">
+            <Field label="Nom du vêtement" value={productForm.name} onChange={v => setPF('name', v)} />
+            <Field label="Marque" value={productForm.brand} onChange={v => setPF('brand', v)} />
+            <Field label="Catégorie" value={productForm.category} onChange={v => setPF('category', v)} />
+            <View style={styles.twoCols}>
+              <Field label="Taille" value={productForm.size} onChange={v => setPF('size', v)} />
+              <Field label="Couleur" value={productForm.color} onChange={v => setPF('color', v)} />
+            </View>
+            <Field label="Référence / SKU" value={productForm.ref} onChange={v => setPF('ref', v)} />
+            <Field label="Saison" value={productForm.season} onChange={v => setPF('season', v)} />
+            <Field label="Quantité achetée" value={productForm.qty} onChange={v => setPF('qty', v)} keyboardType="numeric" />
+            <View style={styles.twoCols}>
+              <Field label="Coût unitaire (€)" value={productForm.buy} onChange={v => setPF('buy', v)} keyboardType="decimal-pad" />
+              <Field label="Prix de vente prévu (€)" value={productForm.sell} onChange={v => setPF('sell', v)} keyboardType="decimal-pad" />
+            </View>
+            <Field label="Fournisseur" value={productForm.supplier} onChange={v => setPF('supplier', v)} />
+            <Button title="Enregistrer l’achat et ajouter au stock" onPress={addPurchaseNewProduct} />
+            <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
+          </Panel>}
+          {purchaseMode === 'restock' && <>
           <Panel title="RÉAPPROVISIONNEMENT">
             <Text style={styles.label}>Article existant</Text>
             <ScrollView horizontal>
@@ -1757,7 +1807,9 @@ const salesGroups = useMemo(() => {
             <Field label="Coût unitaire (€)" value={purchaseForm.cost} onChange={v => setBF('cost', v)} keyboardType="decimal-pad" />
             <Field label="Fournisseur" value={purchaseForm.supplier} onChange={v => setBF('supplier', v)} />
             <Button title="Enregistrer l’achat" onPress={addPurchase} />
+            <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
           </Panel>
+          </>}
         </>}
 
         
