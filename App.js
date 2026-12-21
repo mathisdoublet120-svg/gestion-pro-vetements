@@ -1369,7 +1369,7 @@ const salesGroups = useMemo(() => {
           </SvgGradient>
         </Defs>
         <Path
-          d="M 0 0 L 95 0 Q 78 38 27 68 C 20.3 69 20.8 75 12.8 79 C 4.8 84 3.8 87 -4.2 91 L 0 95 Z"
+          d="M 0 0 L 95 0 Q 78 38 27 68 C 20.3 69 20.8 75 12.8 79 C 4.8 86 3.8 89 -4.2 93 L 0 95 Z"
           fill="url(#goldWaveTriangle)"
         />
       </Svg>
