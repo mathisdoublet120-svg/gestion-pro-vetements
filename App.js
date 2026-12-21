@@ -1390,7 +1390,27 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={styles.heroBrand}>
-    
+    <Svg
+      width="46"
+      height="36"
+      viewBox="0 0 48 38"
+      style={{
+        marginBottom: 5,
+        shadowColor: '#F6C943',
+        shadowOpacity: 0.75,
+        shadowRadius: 8,
+        elevation: 7,
+      }}
+    >
+      <Path
+        d="M24 15 C24 11 29 11 29 7 C29 3 24 2 22 5 M24 15 L5 30 Q3 32 6 33 H42 Q45 32 43 30 Z"
+        stroke="#F6C943"
+        strokeWidth="2.1"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
     <Text style={styles.heroTitle}>Gestion Pro</Text>
     <Text style={styles.heroGold}>Vêtements</Text>
     <View style={styles.heroEmblem}>
@@ -1475,16 +1495,17 @@ const salesGroups = useMemo(() => {
 
 
 
-  <Panel title="PATRIMOINE COMMERCIAL">
+  <Panel title="PATRIMOINE COMMERCIAL" compact small>
     <Row
       title="Valeur du stock restant"
       detail={`${products.length} références`}
       amount={stockValue}
+      compact
     />
-    <Row title="Articles en stock" amount={stockQty} />
-    <Row title="Articles vendus" amount={soldQty} />
-    <Row title="Achats fournisseurs" amount={purchasesTotal} />
-    <Row title="Dépenses supplémentaires" amount={otherExpenses} />
+    <Row title="Articles en stock" amount={stockQty} compact />
+    <Row title="Articles vendus" amount={soldQty} compact />
+    <Row title="Achats fournisseurs" amount={purchasesTotal} compact />
+    <Row title="Dépenses supplémentaires" amount={otherExpenses} compact />
   </Panel>
 
   <Panel title="MEILLEURE PLATEFORME">
@@ -2057,7 +2078,7 @@ auroraThree: {
   heroBrand: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -2,
+    marginTop: 18,
     width: '100%'
   },
   heroTitle: {
