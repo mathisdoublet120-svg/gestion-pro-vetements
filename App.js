@@ -1343,10 +1343,14 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={styles.heroBrand}>
-    <Svg width="112" height="72" viewBox="0 0 112 82">
-      <Path d="M56 18 C45 3 55 -2 62 5 C69 12 60 18 56 24 L13 55 Q8 60 16 63 L96 63 Q104 60 98 55 Z"
+    <Svg width="132" height="82" viewBox="0 0 132 82">
+      <Path d="M66 18 C55 3 65 -2 72 5 C79 12 70 18 66 24 L23 55 Q18 60 26 63 L106 63 Q114 60 108 55 Z"
         stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M16 63 Q56 78 96 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
+      <Path d="M26 63 Q66 78 106 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
+      <Path d="M17 72 C2 58 2 38 14 25 M15 62 C6 59 4 52 5 46 M18 51 C9 47 8 40 11 34 M22 41 C15 35 16 29 20 24"
+        stroke="#E8B52F" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      <Path d="M115 72 C130 58 130 38 118 25"
+        stroke="#E8B52F" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.75" />
     </Svg>
     <Text style={styles.heroTitle}>Gestion Pro</Text>
     <Text style={styles.heroGold}>Vêtements</Text>
@@ -1357,7 +1361,12 @@ const salesGroups = useMemo(() => {
   </View>
   
 <View style={styles.dashboardHeading}>
-  <Text style={styles.pageTitle}>Tableau de bord</Text>
+  <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+    <Svg width="28" height="28" viewBox="0 0 28 28" style={{ marginRight: 9 }}>
+      <Path d="M4 23V15h4v8H4Zm8 0V9h4v14h-4Zm8 0V4h4v19h-4Z" fill="#F0CF83" />
+    </Svg>
+    <Text style={styles.pageTitle}>Tableau de bord</Text>
+  </View>
 
   <View style={{ alignItems: 'flex-end' }}>
     <TouchableOpacity
@@ -2122,9 +2131,9 @@ pageTitle: {
   flex: 1,
   minWidth: 0,
   borderWidth: 1.5,
-  borderRadius: 20,
-  padding: 14,
-  minHeight: 125,
+  borderRadius: 24,
+  padding: 12,
+  minHeight: 146,
   justifyContent: 'center',
   alignItems: 'center',
   elevation: 10,
@@ -2134,9 +2143,9 @@ pageTitle: {
 },
   statLabel: {
   color: '#E2C98F',
-  fontSize: 10,
+  fontSize: 11,
   fontWeight: '800',
-  letterSpacing: 0.8,
+  letterSpacing: 0.4,
   marginBottom: 5
 },
   statValue: {
