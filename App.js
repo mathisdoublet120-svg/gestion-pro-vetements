@@ -114,7 +114,7 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
         elevation: 8,
       }]}
     >
-      <Svg width="40" height="40" viewBox="0 0 32 32" style={{ marginBottom: 9 }}>
+      <Svg width="44" height="44" viewBox="0 0 32 32" style={{ marginBottom: 10 }}>
         {isSales ? <>
           <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
@@ -1409,10 +1409,13 @@ const salesGroups = useMemo(() => {
       <Path d="M66 18 C55 3 65 -2 72 5 C79 12 70 18 66 24 L23 55 Q18 60 26 63 L106 63 Q114 60 108 55 Z"
         stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M26 63 Q66 78 106 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
+      {/* Couronne discrète au-dessus du cintre */}
+      <Path d="M54 10 L58 4 L66 10 L74 4 L78 10"
+        stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M17 72 C2 58 2 38 14 25 M15 62 C6 59 4 52 5 46 M18 51 C9 47 8 40 11 34 M22 41 C15 35 16 29 20 24"
         stroke="#E8B52F" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <Path d="M115 72 C130 58 130 38 118 25"
-        stroke="#E8B52F" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.75" />
+      <Path d="M115 72 C130 58 130 38 118 25 M117 62 C126 59 128 52 127 46 M114 51 C123 47 124 40 121 34 M110 41 C117 35 116 29 112 24"
+        stroke="#E8B52F" strokeWidth="2.2" fill="none" strokeLinecap="round" />
     </Svg>
     <Text style={styles.heroTitle}>Gestion Pro</Text>
     <Text style={styles.heroGold}>Vêtements</Text>
@@ -2194,8 +2197,8 @@ pageTitle: {
   minWidth: 0,
   borderWidth: 1.5,
   borderRadius: 24,
-  padding: 12,
-  minHeight: 166,
+  padding: 13,
+  minHeight: 176,
   justifyContent: 'center',
   alignItems: 'center',
   elevation: 12,
@@ -2213,9 +2216,9 @@ pageTitle: {
 },
   statValue: {
   color: '#F5D99A',
-  fontSize: 23,
+  fontSize: 24,
   fontWeight: '900',
-  marginTop: 8,
+  marginTop: 9,
   letterSpacing: 0.2
 },
   trendBadge: {
