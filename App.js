@@ -575,12 +575,68 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const purchases = db.purchases || [];
   const expenses = db.expenses || [];
 
-  const revenue = sales.reduce((s, x) => s + val(x.qty) * val(x.price), 0);
-  const cogs = sales.reduce((s, x) => s + val(x.qty) * val(x.cost), 0);
-  const saleFees = sales.reduce((s, x) => s + val(x.fees), 0);
-  const otherExpenses = expenses.reduce((s, x) => s + val(x.amount), 0);
-  const purchasesTotal = purchases.reduce((s, x) => s + val(x.total), 0);
-  const netProfit = revenue - cogs - saleFees - otherExpenses;
+  
+const isInDashboardPeriod = (dateValue) => {
+  if (selectedPeriod === 'Tout') return true;
+
+  const date = new Date(dateValue || today());
+  if (isNaN(date.getTime())) return false;
+
+  const now = new Date();
+
+  if (selectedPeriod === 'Ce mois') {
+    return date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth();
+  }
+
+  if (selectedPeriod === 'Mois dernier') {
+    const lastMonth = new Date(
+      now.getFullYear(),
+      now.getMonth() - 1,
+      1
+    );
+
+    return date.getFullYear() === lastMonth.getFullYear() &&
+      date.getMonth() === lastMonth.getMonth();
+  }
+
+  if (selectedPeriod === 'Cette année') {
+    return date.getFullYear() === now.getFullYear();
+  }
+
+  return true;
+};
+
+const dashboardSales = sales.filter(s =>
+  isInDashboardPeriod(s.date)
+);
+
+const dashboardExpenses = expenses.filter(e =>
+  isInDashboardPeriod(e.date)
+);
+
+const revenue = dashboardSales.reduce(
+  (s, x) => s + val(x.qty) * val(x.price), 0
+);
+
+const cogs = dashboardSales.reduce(
+  (s, x) => s + val(x.qty) * val(x.cost), 0
+);
+
+const saleFees = dashboardSales.reduce(
+  (s, x) => s + val(x.fees), 0
+);
+
+const otherExpenses = dashboardExpenses.reduce(
+  (s, x) => s + val(x.amount), 0
+);
+
+const purchasesTotal = purchases
+  .filter(p => isInDashboardPeriod(p.date))
+  .reduce((s, x) => s + val(x.total), 0);
+
+const netProfit = revenue - cogs - saleFees - otherExpenses;
+
   const stockQty = products.reduce((s, p) => s + val(p.qty), 0);
   const stockValue = products.reduce((s, p) => s + val(p.qty) * val(p.buy), 0);
   const soldQty = sales.reduce((s, x) => s + val(x.qty), 0);
@@ -1319,7 +1375,7 @@ const salesGroups = useMemo(() => {
 </View>
   <View style={styles.statGrid}>
     <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-<Stat label="Ventes" value={sales.length} />
+<Stat label="Ventes" value={dashboardSales.length} />
 <Stat label="Bénéfices" value={euro(netProfit)} />
   </View>
 
