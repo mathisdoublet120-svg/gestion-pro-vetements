@@ -1374,24 +1374,40 @@ const salesGroups = useMemo(() => {
     </SvgGradient>
   </Defs>
 
-  {/* Reflets fins et fluides : lueurs discrètes comme une aurore */}
-  <Path d="M-25 91 C15 67 34 29 78 8 C108 -7 132 -3 157 8"
-    stroke="#A87522" strokeWidth="19" opacity="0.12" fill="none" strokeLinecap="round" />
-  <Path d="M-25 88 C16 64 37 26 81 5 C109 -8 132 -3 157 8"
-    stroke="url(#auroraGold)" strokeWidth="7" opacity="0.62" fill="none" strokeLinecap="round" />
-  <Path d="M-20 89 C20 65 42 30 84 10 C112 -3 133 1 153 10"
-    stroke="url(#auroraWhite)" strokeWidth="1.8" opacity="0.9" fill="none" strokeLinecap="round" />
-  <Path d="M-8 119 C36 91 61 54 105 30 C139 12 166 14 195 27"
-    stroke="url(#auroraGold)" strokeWidth="1.4" opacity="0.46" fill="none" strokeLinecap="round" />
+  {/* Voiles d'aurore : larges rubans fondus, pas de simples traits */}
+  <Path
+    d="M-34 124 C18 91 37 37 91 5 C126 -16 159 -7 193 8 C150 5 124 18 91 47 C47 83 15 133 -34 163Z"
+    fill="url(#auroraShadow)" opacity="0.88"
+  />
+  <Path
+    d="M-31 113 C18 77 44 24 96 -4 C130 -23 163 -11 195 7 C154 0 128 15 98 39 C55 74 20 119 -31 151Z"
+    fill="url(#auroraGold)" opacity="0.54"
+  />
+  <Path
+    d="M-24 105 C22 69 49 19 101 -9 C132 -25 158 -16 181 -5 C145 -10 121 8 94 31 C53 65 18 105 -24 139Z"
+    fill="url(#auroraWhite)" opacity="0.28"
+  />
+  <Path
+    d="M-14 145 C30 111 62 68 111 39 C151 15 184 18 218 35 C174 25 145 38 116 60 C70 94 37 133 -14 169Z"
+    fill="url(#auroraShadow)" opacity="0.58"
+  />
 
-  <Path d="M225 202 C267 177 302 155 333 126 C352 108 365 88 381 65"
-    stroke="#A87522" strokeWidth="18" opacity="0.12" fill="none" strokeLinecap="round" />
-  <Path d="M225 199 C268 174 304 152 335 123 C354 105 368 85 384 62"
-    stroke="url(#auroraGold)" strokeWidth="7" opacity="0.68" fill="none" strokeLinecap="round" />
-  <Path d="M235 201 C276 179 311 157 341 130 C360 113 373 94 389 72"
-    stroke="url(#auroraWhite)" strokeWidth="1.8" opacity="0.9" fill="none" strokeLinecap="round" />
-  <Path d="M207 214 C250 190 288 172 322 145 C351 122 369 104 389 83"
-    stroke="url(#auroraGold)" strokeWidth="1.3" opacity="0.45" fill="none" strokeLinecap="round" />
+  <Path
+    d="M211 222 C258 188 297 171 335 136 C365 108 380 78 399 48 L401 111 C380 144 357 171 325 193 C283 222 249 239 218 252Z"
+    fill="url(#auroraShadow)" opacity="0.9"
+  />
+  <Path
+    d="M217 218 C262 184 302 165 338 130 C368 101 383 73 400 48 L401 91 C381 123 361 148 331 171 C292 202 254 222 224 238Z"
+    fill="url(#auroraGold)" opacity="0.58"
+  />
+  <Path
+    d="M229 215 C270 185 307 165 342 133 C370 108 385 83 400 61 L401 79 C384 109 366 133 339 155 C304 184 269 205 237 226Z"
+    fill="url(#auroraWhite)" opacity="0.3"
+  />
+  <Path
+    d="M194 237 C240 207 280 191 319 163 C352 139 374 113 393 88 L397 108 C376 139 354 162 322 184 C283 211 244 230 207 249Z"
+    fill="url(#auroraShadow)" opacity="0.52"
+  />
 </Svg>
 
 
