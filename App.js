@@ -1375,40 +1375,36 @@ const salesGroups = useMemo(() => {
     </TouchableOpacity>
 
     {showPeriodMenu && (
-      <View style={{ alignItems: 'flex-end', gap: 7, marginTop: 7 }}>
-        {['Ce mois', 'Mois dernier', 'Cette année', 'Tout']
-          .filter(item => item !== selectedPeriod)
-          .map(item => (
-            <TouchableOpacity
-              key={item}
-              style={styles.monthFilter}
-              onPress={() => {
-                setSelectedPeriod(item);
-                setShowPeriodMenu(false);
-              }}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.monthFilterText}>{item}</Text>
-              <Text style={styles.monthArrow}>⌄</Text>
-            </TouchableOpacity>
-          ))}
-      </View>
-    )}
+  <View style={{ alignItems: 'flex-end', gap: 7, marginTop: 7 }}>
+    {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].map(item => (
+      <TouchableOpacity
+        key={item}
+        style={[
+          styles.monthFilter,
+          selectedPeriod === item
+            ? {}
+            : {
+                paddingVertical: 5,
+                paddingHorizontal: 9,
+                transform: [{ scale: 0.88 }]
+              }
+        ]}
+        onPress={() => {
+          setSelectedPeriod(item);
+          setShowPeriodMenu(false);
+        }}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.monthFilterText}>{item}</Text>
+        <Text style={styles.monthArrow}>⌄</Text>
+      </TouchableOpacity>
+    ))}
+  </View>
+)}
   </View>
 </View>
 
-{showPeriodMenu && (
-  <View style={{
-    backgroundColor: '#17130D',
-    borderColor: '#D6AD60',
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 10,
-    marginBottom: 12,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8
-  }}>
+
     {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].map(item => (
       <TouchableOpacity
         key={item}
