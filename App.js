@@ -2581,7 +2581,7 @@ bottomNavFrame: {
   borderColor: '#D6AD60',
   borderRadius: 22,
   marginHorizontal: 10,
-  marginBottom: 16,
+  marginBottom: 54,
   paddingVertical: 8,
   paddingHorizontal: 2,
   justifyContent: 'space-around',
