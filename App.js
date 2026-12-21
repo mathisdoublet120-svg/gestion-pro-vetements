@@ -728,10 +728,7 @@ const previousProfit = previousRevenue - previousCogs - previousFees - previousO
 const percentChange = (current, previous) =>
   previous > 0 ? ((current - previous) / previous) * 100 : null;
 const revenueTrend = percentChange(revenue, previousRevenue);
-const salesTrend = percentChange(
-  dashboardSales.reduce((sum, x) => sum + val(x.qty), 0),
-  previousSales.reduce((sum, x) => sum + val(x.qty), 0)
-);
+const salesTrend = percentChange(dashboardSales.length, previousSales.length);
 const profitTrend = previousProfit > 0
   ? percentChange(netProfit, previousProfit)
   : null;
@@ -1467,7 +1464,7 @@ const salesGroups = useMemo(() => {
 
 <View style={styles.statGrid}>
   <Stat label="Chiffre d’affaires" value={euro(revenue)} trend={revenueTrend} />
-  <Stat label="Ventes" value={dashboardSales.reduce((sum, x) => sum + val(x.qty), 0)} trend={salesTrend} />
+  <Stat label="Ventes" value={dashboardSales.length} trend={salesTrend} />
   <Stat label="Bénéfices" value={euro(netProfit)} trend={profitTrend} />
 </View>
 
