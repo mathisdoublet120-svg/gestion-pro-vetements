@@ -1348,7 +1348,25 @@ const salesGroups = useMemo(() => {
     <View style={styles.hero}>
 
 
-
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: 19,
+          height: 19,
+          zIndex: 1,
+          opacity: 0.9,
+        }}
+      >
+        <LinearGradient
+          colors={['rgba(214,179,106,0.02)', 'rgba(214,179,106,0.24)', 'rgba(214,179,106,0.02)']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ width: '100%', height: '100%', borderRadius: 2 }}
+        />
+      </View>
 
   <View style={styles.heroUtilityRow}>
     <View style={{ flex: 1 }} />
