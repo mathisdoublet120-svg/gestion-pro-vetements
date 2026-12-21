@@ -114,7 +114,7 @@ function Stat({ label, value, color = GOLD, hint, trend, compact = false }) {
         elevation: 8,
       }]}
     >
-      <Svg width={compact ? "42" : "48"} height={compact ? "42" : "48"} viewBox="0 0 32 32" style={{ marginBottom: compact ? 5 : 8 }}>
+      <Svg width={compact ? "34" : "48"} height={compact ? "34" : "48"} viewBox="0 0 32 32" style={{ marginBottom: compact ? 3 : 8 }}>
         {isSales ? <>
           <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
@@ -132,7 +132,7 @@ function Stat({ label, value, color = GOLD, hint, trend, compact = false }) {
       <Text style={[styles.statLabel, {
         color: '#FFFFFF',
         textAlign: 'center',
-        ...(compact ? { fontSize: 11, lineHeight: 14, marginBottom: 3 } : {}),
+        ...(compact ? { fontSize: 10, lineHeight: 12, marginBottom: 2 } : {}),
       }]}>
         {label}
       </Text>
@@ -143,7 +143,7 @@ function Stat({ label, value, color = GOLD, hint, trend, compact = false }) {
         style={[styles.statValue, {
           color: '#FFFFFF',
           textAlign: 'center',
-          ...(compact ? { fontSize: 23, marginTop: 4 } : {}),
+          ...(compact ? { fontSize: 20, marginTop: 2 } : {}),
         }]}
       >
         {value}
@@ -152,7 +152,7 @@ function Stat({ label, value, color = GOLD, hint, trend, compact = false }) {
       {trend !== undefined && trend !== null && (
         <View style={[
           styles.trendBadge,
-          compact && { marginTop: 5, paddingVertical: 3, paddingHorizontal: 8 },
+          compact && { marginTop: 3, paddingVertical: 2, paddingHorizontal: 7 },
           trend < 0 && styles.trendBadgeNegative
         ]}>
           <Text style={[
@@ -2240,9 +2240,10 @@ pageTitle: {
   shadowRadius: 13,
 },
   statCompact: {
-    minHeight: 132,
-    paddingVertical: 4,
-    borderRadius: 24,
+    minHeight: 108,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
+    borderRadius: 21,
   },
   statLabel: {
   color: '#E2C98F',
