@@ -1485,13 +1485,15 @@ const salesGroups = useMemo(() => {
     />
   </Panel>
 
-  <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
-    <DashboardLineChart items={monthlyData} />
-    <View style={styles.chartLegendLine}>
-      <Text style={styles.chartLegendDot}>●</Text>
-      <Text style={styles.legendText}>Chiffre d’affaires</Text>
-    </View>
-  </Panel>
+  <View style={{ marginTop: 9 }}>
+    <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
+      <DashboardLineChart items={monthlyData} />
+      <View style={styles.chartLegendLine}>
+        <Text style={styles.chartLegendDot}>●</Text>
+        <Text style={styles.legendText}>Chiffre d’affaires</Text>
+      </View>
+    </Panel>
+  </View>
 
 
 
@@ -2557,7 +2559,7 @@ bottomNavFrame: {
   borderColor: '#D6AD60',
   borderRadius: 22,
   marginHorizontal: 10,
-  marginBottom: 8,
+  marginBottom: 16,
   paddingVertical: 8,
   paddingHorizontal: 2,
   justifyContent: 'space-around',
