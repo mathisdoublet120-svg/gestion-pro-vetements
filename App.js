@@ -301,13 +301,21 @@ function DashboardLineChart({ items }) {
 }
 
 function PageHeader({ type, title }) {
-  const GOLD = '#FFD34F';
+  const palettes = {
+    Ventes: { accent: '#72D9A2', glow: '#39B979', background: ['#102B20', '#1D4934', '#17130C'] },
+    Stock: { accent: '#83CDE8', glow: '#42A9D0', background: ['#102632', '#20495B', '#17130C'] },
+    Achats: { accent: '#E8B875', glow: '#C98942', background: ['#302013', '#684323', '#17130C'] },
+    Contacts: { accent: '#C6A0ED', glow: '#9868CC', background: ['#251A35', '#49305F', '#17130C'] },
+    Analyse: { accent: '#FFD34F', glow: '#FFC400', background: ['#33260F', '#70501D', '#17130C'] },
+  };
+  const palette = palettes[type] || palettes.Analyse;
+  const GOLD = palette.accent;
 
   const glow = {
-    shadowColor: '#FFC400',
-    shadowOpacity: 1,
-    shadowRadius: 18,
-    elevation: 15,
+    shadowColor: palette.glow,
+    shadowOpacity: 0.95,
+    shadowRadius: 20,
+    elevation: 16,
   };
 
   const line = {
@@ -323,13 +331,27 @@ function PageHeader({ type, title }) {
       marginTop: 18,
       marginBottom: 26,
     }}>
-      <View style={{
-        width: 90,
-        height: 76,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 9,
-      }}>
+      <LinearGradient
+        colors={palette.background}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          width: 90,
+          height: 76,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: 9,
+          borderRadius: 19,
+          borderWidth: 1,
+          borderColor: palette.accent,
+          shadowColor: palette.glow,
+          shadowOpacity: 0.55,
+          shadowRadius: 17,
+          shadowOffset: { width: 0, height: 0 },
+          elevation: 10,
+          overflow: 'hidden',
+        }}
+      >
                 {type === 'Ventes' && <>
           {/* Poignée du caddie */}
           <View style={[line, {
@@ -525,15 +547,15 @@ function PageHeader({ type, title }) {
             borderBottomWidth: 0,
           }]} />
         </>}
-      </View>
+      </LinearGradient>
 
       <Text style={{
         color: '#FFFFFF',
         fontSize: 21,
         fontWeight: '900',
         letterSpacing: 3,
-        textShadowColor: '#FFFFFF',
-        textShadowRadius: 8,
+        textShadowColor: palette.glow,
+        textShadowRadius: 12,
       }}>
         {title.toUpperCase()}
       </Text>
