@@ -1358,49 +1358,66 @@ const salesGroups = useMemo(() => {
 
   <Text style={styles.heroSubtitle}>
     VOTRE ACTIVITÉ EN UN COUP D’ŒIL
-  </Text>
-</View>
+  
 <View style={styles.dashboardHeading}>
   <Text style={styles.pageTitle}>Tableau de bord</Text>
-  
-<TouchableOpacity
-  style={styles.monthFilter}
-  onPress={() => {
-    setShowPeriodMenu(true);
-    Alert.alert(
-      'Choisir une période',
-      'Sélectionne une période',
-      [
-        {
-          text: 'Ce mois',
-          onPress: () => setSelectedPeriod('Ce mois')
-        },
-        {
-          text: 'Mois dernier',
-          onPress: () => setSelectedPeriod('Mois dernier')
-        },
-        {
-          text: 'Cette année',
-          onPress: () => setSelectedPeriod('Cette année')
-        },
-        {
-          text: 'Tout',
-          onPress: () => setSelectedPeriod('Tout')
-        },
-        {
-          text: 'Annuler',
-          style: 'cancel'
-        }
-      ]
-    );
-  }}
-  activeOpacity={0.8}
->
-  <Text style={styles.monthFilterText}>{selectedPeriod}</Text>
-  <Text style={styles.monthArrow}>⌄</Text>
-</TouchableOpacity>
 
+  <TouchableOpacity
+    style={styles.monthFilter}
+    onPress={() => setShowPeriodMenu(!showPeriodMenu)}
+    activeOpacity={0.8}
+  >
+    <Text style={styles.monthFilterText}>{selectedPeriod}</Text>
+    <Text style={styles.monthArrow}>⌄</Text>
+  </TouchableOpacity>
 </View>
+
+{showPeriodMenu && (
+  <View style={{
+    backgroundColor: '#17130D',
+    borderColor: '#D6AD60',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8
+  }}>
+    {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].map(item => (
+      <TouchableOpacity
+        key={item}
+        onPress={() => {
+          setSelectedPeriod(item);
+          setShowPeriodMenu(false);
+        }}
+        style={{
+          paddingVertical: 9,
+          paddingHorizontal: 12,
+          borderRadius: 9,
+          backgroundColor: selectedPeriod === item ? '#59401D' : '#292521',
+          borderWidth: 1,
+          borderColor: selectedPeriod === item ? '#FFD45E' : '#514735'
+        }}
+      >
+        <Text style={{
+          color: selectedPeriod === item ? '#FFD45E' : '#FFFFFF',
+          fontSize: 12,
+          fontWeight: '600'
+        }}>
+          {item}
+        </Text>
+      </TouchableOpacity>
+    ))}
+  </View>
+)}
+
+<View style={styles.statGrid}>
+  <Stat label="Chiffre d’affaires" value={euro(revenue)} />
+  <Stat label="Ventes" value={dashboardSales.length} />
+  <Stat label="Bénéfices" value={euro(netProfit)} />
+</View>
+
   <View style={styles.statGrid}>
     <Stat label="Chiffre d’affaires" value={euro(revenue)} />
 <Stat label="Ventes" value={dashboardSales.length} />
