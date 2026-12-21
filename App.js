@@ -85,9 +85,9 @@ function Field({ label, value, onChange, keyboardType = 'default', placeholder }
   );
 }
 
-function Panel({ title, children, compact = false }) {
+function Panel({ title, children, compact = false, small = false }) {
   return (
-    <View style={[styles.panel, compact && styles.panelCompact]}>
+    <View style={[styles.panel, compact && styles.panelCompact, small && styles.panelSmall]}>
       <Text style={[styles.panelTitle, compact && styles.panelTitleCompact]}>{title}</Text>
       {children}
     </View>
@@ -1456,7 +1456,7 @@ const salesGroups = useMemo(() => {
 
   
 
-  <Panel title="DÉPENSES" compact>
+  <Panel title="DÉPENSES" compact small>
     <Row
       title="Dépenses (Achats)"
       amount={purchasesTotal}
@@ -2113,18 +2113,18 @@ monthFilter: {
   borderWidth: 1,
   borderColor: '#D6B36A',
   borderRadius: 20,
-  paddingVertical: 8,
-  paddingHorizontal: 13,
+  paddingVertical: 6,
+  paddingHorizontal: 10,
 },
 monthFilterText: {
   color: '#F0D9A2',
-  fontSize: 12,
+  fontSize: 11,
   fontWeight: '700',
 },
 monthArrow: {
   color: '#FFD34F',
-  fontSize: 17,
-  marginLeft: 8,
+  fontSize: 15,
+  marginLeft: 5,
 },
 pageTitle: {
     color: '#FFFFFF',
@@ -2228,6 +2228,10 @@ trendText: {
     padding: 11,
     marginBottom: 12
   },
+  panelSmall: {
+    padding: 7,
+    marginBottom: 9
+  },
   panelTitle: {
     color: '#EBC779',
     fontSize: 11,
@@ -2236,7 +2240,8 @@ trendText: {
     marginBottom: 12
   },
   panelTitleCompact: {
-    marginBottom: 5
+    marginBottom: 3,
+    fontSize: 10
   },
   row: {
     flexDirection: 'row',
@@ -2247,7 +2252,7 @@ trendText: {
     gap: 8
   },
   rowCompact: {
-    paddingVertical: 5
+    paddingVertical: 3
   },
   rowTitle: {
     color: '#F5F0E7',
