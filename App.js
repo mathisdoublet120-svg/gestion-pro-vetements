@@ -148,9 +148,18 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
       </Text>
 
       {trend !== undefined && trend !== null && (
-        <View style={styles.trendBadge}>
-          <Text style={styles.trendArrow}>{trend >= 0 ? '↑' : '↓'}</Text>
-          <Text style={styles.trendText}>
+        <View style={[
+          styles.trendBadge,
+          trend < 0 && styles.trendBadgeNegative
+        ]}>
+          <Text style={[
+            styles.trendArrow,
+            trend < 0 && styles.trendArrowNegative
+          ]}>{trend >= 0 ? '↑' : '↓'}</Text>
+          <Text style={[
+            styles.trendText,
+            trend < 0 && styles.trendTextNegative
+          ]}>
             {Math.abs(trend).toFixed(1).replace('.', ',')}%
           </Text>
         </View>
@@ -2219,6 +2228,15 @@ pageTitle: {
   paddingVertical: 4,
   marginTop: 8,
   minWidth: 54,
+},
+trendBadgeNegative: {
+  backgroundColor: '#4A1717',
+},
+trendArrowNegative: {
+  color: '#FF8A8A',
+},
+trendTextNegative: {
+  color: '#FFC0C0',
 },
 trendArrow: {
   color: '#62F59A',
