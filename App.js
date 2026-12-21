@@ -1374,33 +1374,24 @@ const salesGroups = useMemo(() => {
     </SvgGradient>
   </Defs>
 
-  {/* Aurore supérieure gauche : grande vague organique, diffuse et lumineuse */}
-  <Path d="M-36 116 C8 78 35 25 91 -12 C125 -34 150 -22 180 -7 C137 8 103 29 72 61 C35 99 3 133 -36 155Z"
-    fill="url(#auroraShadow)" opacity="0.78" />
-  <Path d="M-30 105 C18 66 44 13 99 -17 C128 -33 151 -24 178 -9"
-    stroke="#A87522" strokeWidth="34" opacity="0.18" fill="none" strokeLinecap="round" />
-  <Path d="M-28 100 C20 61 48 9 102 -20 C130 -35 151 -25 178 -10"
-    stroke="url(#auroraGold)" strokeWidth="17" opacity="0.78" fill="none" strokeLinecap="round" />
-  <Path d="M-22 105 C23 67 52 17 105 -12 C133 -27 154 -19 174 -7"
-    stroke="url(#auroraWhite)" strokeWidth="3.2" opacity="0.9" fill="none" strokeLinecap="round" />
-  <Path d="M-16 132 C30 91 63 48 119 14 C154 -7 179 -5 207 8"
-    stroke="url(#auroraGold)" strokeWidth="2.2" opacity="0.72" fill="none" strokeLinecap="round" />
-  <Path d="M-4 153 C43 111 79 73 135 39 C169 18 198 18 224 30"
-    stroke="#D9AC54" strokeWidth="1.2" opacity="0.48" fill="none" strokeLinecap="round" />
+  {/* Reflets fins et fluides : lueurs discrètes comme une aurore */}
+  <Path d="M-25 91 C15 67 34 29 78 8 C108 -7 132 -3 157 8"
+    stroke="#A87522" strokeWidth="19" opacity="0.12" fill="none" strokeLinecap="round" />
+  <Path d="M-25 88 C16 64 37 26 81 5 C109 -8 132 -3 157 8"
+    stroke="url(#auroraGold)" strokeWidth="7" opacity="0.62" fill="none" strokeLinecap="round" />
+  <Path d="M-20 89 C20 65 42 30 84 10 C112 -3 133 1 153 10"
+    stroke="url(#auroraWhite)" strokeWidth="1.8" opacity="0.9" fill="none" strokeLinecap="round" />
+  <Path d="M-8 119 C36 91 61 54 105 30 C139 12 166 14 195 27"
+    stroke="url(#auroraGold)" strokeWidth="1.4" opacity="0.46" fill="none" strokeLinecap="round" />
 
-  {/* Aurore inférieure droite : ruban ample en S, avec cœur sombre et liserés or */}
-  <Path d="M206 222 C250 183 294 169 333 136 C365 109 377 80 394 58 L397 108 C376 137 357 160 326 181 C284 210 251 227 222 241Z"
-    fill="url(#auroraShadow)" opacity="0.76" />
-  <Path d="M205 222 C249 184 294 168 334 135 C365 109 379 79 395 58"
-    stroke="#A87522" strokeWidth="35" opacity="0.17" fill="none" strokeLinecap="round" />
-  <Path d="M205 220 C250 182 296 166 335 133 C366 107 380 78 396 57"
-    stroke="url(#auroraGold)" strokeWidth="17" opacity="0.82" fill="none" strokeLinecap="round" />
-  <Path d="M216 222 C258 188 302 171 341 139 C369 116 383 88 398 68"
-    stroke="url(#auroraWhite)" strokeWidth="3" opacity="0.92" fill="none" strokeLinecap="round" />
-  <Path d="M190 238 C237 202 279 190 321 160 C354 136 374 111 391 91"
-    stroke="url(#auroraGold)" strokeWidth="2.1" opacity="0.72" fill="none" strokeLinecap="round" />
-  <Path d="M228 239 C270 211 309 199 346 172 C374 151 391 127 405 108"
-    stroke="#E4B85A" strokeWidth="1.2" opacity="0.52" fill="none" strokeLinecap="round" />
+  <Path d="M225 202 C267 177 302 155 333 126 C352 108 365 88 381 65"
+    stroke="#A87522" strokeWidth="18" opacity="0.12" fill="none" strokeLinecap="round" />
+  <Path d="M225 199 C268 174 304 152 335 123 C354 105 368 85 384 62"
+    stroke="url(#auroraGold)" strokeWidth="7" opacity="0.68" fill="none" strokeLinecap="round" />
+  <Path d="M235 201 C276 179 311 157 341 130 C360 113 373 94 389 72"
+    stroke="url(#auroraWhite)" strokeWidth="1.8" opacity="0.9" fill="none" strokeLinecap="round" />
+  <Path d="M207 214 C250 190 288 172 322 145 C351 122 369 104 389 83"
+    stroke="url(#auroraGold)" strokeWidth="1.3" opacity="0.45" fill="none" strokeLinecap="round" />
 </Svg>
 
 
@@ -1420,7 +1411,7 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={styles.heroBrand}>
-    <Svg width="132" height="82" viewBox="0 0 132 82">
+    <Svg width="104" height="65" viewBox="0 0 132 82">
       <Path d="M66 18 C55 3 65 -2 72 5 C79 12 70 18 66 24 L23 55 Q18 60 26 63 L106 63 Q114 60 108 55 Z"
         stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M26 63 Q66 78 106 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
@@ -2149,7 +2140,7 @@ auroraThree: {
   heroTitle: {
     color: '#FFFFFF',
     fontFamily: 'serif',
-    fontSize: 29,
+    fontSize: 25,
     fontWeight: '700',
     letterSpacing: 0,
     textShadowColor: '#FFFFFF',
@@ -2174,7 +2165,7 @@ auroraThree: {
   heroGold: {
     color: '#F2C744',
     fontFamily: 'serif',
-    fontSize: 27,
+    fontSize: 23,
     fontWeight: '700',
     fontStyle: 'italic',
     textShadowColor: '#9B6C25',
@@ -2190,7 +2181,7 @@ auroraThree: {
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
-  marginBottom: 16,
+  marginBottom: 9,
 },
 monthFilter: {
   flexDirection: 'row',
@@ -2214,9 +2205,9 @@ monthArrow: {
 },
 pageTitle: {
     color: '#FFFFFF',
-    fontSize: 23,
+    fontSize: 20,
     fontWeight: '900',
-    marginBottom: 16,
+    marginBottom: 8,
     letterSpacing: 0.3
   },
   statGrid: {
