@@ -1347,66 +1347,7 @@ const salesGroups = useMemo(() => {
 {tab === 'Accueil' && <>
     <View style={styles.hero}>
 
-<Svg
-  width="100%"
-  height="205"
-  viewBox="0 0 360 205"
-  style={{ position: 'absolute', top: 0, left: 0 }}
->
-  <Defs>
-    {/* Dégradés doux : la lumière remplit le voile au lieu de dessiner des lignes. */}
-    <SvgGradient id="auroraVeilLeft" x1="0" y1="0" x2="0" y2="1">
-      <Stop offset="0" stopColor="#B87924" stopOpacity="0" />
-      <Stop offset="0.22" stopColor="#B87924" stopOpacity="0.16" />
-      <Stop offset="0.48" stopColor="#E6B85D" stopOpacity="0.34" />
-      <Stop offset="0.72" stopColor="#D69A36" stopOpacity="0.18" />
-      <Stop offset="1" stopColor="#8B5B12" stopOpacity="0" />
-    </SvgGradient>
-    <SvgGradient id="auroraVeilRight" x1="0" y1="0" x2="0" y2="1">
-      <Stop offset="0" stopColor="#8B5B12" stopOpacity="0" />
-      <Stop offset="0.2" stopColor="#C28A36" stopOpacity="0.12" />
-      <Stop offset="0.5" stopColor="#F0CB78" stopOpacity="0.3" />
-      <Stop offset="0.76" stopColor="#B77A25" stopOpacity="0.16" />
-      <Stop offset="1" stopColor="#8B5B12" stopOpacity="0" />
-    </SvgGradient>
-    <SvgGradient id="auroraMist" x1="0" y1="0" x2="0" y2="1">
-      <Stop offset="0" stopColor="#FFF0C4" stopOpacity="0" />
-      <Stop offset="0.35" stopColor="#F8DFA5" stopOpacity="0.11" />
-      <Stop offset="0.58" stopColor="#FFE9B5" stopOpacity="0.2" />
-      <Stop offset="0.82" stopColor="#DDA64B" stopOpacity="0.08" />
-      <Stop offset="1" stopColor="#DDA64B" stopOpacity="0" />
-    </SvgGradient>
-  </Defs>
 
-  {/* Grandes nappes translucides et ondulantes : un voile lumineux diffus, sans contours ni filets. */}
-  <Path
-    d="M-46 172 C-15 132 2 80 46 39 C82 5 119 -4 157 12 C117 10 92 31 66 64 C34 105 18 153 -46 196Z"
-    fill="url(#auroraVeilLeft)"
-  />
-  <Path
-    d="M-38 157 C3 112 22 60 70 24 C105 -2 142 -7 181 13 C143 5 111 27 87 56 C51 99 32 143 -38 181Z"
-    fill="url(#auroraMist)"
-  />
-  <Path
-    d="M-25 190 C20 151 43 112 83 83 C126 51 164 46 205 64 C161 57 132 77 103 103 C67 136 40 177 -25 210Z"
-    fill="url(#auroraVeilLeft)"
-    opacity="0.72"
-  />
-
-  <Path
-    d="M205 224 C245 181 278 151 310 111 C337 78 355 40 386 10 L405 105 C380 147 350 178 316 202 C277 230 242 245 205 260Z"
-    fill="url(#auroraVeilRight)"
-  />
-  <Path
-    d="M220 224 C258 185 292 153 324 111 C350 78 370 44 394 22 L405 82 C377 127 352 157 322 181 C289 207 254 229 220 246Z"
-    fill="url(#auroraMist)"
-  />
-  <Path
-    d="M188 236 C233 202 268 179 301 148 C338 113 362 78 388 45 L401 123 C368 166 335 194 299 216 C259 240 222 252 188 264Z"
-    fill="url(#auroraVeilRight)"
-    opacity="0.7"
-  />
-</Svg>
 
 
   <View style={styles.heroUtilityRow}>
