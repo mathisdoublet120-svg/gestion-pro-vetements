@@ -1354,8 +1354,8 @@ const salesGroups = useMemo(() => {
           position: 'absolute',
           top: 0,
           left: 0,
-          width: 19,
-          height: 19,
+          width: 57,
+          height: 57,
           zIndex: 1,
           opacity: 0.9,
         }}
@@ -1413,23 +1413,6 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={{ alignItems: 'flex-end' }}>
-    <Svg
-      width="108"
-      height="30"
-      viewBox="0 0 108 30"
-      style={{ marginBottom: 2, marginRight: 2 }}
-    >
-      <Defs>
-        <SvgGradient id="monthGlowGold" x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor="#9A681B" stopOpacity="0" />
-          <Stop offset="0.48" stopColor="#F4CF78" stopOpacity="1" />
-          <Stop offset="1" stopColor="#9A681B" stopOpacity="0" />
-        </SvgGradient>
-      </Defs>
-      <Path d="M5 25 C28 22 40 4 63 5 C79 6 91 14 104 1" stroke="#C18A2B" strokeWidth="7" opacity="0.16" fill="none" strokeLinecap="round" />
-      <Path d="M4 24 C28 20 42 3 64 5 C80 6 91 13 105 1" stroke="url(#monthGlowGold)" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <Path d="M15 28 C39 23 50 10 69 11 C83 12 93 17 106 8" stroke="#FFF0C0" strokeWidth="0.9" opacity="0.8" fill="none" strokeLinecap="round" />
-    </Svg>
     <TouchableOpacity
       style={styles.monthFilter}
       onPress={() => setShowPeriodMenu(!showPeriodMenu)}
