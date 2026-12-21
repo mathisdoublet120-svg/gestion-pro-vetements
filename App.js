@@ -1473,48 +1473,6 @@ const salesGroups = useMemo(() => {
     <Row title="Dépenses supplémentaires" amount={otherExpenses} />
   </Panel>
 
-  <Panel title="ACTIONS RAPIDES">
-    <View style={styles.statGrid}>
-      <TouchableOpacity
-        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
-        onPress={() => setTab('Nouvel achat')}
-      >
-        <Text style={styles.buttonText}>＋ Achat</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
-        onPress={() => {
-          setEditingSaleId(null);
-          setSaleForm({
-            productId: '', qty: '1', price: '', fees: '0',
-            platform: 'Vinted', customer: ''
-          });
-          setTab('Nouvelle vente');
-        }}
-      >
-        <Text style={styles.buttonText}>＋ Vente</Text>
-      </TouchableOpacity>
-    </View>
-
-
-    <View style={styles.statGrid}>
-      <TouchableOpacity
-        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
-        onPress={() => setTab('Stock')}
-      >
-        <Text style={styles.buttonText}>□ Stock</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={[styles.button, { flex: 1, paddingHorizontal: 3 }]}
-        onPress={exportJSON}
-      >
-        <Text style={styles.buttonText}>↑ Export</Text>
-      </TouchableOpacity>
-    </View>
-  </Panel>
-
   <Panel title="MEILLEURE PLATEFORME">
     {platformStats.length
       ? <Row
