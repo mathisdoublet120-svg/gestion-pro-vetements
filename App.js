@@ -1354,59 +1354,57 @@ const salesGroups = useMemo(() => {
   style={{ position: 'absolute', top: 0, left: 0 }}
 >
   <Defs>
-    <SvgGradient id="auroraGold" x1="0" y1="0" x2="1" y2="0">
+    {/* Dégradés doux : la lumière remplit le voile au lieu de dessiner des lignes. */}
+    <SvgGradient id="auroraVeilLeft" x1="0" y1="0" x2="0" y2="1">
+      <Stop offset="0" stopColor="#B87924" stopOpacity="0" />
+      <Stop offset="0.22" stopColor="#B87924" stopOpacity="0.16" />
+      <Stop offset="0.48" stopColor="#E6B85D" stopOpacity="0.34" />
+      <Stop offset="0.72" stopColor="#D69A36" stopOpacity="0.18" />
+      <Stop offset="1" stopColor="#8B5B12" stopOpacity="0" />
+    </SvgGradient>
+    <SvgGradient id="auroraVeilRight" x1="0" y1="0" x2="0" y2="1">
       <Stop offset="0" stopColor="#8B5B12" stopOpacity="0" />
-      <Stop offset="0.28" stopColor="#B77A1D" stopOpacity="0.65" />
-      <Stop offset="0.58" stopColor="#FFE7A0" stopOpacity="1" />
-      <Stop offset="0.82" stopColor="#D99A28" stopOpacity="0.75" />
-      <Stop offset="1" stopColor="#D99A28" stopOpacity="0" />
+      <Stop offset="0.2" stopColor="#C28A36" stopOpacity="0.12" />
+      <Stop offset="0.5" stopColor="#F0CB78" stopOpacity="0.3" />
+      <Stop offset="0.76" stopColor="#B77A25" stopOpacity="0.16" />
+      <Stop offset="1" stopColor="#8B5B12" stopOpacity="0" />
     </SvgGradient>
-    <SvgGradient id="auroraShadow" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#8A5A10" stopOpacity="0" />
-      <Stop offset="0.45" stopColor="#D69B28" stopOpacity="0.28" />
-      <Stop offset="0.7" stopColor="#F4C95B" stopOpacity="0.48" />
-      <Stop offset="1" stopColor="#8A5A10" stopOpacity="0" />
-    </SvgGradient>
-    <SvgGradient id="auroraWhite" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#FFF7D6" stopOpacity="0" />
-      <Stop offset="0.5" stopColor="#FFF7D6" stopOpacity="0.95" />
-      <Stop offset="1" stopColor="#FFF7D6" stopOpacity="0" />
+    <SvgGradient id="auroraMist" x1="0" y1="0" x2="0" y2="1">
+      <Stop offset="0" stopColor="#FFF0C4" stopOpacity="0" />
+      <Stop offset="0.35" stopColor="#F8DFA5" stopOpacity="0.11" />
+      <Stop offset="0.58" stopColor="#FFE9B5" stopOpacity="0.2" />
+      <Stop offset="0.82" stopColor="#DDA64B" stopOpacity="0.08" />
+      <Stop offset="1" stopColor="#DDA64B" stopOpacity="0" />
     </SvgGradient>
   </Defs>
 
-  {/* Voiles d'aurore : larges rubans fondus, pas de simples traits */}
+  {/* Grandes nappes translucides et ondulantes : un voile lumineux diffus, sans contours ni filets. */}
   <Path
-    d="M-34 124 C18 91 37 37 91 5 C126 -16 159 -7 193 8 C150 5 124 18 91 47 C47 83 15 133 -34 163Z"
-    fill="url(#auroraShadow)" opacity="0.88"
+    d="M-46 172 C-15 132 2 80 46 39 C82 5 119 -4 157 12 C117 10 92 31 66 64 C34 105 18 153 -46 196Z"
+    fill="url(#auroraVeilLeft)"
   />
   <Path
-    d="M-31 113 C18 77 44 24 96 -4 C130 -23 163 -11 195 7 C154 0 128 15 98 39 C55 74 20 119 -31 151Z"
-    fill="url(#auroraGold)" opacity="0.54"
+    d="M-38 157 C3 112 22 60 70 24 C105 -2 142 -7 181 13 C143 5 111 27 87 56 C51 99 32 143 -38 181Z"
+    fill="url(#auroraMist)"
   />
   <Path
-    d="M-24 105 C22 69 49 19 101 -9 C132 -25 158 -16 181 -5 C145 -10 121 8 94 31 C53 65 18 105 -24 139Z"
-    fill="url(#auroraWhite)" opacity="0.28"
-  />
-  <Path
-    d="M-14 145 C30 111 62 68 111 39 C151 15 184 18 218 35 C174 25 145 38 116 60 C70 94 37 133 -14 169Z"
-    fill="url(#auroraShadow)" opacity="0.58"
+    d="M-25 190 C20 151 43 112 83 83 C126 51 164 46 205 64 C161 57 132 77 103 103 C67 136 40 177 -25 210Z"
+    fill="url(#auroraVeilLeft)"
+    opacity="0.72"
   />
 
   <Path
-    d="M211 222 C258 188 297 171 335 136 C365 108 380 78 399 48 L401 111 C380 144 357 171 325 193 C283 222 249 239 218 252Z"
-    fill="url(#auroraShadow)" opacity="0.9"
+    d="M205 224 C245 181 278 151 310 111 C337 78 355 40 386 10 L405 105 C380 147 350 178 316 202 C277 230 242 245 205 260Z"
+    fill="url(#auroraVeilRight)"
   />
   <Path
-    d="M217 218 C262 184 302 165 338 130 C368 101 383 73 400 48 L401 91 C381 123 361 148 331 171 C292 202 254 222 224 238Z"
-    fill="url(#auroraGold)" opacity="0.58"
+    d="M220 224 C258 185 292 153 324 111 C350 78 370 44 394 22 L405 82 C377 127 352 157 322 181 C289 207 254 229 220 246Z"
+    fill="url(#auroraMist)"
   />
   <Path
-    d="M229 215 C270 185 307 165 342 133 C370 108 385 83 400 61 L401 79 C384 109 366 133 339 155 C304 184 269 205 237 226Z"
-    fill="url(#auroraWhite)" opacity="0.3"
-  />
-  <Path
-    d="M194 237 C240 207 280 191 319 163 C352 139 374 113 393 88 L397 108 C376 139 354 162 322 184 C283 211 244 230 207 249Z"
-    fill="url(#auroraShadow)" opacity="0.52"
+    d="M188 236 C233 202 268 179 301 148 C338 113 362 78 388 45 L401 123 C368 166 335 194 299 216 C259 240 222 252 188 264Z"
+    fill="url(#auroraVeilRight)"
+    opacity="0.7"
   />
 </Svg>
 
