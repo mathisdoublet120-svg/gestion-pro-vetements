@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - ui/refonte-noir-or-dashboard
     paths:
       - 'App.js'
       - 'app.json'
