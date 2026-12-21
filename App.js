@@ -94,7 +94,7 @@ function Panel({ title, children }) {
   );
 }
 
-function Stat({ label, value, color = GOLD, hint, trend }) {
+function Stat({ label, value, color = GOLD, hint, trend, compact = false }) {
   const isSales = label === 'Ventes';
   const mainColor = isSales ? '#43D58A' : '#E8BD68';
 
@@ -105,7 +105,7 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
         : ['#21190F', '#59401D', '#21190F']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={[styles.stat, {
+      style={[styles.stat, compact && styles.statCompact, {
         borderColor: mainColor,
         borderWidth: 1.5,
         shadowColor: mainColor,
@@ -114,7 +114,7 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
         elevation: 8,
       }]}
     >
-      <Svg width="48" height="48" viewBox="0 0 32 32" style={{ marginBottom: 8 }}>
+      <Svg width={compact ? "42" : "48"} height={compact ? "42" : "48"} viewBox="0 0 32 32" style={{ marginBottom: compact ? 5 : 8 }}>
         {isSales ? <>
           <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
@@ -132,6 +132,7 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
       <Text style={[styles.statLabel, {
         color: '#FFFFFF',
         textAlign: 'center',
+        ...(compact ? { fontSize: 11, lineHeight: 14, marginBottom: 3 } : {}),
       }]}>
         {label}
       </Text>
@@ -142,6 +143,7 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
         style={[styles.statValue, {
           color: '#FFFFFF',
           textAlign: 'center',
+          ...(compact ? { fontSize: 23, marginTop: 4 } : {}),
         }]}
       >
         {value}
@@ -150,6 +152,7 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
       {trend !== undefined && trend !== null && (
         <View style={[
           styles.trendBadge,
+          compact && { marginTop: 5, paddingVertical: 3, paddingHorizontal: 8 },
           trend < 0 && styles.trendBadgeNegative
         ]}>
           <Text style={[
@@ -1371,21 +1374,33 @@ const salesGroups = useMemo(() => {
     </SvgGradient>
   </Defs>
 
-  {/* Aurore boréale supérieure gauche : rubans souples et superposés */}
-  <Path d="M-28 92 C18 53 53 22 103 -8 C83 22 48 59 -12 119 C-24 131 -31 119 -28 92Z" fill="url(#auroraShadow)" opacity="0.72" />
-  <Path d="M-30 83 C20 49 59 12 111 -18" stroke="#D59A2A" strokeWidth="19" opacity="0.16" fill="none" strokeLinecap="round" />
-  <Path d="M-29 82 C20 48 62 13 113 -18" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.8" fill="none" strokeLinecap="round" />
-  <Path d="M-23 96 C29 59 68 25 126 -8" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.9" fill="none" strokeLinecap="round" />
-  <Path d="M-18 119 C35 79 82 44 143 5" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
-  <Path d="M-8 145 C44 105 93 69 151 30" stroke="#D9AC54" strokeWidth="0.9" opacity="0.45" fill="none" strokeLinecap="round" />
+  {/* Aurore supérieure gauche : grande vague organique, diffuse et lumineuse */}
+  <Path d="M-36 116 C8 78 35 25 91 -12 C125 -34 150 -22 180 -7 C137 8 103 29 72 61 C35 99 3 133 -36 155Z"
+    fill="url(#auroraShadow)" opacity="0.78" />
+  <Path d="M-30 105 C18 66 44 13 99 -17 C128 -33 151 -24 178 -9"
+    stroke="#A87522" strokeWidth="34" opacity="0.18" fill="none" strokeLinecap="round" />
+  <Path d="M-28 100 C20 61 48 9 102 -20 C130 -35 151 -25 178 -10"
+    stroke="url(#auroraGold)" strokeWidth="17" opacity="0.78" fill="none" strokeLinecap="round" />
+  <Path d="M-22 105 C23 67 52 17 105 -12 C133 -27 154 -19 174 -7"
+    stroke="url(#auroraWhite)" strokeWidth="3.2" opacity="0.9" fill="none" strokeLinecap="round" />
+  <Path d="M-16 132 C30 91 63 48 119 14 C154 -7 179 -5 207 8"
+    stroke="url(#auroraGold)" strokeWidth="2.2" opacity="0.72" fill="none" strokeLinecap="round" />
+  <Path d="M-4 153 C43 111 79 73 135 39 C169 18 198 18 224 30"
+    stroke="#D9AC54" strokeWidth="1.2" opacity="0.48" fill="none" strokeLinecap="round" />
 
-  {/* Aurore inférieure droite : grand mouvement courbe autour du logo */}
-  <Path d="M229 208 C270 177 309 143 370 81 L372 118 C321 162 282 191 245 218Z" fill="url(#auroraShadow)" opacity="0.7" />
-  <Path d="M226 207 C274 173 322 130 378 75" stroke="#D59A2A" strokeWidth="21" opacity="0.14" fill="none" strokeLinecap="round" />
-  <Path d="M226 205 C278 169 326 126 379 77" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.82" fill="none" strokeLinecap="round" />
-  <Path d="M239 207 C290 173 337 134 390 91" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.92" fill="none" strokeLinecap="round" />
-  <Path d="M215 215 C270 185 318 149 375 105" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
-  <Path d="M251 211 C302 181 343 147 386 111" stroke="#E4B85A" strokeWidth="0.9" opacity="0.55" fill="none" strokeLinecap="round" />
+  {/* Aurore inférieure droite : ruban ample en S, avec cœur sombre et liserés or */}
+  <Path d="M206 222 C250 183 294 169 333 136 C365 109 377 80 394 58 L397 108 C376 137 357 160 326 181 C284 210 251 227 222 241Z"
+    fill="url(#auroraShadow)" opacity="0.76" />
+  <Path d="M205 222 C249 184 294 168 334 135 C365 109 379 79 395 58"
+    stroke="#A87522" strokeWidth="35" opacity="0.17" fill="none" strokeLinecap="round" />
+  <Path d="M205 220 C250 182 296 166 335 133 C366 107 380 78 396 57"
+    stroke="url(#auroraGold)" strokeWidth="17" opacity="0.82" fill="none" strokeLinecap="round" />
+  <Path d="M216 222 C258 188 302 171 341 139 C369 116 383 88 398 68"
+    stroke="url(#auroraWhite)" strokeWidth="3" opacity="0.92" fill="none" strokeLinecap="round" />
+  <Path d="M190 238 C237 202 279 190 321 160 C354 136 374 111 391 91"
+    stroke="url(#auroraGold)" strokeWidth="2.1" opacity="0.72" fill="none" strokeLinecap="round" />
+  <Path d="M228 239 C270 211 309 199 346 172 C374 151 391 127 405 108"
+    stroke="#E4B85A" strokeWidth="1.2" opacity="0.52" fill="none" strokeLinecap="round" />
 </Svg>
 
 
@@ -1492,9 +1507,9 @@ const salesGroups = useMemo(() => {
 
 
 <View style={styles.statGrid}>
-  <Stat label="Chiffre d’affaires" value={euro(revenue)} trend={revenueTrend} />
-  <Stat label="Ventes" value={dashboardSales.length} trend={salesTrend} />
-  <Stat label="Bénéfices" value={euro(netProfit)} trend={profitTrend} />
+  <Stat label="Chiffre d’affaires" value={euro(revenue)} trend={revenueTrend} compact />
+  <Stat label="Ventes" value={dashboardSales.length} trend={salesTrend} compact />
+  <Stat label="Bénéfices" value={euro(netProfit)} trend={profitTrend} compact />
 </View>
 
   
@@ -2224,6 +2239,11 @@ pageTitle: {
   shadowOpacity: 0.8,
   shadowRadius: 13,
 },
+  statCompact: {
+    minHeight: 132,
+    paddingVertical: 4,
+    borderRadius: 24,
+  },
   statLabel: {
   color: '#E2C98F',
   fontSize: 12,
