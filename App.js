@@ -1275,8 +1275,8 @@ const salesGroups = useMemo(() => {
 
 <Svg
   width="100%"
-  height="190"
-  viewBox="0 0 360 190"
+  height="150"
+  viewBox="0 0 360 150"
   style={{ position: 'absolute', top: 0, left: 0 }}
 >
   <Defs>
@@ -1305,8 +1305,15 @@ const salesGroups = useMemo(() => {
   <View style={styles.heroUtilityRow}>
     <View style={{ flex: 1 }} />
     <View style={styles.heroActions}>
-      <Text style={styles.heroAction}>🔔</Text>
-      <Text style={styles.heroAction}>⚙️</Text>
+      <Svg width="25" height="27" viewBox="0 0 24 26">
+        <Path d="M5 18.5h14l-1.8-2.4V10a5.2 5.2 0 0 0-10.4 0v6.1L5 18.5Z" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinejoin="round" />
+        <Path d="M9.5 21c.7 1.8 4.3 1.8 5 0" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <Circle cx="18.5" cy="5" r="3" fill="#E33B32" />
+      </Svg>
+      <Svg width="27" height="27" viewBox="0 0 24 24">
+        <Path d="M10 2h4l.6 2.2a8 8 0 0 1 1.7.9l2.1-.8 2 3.5-1.6 1.6a8 8 0 0 1 0 2l1.6 1.6-2 3.5-2.1-.8a8 8 0 0 1-1.7.9L14 19h-4l-.6-2.2a8 8 0 0 1-1.7-.9l-2.1.8-2-3.5 1.6-1.6a8 8 0 0 1 0-2L3.6 8l2-3.5 2.1.8a8 8 0 0 1 1.7-.9L10 2Z" stroke="#F6C943" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
+        <Circle cx="12" cy="10.5" r="3" stroke="#F6C943" strokeWidth="1.6" fill="none" />
+      </Svg>
     </View>
   </View>
 
@@ -1926,9 +1933,9 @@ root: {
   },
   hero: {
   alignItems: 'center',
-  paddingTop: 2,
-  paddingBottom: 8,
-  marginBottom: 8,
+  paddingTop: 0,
+  paddingBottom: 4,
+  marginBottom: 4,
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
@@ -1983,7 +1990,7 @@ auroraThree: {
 
  heroUtilityRow: {
     width: '100%',
-    height: 28,
+    height: 22,
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
@@ -1993,7 +2000,7 @@ auroraThree: {
   heroActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 20
+    gap: 16
   },
   heroAction: {
     color: '#F6C943',
@@ -2011,7 +2018,7 @@ auroraThree: {
   heroTitle: {
     color: '#FFFFFF',
     fontFamily: 'serif',
-    fontSize: 33,
+    fontSize: 29,
     fontWeight: '700',
     letterSpacing: 0,
     textShadowColor: '#FFFFFF',
@@ -2019,9 +2026,9 @@ auroraThree: {
     marginTop: -4
   },
   heroEmblem: {
-    width: 76,
-    height: 2.5,
-    marginTop: 5,
+    width: 64,
+    height: 2,
+    marginTop: 3,
     borderRadius: 4,
     backgroundColor: '#D6A53D',
     shadowColor: '#FFD34F',
@@ -2036,7 +2043,7 @@ auroraThree: {
   heroGold: {
     color: '#F2C744',
     fontFamily: 'serif',
-    fontSize: 31,
+    fontSize: 27,
     fontWeight: '700',
     fontStyle: 'italic',
     textShadowColor: '#9B6C25',
