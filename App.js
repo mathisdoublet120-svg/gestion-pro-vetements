@@ -1390,17 +1390,7 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={styles.heroBrand}>
-    <Svg width="104" height="65" viewBox="0 0 132 82">
-      <Path d="M22 30 Q66 22 110 30 L110 53 Q66 61 22 53 Z"
-        stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M53 28 L79 28 L79 55 L53 55 Z"
-        stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinejoin="round" />
-      <Path d="M66 41 L84 41"
-        stroke="#D99D22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <Circle cx="37" cy="41.5" r="2" fill="#F6C943" />
-      <Circle cx="46" cy="41.5" r="2" fill="#F6C943" />
-      <Circle cx="95" cy="41.5" r="2" fill="#F6C943" />
-    </Svg>
+    
     <Text style={styles.heroTitle}>Gestion Pro</Text>
     <Text style={styles.heroGold}>Vêtements</Text>
     <View style={styles.heroEmblem}>
