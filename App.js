@@ -114,7 +114,7 @@ function Stat({ label, value, color = GOLD, hint, trend }) {
         elevation: 8,
       }]}
     >
-      <Svg width="44" height="44" viewBox="0 0 32 32" style={{ marginBottom: 10 }}>
+      <Svg width="48" height="48" viewBox="0 0 32 32" style={{ marginBottom: 8 }}>
         {isSales ? <>
           <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
@@ -2196,9 +2196,9 @@ pageTitle: {
   flex: 1,
   minWidth: 0,
   borderWidth: 1.5,
-  borderRadius: 24,
-  padding: 13,
-  minHeight: 176,
+  borderRadius: 26,
+  padding: 10,
+  minHeight: 194,
   justifyContent: 'center',
   alignItems: 'center',
   elevation: 12,
@@ -2216,10 +2216,10 @@ pageTitle: {
 },
   statValue: {
   color: '#F5D99A',
-  fontSize: 24,
+  fontSize: 25,
   fontWeight: '900',
-  marginTop: 9,
-  letterSpacing: 0.2
+  marginTop: 7,
+  letterSpacing: 0.1
 },
   trendBadge: {
   flexDirection: 'row',
@@ -2227,9 +2227,9 @@ pageTitle: {
   justifyContent: 'center',
   backgroundColor: '#06451F',
   borderRadius: 9,
-  paddingHorizontal: 9,
+  paddingHorizontal: 10,
   paddingVertical: 4,
-  marginTop: 8,
+  marginTop: 7,
   minWidth: 54,
 },
 trendBadgeNegative: {
