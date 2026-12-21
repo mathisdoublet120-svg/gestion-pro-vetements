@@ -1350,9 +1350,9 @@ const salesGroups = useMemo(() => {
 
       <Svg
         pointerEvents="none"
-        width={57}
-        height={57}
-        viewBox="0 0 57 57"
+        width={95}
+        height={95}
+        viewBox="0 0 95 95"
         style={{
           position: 'absolute',
           top: 0,
@@ -1369,7 +1369,7 @@ const salesGroups = useMemo(() => {
           </SvgGradient>
         </Defs>
         <Path
-          d="M 0 0 L 57 0 L 0 57 Z"
+          d="M 0 0 L 95 0 L 0 95 Z"
           fill="url(#goldWaveTriangle)"
         />
       </Svg>
