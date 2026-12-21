@@ -1365,7 +1365,35 @@ const salesGroups = useMemo(() => {
   
 <TouchableOpacity
   style={styles.monthFilter}
-  onPress={() => setShowPeriodMenu(!showPeriodMenu)}
+  onPress={() => {
+    setShowPeriodMenu(true);
+    Alert.alert(
+      'Choisir une période',
+      'Sélectionne une période',
+      [
+        {
+          text: 'Ce mois',
+          onPress: () => setSelectedPeriod('Ce mois')
+        },
+        {
+          text: 'Mois dernier',
+          onPress: () => setSelectedPeriod('Mois dernier')
+        },
+        {
+          text: 'Cette année',
+          onPress: () => setSelectedPeriod('Cette année')
+        },
+        {
+          text: 'Tout',
+          onPress: () => setSelectedPeriod('Tout')
+        },
+        {
+          text: 'Annuler',
+          style: 'cancel'
+        }
+      ]
+    );
+  }}
   activeOpacity={0.8}
 >
   <Text style={styles.monthFilterText}>{selectedPeriod}</Text>
