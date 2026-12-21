@@ -1391,11 +1391,11 @@ const salesGroups = useMemo(() => {
 
   <View style={styles.heroBrand}>
     <Svg
-      width="46"
-      height="36"
+      width="62"
+      height="48"
       viewBox="0 0 48 38"
       style={{
-        marginBottom: 5,
+        marginBottom: 7,
         shadowColor: '#F6C943',
         shadowOpacity: 0.75,
         shadowRadius: 8,
@@ -1495,19 +1495,22 @@ const salesGroups = useMemo(() => {
 
 
 
-  <Panel title="PATRIMOINE COMMERCIAL" compact small>
-    <Row
-      title="Valeur du stock restant"
-      detail={`${products.length} références`}
-      amount={stockValue}
-      compact
-    />
-    <Row title="Articles en stock" amount={stockQty} compact />
-    <Row title="Articles vendus" amount={soldQty} compact />
-    <Row title="Achats fournisseurs" amount={purchasesTotal} compact />
-    <Row title="Dépenses supplémentaires" amount={otherExpenses} compact />
-  </Panel>
+  <View style={{ marginTop: 4 }}>
+    <Panel title="PATRIMOINE COMMERCIAL" compact small>
+      <Row
+        title="Valeur du stock restant"
+        detail={`${products.length} références`}
+        amount={stockValue}
+        compact
+      />
+      <Row title="Articles en stock" amount={stockQty} compact />
+      <Row title="Articles vendus" amount={soldQty} compact />
+      <Row title="Achats fournisseurs" amount={purchasesTotal} compact />
+      <Row title="Dépenses supplémentaires" amount={otherExpenses} compact />
+    </Panel>
+  </View>
 
+  <View style={{ marginTop: 9 }}>
   <Panel title="MEILLEURE PLATEFORME">
     {platformStats.length
       ? <Row
@@ -1519,6 +1522,7 @@ const salesGroups = useMemo(() => {
           Aucune vente enregistrée.
         </Text>}
   </Panel>
+  </View>
 </>}
 
         {tab === 'Stock' && <>
