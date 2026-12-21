@@ -94,7 +94,7 @@ function Panel({ title, children }) {
   );
 }
 
-function Stat({ label, value, color = GOLD, hint }) {
+function Stat({ label, value, color = GOLD, hint, trend }) {
   const isSales = label === 'Ventes';
   const mainColor = isSales ? '#43D58A' : '#E8BD68';
 
@@ -147,6 +147,14 @@ function Stat({ label, value, color = GOLD, hint }) {
         {value}
       </Text>
 
+      {trend !== undefined && trend !== null && (
+        <View style={styles.trendBadge}>
+          <Text style={styles.trendArrow}>{trend >= 0 ? '↑' : '↓'}</Text>
+          <Text style={styles.trendText}>
+            {Math.abs(trend).toFixed(1).replace('.', ',')}%
+          </Text>
+        </View>
+      )}
       {!!hint && <Text style={styles.hint}>{hint}</Text>}
     </LinearGradient>
   );
@@ -679,6 +687,54 @@ const purchasesTotal = purchases
   .reduce((s, x) => s + val(x.total), 0);
 
 const netProfit = revenue - cogs - saleFees - otherExpenses;
+
+// Comparaison avec la période précédente de même durée.
+// Aucun pourcentage n'est affiché lorsqu'il n'existe pas de base comparable.
+const comparisonPeriod = (() => {
+  const now = new Date();
+  if (selectedPeriod === 'Ce mois') {
+    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const end = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { start, end };
+  }
+  if (selectedPeriod === 'Mois dernier') {
+    const start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    const end = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return { start, end };
+  }
+  if (selectedPeriod === 'Cette année') {
+    return {
+      start: new Date(now.getFullYear() - 1, 0, 1),
+      end: new Date(now.getFullYear(), 0, 1)
+    };
+  }
+  return null;
+})();
+
+const isInComparisonPeriod = (dateValue) => {
+  if (!comparisonPeriod) return false;
+  const date = new Date(dateValue || today());
+  return !isNaN(date.getTime()) &&
+    date >= comparisonPeriod.start &&
+    date < comparisonPeriod.end;
+};
+const previousSales = comparisonPeriod ? sales.filter(s => isInComparisonPeriod(s.date)) : [];
+const previousExpenses = comparisonPeriod ? expenses.filter(e => isInComparisonPeriod(e.date)) : [];
+const previousRevenue = previousSales.reduce((sum, x) => sum + val(x.qty) * val(x.price), 0);
+const previousCogs = previousSales.reduce((sum, x) => sum + val(x.qty) * val(x.cost), 0);
+const previousFees = previousSales.reduce((sum, x) => sum + val(x.fees), 0);
+const previousOtherExpenses = previousExpenses.reduce((sum, x) => sum + val(x.amount), 0);
+const previousProfit = previousRevenue - previousCogs - previousFees - previousOtherExpenses;
+const percentChange = (current, previous) =>
+  previous > 0 ? ((current - previous) / previous) * 100 : null;
+const revenueTrend = percentChange(revenue, previousRevenue);
+const salesTrend = percentChange(
+  dashboardSales.reduce((sum, x) => sum + val(x.qty), 0),
+  previousSales.reduce((sum, x) => sum + val(x.qty), 0)
+);
+const profitTrend = previousProfit > 0
+  ? percentChange(netProfit, previousProfit)
+  : null;
 
   const stockQty = products.reduce((s, p) => s + val(p.qty), 0);
   const stockValue = products.reduce((s, p) => s + val(p.qty) * val(p.buy), 0);
@@ -1410,9 +1466,9 @@ const salesGroups = useMemo(() => {
 
 
 <View style={styles.statGrid}>
-  <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-  <Stat label="Ventes" value={dashboardSales.length} />
-  <Stat label="Bénéfices" value={euro(netProfit)} />
+  <Stat label="Chiffre d’affaires" value={euro(revenue)} trend={revenueTrend} />
+  <Stat label="Ventes" value={dashboardSales.reduce((sum, x) => sum + val(x.qty), 0)} trend={salesTrend} />
+  <Stat label="Bénéfices" value={euro(netProfit)} trend={profitTrend} />
 </View>
 
   
@@ -2155,6 +2211,28 @@ pageTitle: {
   fontWeight: '900',
   marginTop: 8,
   letterSpacing: 0.2
+},
+  trendBadge: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#06451F',
+  borderRadius: 9,
+  paddingHorizontal: 9,
+  paddingVertical: 4,
+  marginTop: 8,
+  minWidth: 54,
+},
+trendArrow: {
+  color: '#62F59A',
+  fontSize: 13,
+  fontWeight: '900',
+  marginRight: 3,
+},
+trendText: {
+  color: '#A8FFC4',
+  fontSize: 11,
+  fontWeight: '900',
 },
   hint: {
   color: '#C4B99F',
