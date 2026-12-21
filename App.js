@@ -1275,127 +1275,30 @@ const salesGroups = useMemo(() => {
 
 <Svg
   width="100%"
-  height="230"
-  viewBox="0 0 360 230"
+  height="190"
+  viewBox="0 0 360 190"
   style={{ position: 'absolute', top: 0, left: 0 }}
 >
   <Defs>
-    <SvgGradient id="auroraGold" x1="0" y1="1" x2="1" y2="0">
+    <SvgGradient id="auroraGold" x1="0" y1="0" x2="1" y2="0">
       <Stop offset="0" stopColor="#8B5B12" stopOpacity="0" />
-      <Stop offset="0.25" stopColor="#D99A28" stopOpacity="0.7" />
-      <Stop offset="0.55" stopColor="#FFD65C" stopOpacity="1" />
-      <Stop offset="0.8" stopColor="#FFF2B0" stopOpacity="0.9" />
+      <Stop offset="0.45" stopColor="#D99A28" stopOpacity="0.8" />
+      <Stop offset="0.75" stopColor="#FFE8A0" stopOpacity="1" />
       <Stop offset="1" stopColor="#D99A28" stopOpacity="0" />
     </SvgGradient>
-
-    <SvgGradient id="auroraLight" x1="0" y1="1" x2="1" y2="0">
-      <Stop offset="0" stopColor="#FFB52E" stopOpacity="0" />
-      <Stop offset="0.4" stopColor="#FFC83D" stopOpacity="0.9" />
-      <Stop offset="0.7" stopColor="#FFF9D8" stopOpacity="1" />
-      <Stop offset="1" stopColor="#FFF0A0" stopOpacity="0" />
-    </SvgGradient>
-
-    <SvgGradient id="auroraShadow" x1="0" y1="0" x2="1" y2="1">
-      <Stop offset="0" stopColor="#5B390B" stopOpacity="0" />
-      <Stop offset="0.5" stopColor="#C18A24" stopOpacity="0.6" />
-      <Stop offset="1" stopColor="#5B390B" stopOpacity="0" />
+    <SvgGradient id="auroraLight" x1="0" y1="0" x2="1" y2="0">
+      <Stop offset="0" stopColor="#FFF4C7" stopOpacity="0" />
+      <Stop offset="0.55" stopColor="#FFF4C7" stopOpacity="0.95" />
+      <Stop offset="1" stopColor="#FFF4C7" stopOpacity="0" />
     </SvgGradient>
   </Defs>
-
-  {/* Grand halo diffus */}
-  <Path
-    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
-    stroke="#D99A25"
-    strokeWidth="58"
-    opacity="0.09"
-    fill="none"
-  />
-
-  <Path
-    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
-    stroke="#FFB82E"
-    strokeWidth="35"
-    opacity="0.13"
-    fill="none"
-  />
-
-  {/* Voile inférieur */}
-  <Path
-    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
-    stroke="url(#auroraShadow)"
-    strokeWidth="22"
-    opacity="0.75"
-    fill="none"
-  />
-
-  {/* Ruban doré principal */}
-  <Path
-    d="M-35 155 C35 112 55 55 125 45 C205 35 245 65 330 -35"
-    stroke="url(#auroraGold)"
-    strokeWidth="8"
-    opacity="0.9"
-    fill="none"
-  />
-
-  {/* Cœur lumineux */}
-  <Path
-    d="M-30 143 C35 103 65 52 130 43 C210 32 255 55 335 -42"
-    stroke="url(#auroraLight)"
-    strokeWidth="3"
-    opacity="1"
-    fill="none"
-  />
-
-  {/* Deuxième voile courbé */}
-  <Path
-    d="M-25 175 C45 125 80 90 145 75 C220 57 270 20 345 -55"
-    stroke="#D89A32"
-    strokeWidth="19"
-    opacity="0.13"
-    fill="none"
-  />
-
-  <Path
-    d="M-25 175 C45 125 80 90 145 75 C220 57 270 20 345 -55"
-    stroke="url(#auroraGold)"
-    strokeWidth="5"
-    opacity="0.85"
-    fill="none"
-  />
-
-  {/* Filaments fins */}
-  <Path
-    d="M-15 190 C55 135 95 105 165 88 C240 68 285 30 350 -45"
-    stroke="#FFE39A"
-    strokeWidth="1.5"
-    opacity="0.9"
-    fill="none"
-  />
-
-  <Path
-    d="M-20 125 C40 90 75 38 145 30 C220 22 270 40 320 -25"
-    stroke="#FFF1BD"
-    strokeWidth="1.2"
-    opacity="0.8"
-    fill="none"
-  />
-
-  <Path
-    d="M5 205 C75 150 115 125 180 108 C250 90 295 48 355 -25"
-    stroke="#C58B2B"
-    strokeWidth="1"
-    opacity="0.8"
-    fill="none"
-  />
-
-  {/* Éclat final */}
-  <Path
-    d="M-5 150 C65 105 95 60 155 50 C230 38 275 45 340 -35"
-    stroke="#FFF8D9"
-    strokeWidth="0.8"
-    opacity="0.95"
-    fill="none"
-  />
+  <Path d="M-25 72 C30 35 65 15 115 -18" stroke="#D99A25" strokeWidth="18" opacity="0.07" fill="none" />
+  <Path d="M-18 83 C35 43 68 20 120 -12" stroke="url(#auroraGold)" strokeWidth="3.5" opacity="0.9" fill="none" />
+  <Path d="M-12 94 C38 55 77 30 126 -3" stroke="url(#auroraLight)" strokeWidth="1.2" fill="none" />
+  <Path d="M240 160 C285 142 320 112 380 65" stroke="#D99A25" strokeWidth="22" opacity="0.06" fill="none" />
+  <Path d="M235 166 C286 145 326 113 380 69" stroke="url(#auroraGold)" strokeWidth="4" fill="none" />
+  <Path d="M244 172 C294 151 333 122 382 79" stroke="url(#auroraLight)" strokeWidth="1.3" fill="none" />
+  <Path d="M-4 108 C42 75 78 49 127 17" stroke="#C18A24" strokeWidth="0.8" opacity="0.55" fill="none" />
 </Svg>
 
 
@@ -1408,9 +1311,9 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={styles.heroBrand}>
-    <Svg width="112" height="82" viewBox="0 0 112 82">
+    <Svg width="112" height="72" viewBox="0 0 112 82">
       <Path d="M56 18 C45 3 55 -2 62 5 C69 12 60 18 56 24 L13 55 Q8 60 16 63 L96 63 Q104 60 98 55 Z"
-        stroke="#F6C943" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M16 63 Q56 78 96 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
     </Svg>
     <Text style={styles.heroTitle}>Gestion Pro</Text>
@@ -2023,9 +1926,9 @@ root: {
   },
   hero: {
   alignItems: 'center',
-  paddingTop: 8,
-  paddingBottom: 17,
-  marginBottom: 14,
+  paddingTop: 2,
+  paddingBottom: 8,
+  marginBottom: 8,
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
@@ -2080,7 +1983,7 @@ auroraThree: {
 
  heroUtilityRow: {
     width: '100%',
-    height: 34,
+    height: 28,
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
@@ -2094,7 +1997,7 @@ auroraThree: {
   },
   heroAction: {
     color: '#F6C943',
-    fontSize: 27,
+    fontSize: 23,
     fontWeight: '700',
     textShadowColor: '#D99A25',
     textShadowRadius: 12
@@ -2107,17 +2010,18 @@ auroraThree: {
   },
   heroTitle: {
     color: '#FFFFFF',
-    fontSize: 34,
-    fontWeight: '900',
-    letterSpacing: 0.2,
+    fontFamily: 'serif',
+    fontSize: 33,
+    fontWeight: '700',
+    letterSpacing: 0,
     textShadowColor: '#FFFFFF',
-    textShadowRadius: 5,
-    marginTop: -1
+    textShadowRadius: 3,
+    marginTop: -4
   },
   heroEmblem: {
-    width: 88,
-    height: 3,
-    marginTop: 7,
+    width: 76,
+    height: 2.5,
+    marginTop: 5,
     borderRadius: 4,
     backgroundColor: '#D6A53D',
     shadowColor: '#FFD34F',
@@ -2131,8 +2035,9 @@ auroraThree: {
   },
   heroGold: {
     color: '#F2C744',
+    fontFamily: 'serif',
     fontSize: 31,
-    fontWeight: '900',
+    fontWeight: '700',
     fontStyle: 'italic',
     textShadowColor: '#9B6C25',
     textShadowRadius: 12
