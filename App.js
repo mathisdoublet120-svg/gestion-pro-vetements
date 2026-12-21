@@ -1399,24 +1399,26 @@ const salesGroups = useMemo(() => {
 </Svg>
 
 
-  <View style={styles.heroTop}>
-    <View style={styles.heroBrand}>
-      <Text style={styles.heroLogo}>♧</Text>
-      <View>
-        <Text style={styles.heroTitle}>Gestion Pro</Text>
-        <Text style={styles.heroGold}>Vêtements</Text>
-      </View>
-    </View>
-
+  <View style={styles.heroUtilityRow}>
+    <View style={{ flex: 1 }} />
     <View style={styles.heroActions}>
       <Text style={styles.heroAction}>♧</Text>
       <Text style={styles.heroAction}>⚙</Text>
     </View>
   </View>
 
-   <Text style={styles.heroSubtitle}>
-    VOTRE ACTIVITÉ EN UN COUP D’ŒIL
-  </Text>
+  <View style={styles.heroBrand}>
+    <Svg width="112" height="82" viewBox="0 0 112 82">
+      <Path d="M56 18 C45 3 55 -2 62 5 C69 12 60 18 56 24 L13 55 Q8 60 16 63 L96 63 Q104 60 98 55 Z"
+        stroke="#F6C943" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M16 63 Q56 78 96 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
+    </Svg>
+    <Text style={styles.heroTitle}>Gestion Pro</Text>
+    <Text style={styles.heroGold}>Vêtements</Text>
+    <View style={styles.heroEmblem}>
+      <Text style={styles.heroEmblemText}>❯</Text>
+    </View>
+  </View>
   </View>
   
 <View style={styles.dashboardHeading}>
@@ -2021,8 +2023,9 @@ root: {
   },
   hero: {
   alignItems: 'center',
-  paddingVertical: 38,
-  marginBottom: 17,
+  paddingTop: 8,
+  paddingBottom: 17,
+  marginBottom: 14,
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
@@ -2075,15 +2078,60 @@ auroraThree: {
 },
 
 
- heroTitle: {
+ heroUtilityRow: {
+    width: '100%',
+    height: 34,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    zIndex: 2
+  },
+  heroActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20
+  },
+  heroAction: {
+    color: '#F6C943',
+    fontSize: 27,
+    fontWeight: '700',
+    textShadowColor: '#D99A25',
+    textShadowRadius: 12
+  },
+  heroBrand: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -2,
+    width: '100%'
+  },
+  heroTitle: {
     color: '#FFFFFF',
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: '900',
-    letterSpacing: 1
+    letterSpacing: 0.2,
+    textShadowColor: '#FFFFFF',
+    textShadowRadius: 5,
+    marginTop: -1
+  },
+  heroEmblem: {
+    width: 88,
+    height: 3,
+    marginTop: 7,
+    borderRadius: 4,
+    backgroundColor: '#D6A53D',
+    shadowColor: '#FFD34F',
+    shadowOpacity: 0.9,
+    shadowRadius: 9,
+    elevation: 8
+  },
+  heroEmblemText: {
+    color: 'transparent',
+    fontSize: 1
   },
   heroGold: {
-    color: '#EBC779',
-    fontSize: 30,
+    color: '#F2C744',
+    fontSize: 31,
     fontWeight: '900',
     fontStyle: 'italic',
     textShadowColor: '#9B6C25',
