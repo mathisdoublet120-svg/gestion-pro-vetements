@@ -1222,8 +1222,8 @@ const salesGroups = useMemo(() => {
   ['Ventes', '🛒'],
   ['Stock', '📦'],
   ['Achats', '🧺'],
-  ['Analyse', '▂▄▆'],
-  ['Contacts', '♙']
+  ['Contacts', '♙'],
+  ['Analyse', '▂▄▆']
 ];
 
   if (!loaded) {
