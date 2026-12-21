@@ -1284,30 +1284,48 @@ const salesGroups = useMemo(() => {
 
 <Svg
   width="100%"
-  height="150"
-  viewBox="0 0 360 150"
+  height="205"
+  viewBox="0 0 360 205"
   style={{ position: 'absolute', top: 0, left: 0 }}
 >
   <Defs>
     <SvgGradient id="auroraGold" x1="0" y1="0" x2="1" y2="0">
       <Stop offset="0" stopColor="#8B5B12" stopOpacity="0" />
-      <Stop offset="0.45" stopColor="#D99A28" stopOpacity="0.8" />
-      <Stop offset="0.75" stopColor="#FFE8A0" stopOpacity="1" />
+      <Stop offset="0.28" stopColor="#B77A1D" stopOpacity="0.65" />
+      <Stop offset="0.58" stopColor="#FFE7A0" stopOpacity="1" />
+      <Stop offset="0.82" stopColor="#D99A28" stopOpacity="0.75" />
       <Stop offset="1" stopColor="#D99A28" stopOpacity="0" />
     </SvgGradient>
-    <SvgGradient id="auroraLight" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#FFF4C7" stopOpacity="0" />
-      <Stop offset="0.55" stopColor="#FFF4C7" stopOpacity="0.95" />
-      <Stop offset="1" stopColor="#FFF4C7" stopOpacity="0" />
+    <SvgGradient id="auroraShadow" x1="0" y1="0" x2="1" y2="0">
+      <Stop offset="0" stopColor="#8A5A10" stopOpacity="0" />
+      <Stop offset="0.45" stopColor="#D69B28" stopOpacity="0.28" />
+      <Stop offset="0.7" stopColor="#F4C95B" stopOpacity="0.48" />
+      <Stop offset="1" stopColor="#8A5A10" stopOpacity="0" />
+    </SvgGradient>
+    <SvgGradient id="auroraWhite" x1="0" y1="0" x2="1" y2="0">
+      <Stop offset="0" stopColor="#FFF7D6" stopOpacity="0" />
+      <Stop offset="0.5" stopColor="#FFF7D6" stopOpacity="0.95" />
+      <Stop offset="1" stopColor="#FFF7D6" stopOpacity="0" />
     </SvgGradient>
   </Defs>
-  <Path d="M-25 72 C30 35 65 15 115 -18" stroke="#D99A25" strokeWidth="18" opacity="0.07" fill="none" />
-  <Path d="M-18 83 C35 43 68 20 120 -12" stroke="url(#auroraGold)" strokeWidth="3.5" opacity="0.9" fill="none" />
-  <Path d="M-12 94 C38 55 77 30 126 -3" stroke="url(#auroraLight)" strokeWidth="1.2" fill="none" />
-  <Path d="M240 160 C285 142 320 112 380 65" stroke="#D99A25" strokeWidth="22" opacity="0.06" fill="none" />
-  <Path d="M235 166 C286 145 326 113 380 69" stroke="url(#auroraGold)" strokeWidth="4" fill="none" />
-  <Path d="M244 172 C294 151 333 122 382 79" stroke="url(#auroraLight)" strokeWidth="1.3" fill="none" />
-  <Path d="M-4 108 C42 75 78 49 127 17" stroke="#C18A24" strokeWidth="0.8" opacity="0.55" fill="none" />
+
+  {/* Rubans lumineux supérieurs gauche */}
+  <Path d="M-35 93 C18 45 67 18 123 -22 C91 28 45 68 -15 123 Z" fill="url(#auroraShadow)" opacity="0.7" />
+  <Path d="M-28 91 C24 49 69 17 123 -22" stroke="url(#auroraGold)" strokeWidth="13" opacity="0.55" fill="none" />
+  <Path d="M-25 99 C27 56 77 23 132 -14" stroke="url(#auroraGold)" strokeWidth="4.5" fill="none" />
+  <Path d="M-20 112 C35 69 84 35 140 -4" stroke="url(#auroraWhite)" strokeWidth="1.8" fill="none" />
+  <Path d="M-10 132 C44 87 93 52 151 8" stroke="url(#auroraGold)" strokeWidth="1.2" opacity="0.7" fill="none" />
+
+  {/* Grand mouvement lumineux inférieur droit */}
+  <Path d="M220 207 C274 172 317 126 389 71 L389 113 C326 157 281 190 242 218 Z" fill="url(#auroraShadow)" opacity="0.8" />
+  <Path d="M220 205 C278 169 325 124 389 75" stroke="url(#auroraGold)" strokeWidth="15" opacity="0.48" fill="none" />
+  <Path d="M225 202 C282 165 330 122 389 82" stroke="url(#auroraGold)" strokeWidth="4.5" fill="none" />
+  <Path d="M237 207 C292 172 338 132 392 91" stroke="url(#auroraWhite)" strokeWidth="1.8" fill="none" />
+  <Path d="M210 213 C269 181 317 143 380 99" stroke="url(#auroraGold)" strokeWidth="1.1" opacity="0.7" fill="none" />
+
+  {/* Fines traînées secondaires */}
+  <Path d="M-5 145 C48 103 98 68 155 26" stroke="#C18A24" strokeWidth="0.8" opacity="0.45" fill="none" />
+  <Path d="M249 188 C298 158 340 123 375 94" stroke="#FFF0B7" strokeWidth="0.8" opacity="0.65" fill="none" />
 </Svg>
 
 
