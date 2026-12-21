@@ -6,16 +6,6 @@ on:
   pull_request:
     branches:
       - main
-  push:
-    branches:
-      - main
-      - ui/refonte-noir-or-dashboard
-    paths:
-      - 'App.js'
-      - 'app.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
