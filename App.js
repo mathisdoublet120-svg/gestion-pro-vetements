@@ -1364,14 +1364,37 @@ const salesGroups = useMemo(() => {
 <View style={styles.dashboardHeading}>
   <Text style={styles.pageTitle}>Tableau de bord</Text>
 
-  <TouchableOpacity
-    style={styles.monthFilter}
-    onPress={() => setShowPeriodMenu(!showPeriodMenu)}
-    activeOpacity={0.8}
-  >
-    <Text style={styles.monthFilterText}>{selectedPeriod}</Text>
-    <Text style={styles.monthArrow}>⌄</Text>
-  </TouchableOpacity>
+  <View style={{ alignItems: 'flex-end' }}>
+    <TouchableOpacity
+      style={styles.monthFilter}
+      onPress={() => setShowPeriodMenu(!showPeriodMenu)}
+      activeOpacity={0.8}
+    >
+      <Text style={styles.monthFilterText}>{selectedPeriod}</Text>
+      <Text style={styles.monthArrow}>⌄</Text>
+    </TouchableOpacity>
+
+    {showPeriodMenu && (
+      <View style={{ alignItems: 'flex-end', gap: 7, marginTop: 7 }}>
+        {['Ce mois', 'Mois dernier', 'Cette année', 'Tout']
+          .filter(item => item !== selectedPeriod)
+          .map(item => (
+            <TouchableOpacity
+              key={item}
+              style={styles.monthFilter}
+              onPress={() => {
+                setSelectedPeriod(item);
+                setShowPeriodMenu(false);
+              }}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.monthFilterText}>{item}</Text>
+              <Text style={styles.monthArrow}>⌄</Text>
+            </TouchableOpacity>
+          ))}
+      </View>
+    )}
+  </View>
 </View>
 
 {showPeriodMenu && (
