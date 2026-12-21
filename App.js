@@ -1361,7 +1361,7 @@ const salesGroups = useMemo(() => {
         }}
       >
         <LinearGradient
-          colors={['rgba(214,179,106,0.02)', 'rgba(214,179,106,0.24)', 'rgba(214,179,106,0.02)']}
+          colors={['rgba(246,201,67,0.04)', 'rgba(246,201,67,0.38)', 'rgba(246,201,67,0.04)']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{ width: '100%', height: '100%', borderRadius: 2 }}
