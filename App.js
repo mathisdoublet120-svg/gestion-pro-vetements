@@ -9,7 +9,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G } from 'react-native-svg';
+import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -238,6 +238,39 @@ function Chart({
     </View>
   );
 }
+
+function DashboardLineChart({ items }) {
+  const values = items.map(item => Math.max(0, val(item.ca)));
+  const max = Math.max(1, ...values);
+  const points = values.map((value, index) => ({
+    x: 18 + index * (284 / Math.max(1, values.length - 1)),
+    y: 112 - (value / max) * 88
+  }));
+  const linePath = points.map((point, index) =>
+    `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
+  ).join(' ');
+  const areaPath = points.length
+    ? `${linePath} L ${points[points.length - 1].x} 116 L ${points[0].x} 116 Z`
+    : '';
+  return (
+    <View style={styles.dashboardChart}>
+      <Svg width="100%" height="142" viewBox="0 0 320 142">
+        {[24, 46, 68, 90, 116].map(y => (
+          <Path key={y} d={`M 12 ${y} L 308 ${y}`} stroke="#393329" strokeWidth="1" />
+        ))}
+        {!!areaPath && <Path d={areaPath} fill="#D6B36A" opacity="0.13" />}
+        {!!linePath && <Path d={linePath} stroke="#F0CF83" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+        {points.map((point, index) => (
+          <Circle key={index} cx={point.x} cy={point.y} r="4" fill="#FFE7A0" stroke="#8B6427" strokeWidth="2" />
+        ))}
+      </Svg>
+      <View style={styles.dashboardChartLabels}>
+        {items.map(item => <Text key={item.key || item.label} style={styles.chartLabel}>{item.label}</Text>)}
+      </View>
+    </View>
+  );
+}
+
 function PageHeader({ type, title }) {
   const GOLD = '#FFD34F';
 
@@ -1422,11 +1455,42 @@ const salesGroups = useMemo(() => {
   </Panel>
 
   <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
-    <Chart
-      items={monthlyData}
-      keys={['ca']}
-      labels={['Chiffre d’affaires']}
-    />
+    <DashboardLineChart items={monthlyData} />
+    <View style={styles.chartLegendLine}>
+      <Text style={styles.chartLegendDot}>●</Text>
+      <Text style={styles.legendText}>Chiffre d’affaires</Text>
+    </View>
+  </Panel>
+
+  <Panel title="ACTIONS RAPIDES">
+    <View style={styles.quickActionsGrid}>
+      {[
+        ['＋', 'Ajouter un achat', 'Achats'],
+        ['🛒', 'Enregistrer une vente', 'Ventes'],
+        ['▣', 'Gérer le stock', 'Stock'],
+        ['⇧', 'Exporter les données', 'Analyse']
+      ].map(([icon, label, destination]) => (
+        <TouchableOpacity
+          key={label}
+          style={styles.quickAction}
+          activeOpacity={0.82}
+          onPress={() => {
+            if (destination === 'Achats') setTab('Nouvel achat');
+            else if (destination === 'Ventes') {
+              setEditingSaleId(null);
+              setSaleForm({ productId: '', qty: '1', price: '', fees: '0', platform: 'Vinted', customer: '' });
+              setTab('Nouvelle vente');
+            } else if (destination === 'Stock') {
+              resetProductForm();
+              setTab('Stock');
+            } else setTab('Analyse');
+          }}
+        >
+          <Text style={styles.quickActionIcon}>{icon}</Text>
+          <Text style={styles.quickActionLabel}>{label}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
   </Panel>
 
   <Panel title="PATRIMOINE COMMERCIAL">
@@ -2180,6 +2244,65 @@ pageTitle: {
   segmentTextActive: {
     color: '#17120A',
     fontWeight: '900'
+  },
+  dashboardChart: {
+    backgroundColor: '#0B0B0B',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#49391F',
+    paddingHorizontal: 8,
+    paddingTop: 10,
+    paddingBottom: 4,
+    marginTop: 6
+  },
+  dashboardChartLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    marginTop: -2
+  },
+  chartLegendLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    marginTop: 10
+  },
+  chartLegendDot: {
+    color: '#F0CF83',
+    fontSize: 13
+  },
+  quickActionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 9
+  },
+  quickAction: {
+    width: '48%',
+    minHeight: 82,
+    backgroundColor: '#17130D',
+    borderWidth: 1,
+    borderColor: '#806334',
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+    shadowColor: '#D6AD60',
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    elevation: 3
+  },
+  quickActionIcon: {
+    color: '#F0CF83',
+    fontSize: 25,
+    marginBottom: 5
+  },
+  quickActionLabel: {
+    color: '#FFF5DF',
+    fontSize: 10,
+    fontWeight: '800',
+    textAlign: 'center'
   },
   chart: {
   minHeight: 195,
