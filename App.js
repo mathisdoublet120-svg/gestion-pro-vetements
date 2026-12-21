@@ -483,6 +483,9 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState('Accueil');
 
+const [selectedPeriod, setSelectedPeriod] = useState('Ce mois');
+const [showPeriodMenu, setShowPeriodMenu] = useState(false);
+
   const [search, setSearch] = useState('');
   const [period, setPeriod] = useState('Mensuel');
   const [salesPlatform, setSalesPlatform] = useState('Toutes');
@@ -1371,6 +1374,46 @@ const salesGroups = useMemo(() => {
         <Text style={styles.buttonText}>＋ Vente</Text>
       </TouchableOpacity>
     </View>
+
+{showPeriodMenu && (
+  <View style={{
+    backgroundColor: '#17130D',
+    borderColor: '#D6AD60',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8
+  }}>
+    {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].map(period => (
+      <TouchableOpacity
+        key={period}
+        onPress={() => {
+          setSelectedPeriod(period);
+          setShowPeriodMenu(false);
+        }}
+        style={{
+          paddingVertical: 9,
+          paddingHorizontal: 12,
+          borderRadius: 9,
+          backgroundColor: selectedPeriod === period ? '#59401D' : '#292521',
+          borderWidth: 1,
+          borderColor: selectedPeriod === period ? '#FFD45E' : '#514735'
+        }}
+      >
+        <Text style={{
+          color: selectedPeriod === period ? '#FFD45E' : '#FFFFFF',
+          fontSize: 12,
+          fontWeight: '600'
+        }}>
+          {period}
+        </Text>
+      </TouchableOpacity>
+    ))}
+  </View>
+)}
 
     <View style={styles.statGrid}>
       <TouchableOpacity
