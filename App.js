@@ -1405,34 +1405,6 @@ const salesGroups = useMemo(() => {
 </View>
 
 
-    {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].map(item => (
-      <TouchableOpacity
-        key={item}
-        onPress={() => {
-          setSelectedPeriod(item);
-          setShowPeriodMenu(false);
-        }}
-        style={{
-          paddingVertical: 9,
-          paddingHorizontal: 12,
-          borderRadius: 9,
-          backgroundColor: selectedPeriod === item ? '#59401D' : '#292521',
-          borderWidth: 1,
-          borderColor: selectedPeriod === item ? '#FFD45E' : '#514735'
-        }}
-      >
-        <Text style={{
-          color: selectedPeriod === item ? '#FFD45E' : '#FFFFFF',
-          fontSize: 12,
-          fontWeight: '600'
-        }}>
-          {item}
-        </Text>
-      </TouchableOpacity>
-    ))}
-  </View>
-)}
-
 <View style={styles.statGrid}>
   <Stat label="Chiffre d’affaires" value={euro(revenue)} />
   <Stat label="Ventes" value={dashboardSales.length} />
