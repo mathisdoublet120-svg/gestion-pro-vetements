@@ -85,10 +85,10 @@ function Field({ label, value, onChange, keyboardType = 'default', placeholder }
   );
 }
 
-function Panel({ title, children }) {
+function Panel({ title, children, compact = false }) {
   return (
-    <View style={styles.panel}>
-      <Text style={styles.panelTitle}>{title}</Text>
+    <View style={[styles.panel, compact && styles.panelCompact]}>
+      <Text style={[styles.panelTitle, compact && styles.panelTitleCompact]}>{title}</Text>
       {children}
     </View>
   );
@@ -172,12 +172,12 @@ function Stat({ label, value, color = GOLD, hint, trend, compact = false }) {
   );
 }
 
-function Row({ title, detail, amount, onPress, color = GOLD }) {
+function Row({ title, detail, amount, onPress, color = GOLD, compact = false }) {
   return (
     <TouchableOpacity
       activeOpacity={onPress ? 0.7 : 1}
       onPress={onPress}
-      style={styles.row}
+      style={[styles.row, compact && styles.rowCompact]}
     >
       <View style={{ flex: 1 }}>
         <Text style={styles.rowTitle}>{title}</Text>
@@ -1467,11 +1467,12 @@ const salesGroups = useMemo(() => {
 
   
 
-  <Panel title="DÉPENSES">
+  <Panel title="DÉPENSES" compact>
     <Row
       title="Dépenses (Achats)"
       amount={purchasesTotal}
       onPress={() => setTab('Achats')}
+      compact
     />
   </Panel>
 
@@ -2263,12 +2264,19 @@ trendText: {
   shadowOpacity: 0.18,
   shadowRadius: 10
 },
+  panelCompact: {
+    padding: 11,
+    marginBottom: 12
+  },
   panelTitle: {
     color: '#EBC779',
     fontSize: 11,
     fontWeight: '900',
     letterSpacing: 1.1,
     marginBottom: 12
+  },
+  panelTitleCompact: {
+    marginBottom: 5
   },
   row: {
     flexDirection: 'row',
@@ -2277,6 +2285,9 @@ trendText: {
     borderTopWidth: 1,
     borderColor: '#29251D',
     gap: 8
+  },
+  rowCompact: {
+    paddingVertical: 5
   },
   rowTitle: {
     color: '#F5F0E7',
