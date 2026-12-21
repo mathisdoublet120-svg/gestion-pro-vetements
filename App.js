@@ -97,8 +97,6 @@ function Panel({ title, children }) {
 function Stat({ label, value, color = GOLD, hint }) {
   const isSales = label === 'Ventes';
   const mainColor = isSales ? '#43D58A' : '#E8BD68';
-  const cardIcon = isSales ? '🛒' :
-    label === 'Bénéfices' ? '🏆' : '👜';
 
   return (
     <LinearGradient
@@ -116,9 +114,20 @@ function Stat({ label, value, color = GOLD, hint }) {
         elevation: 8,
       }]}
     >
-      <Text style={{ fontSize: 29, marginBottom: 8 }}>
-        {cardIcon}
-      </Text>
+      <Svg width="34" height="34" viewBox="0 0 32 32" style={{ marginBottom: 7 }}>
+        {isSales ? <>
+          <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
+          <Circle cx="13" cy="25" r="2" fill="#F6C943" />
+          <Circle cx="23" cy="25" r="2" fill="#F6C943" />
+        </> : label === 'Bénéfices' ? <>
+          <Path d="M10 4h12v5c0 6-2.7 9-6 9s-6-3-6-9V4Z" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinejoin="round" />
+          <Path d="M10 7H5v2c0 4 2.5 6 6 6M22 7h5v2c0 4-2.5 6-6 6M16 18v6M11 27h10M13 24h6" stroke="#F6C943" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        </> : <>
+          <Path d="M8 11h16l1.5 16h-19L8 11Z" stroke="#F6C943" strokeWidth="2.3" fill="none" strokeLinejoin="round" />
+          <Path d="M11 12V9a5 5 0 0 1 10 0v3" stroke="#F6C943" strokeWidth="2.3" fill="none" strokeLinecap="round" />
+        </>}
+      </Svg>
 
       <Text style={[styles.statLabel, {
         color: '#FFFFFF',
