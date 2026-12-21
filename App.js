@@ -1356,8 +1356,10 @@ const salesGroups = useMemo(() => {
     </View>
   </View>
 
-  <Text style={styles.heroSubtitle}>
+   <Text style={styles.heroSubtitle}>
     VOTRE ACTIVITÉ EN UN COUP D’ŒIL
+  </Text>
+  </View>
   
 <View style={styles.dashboardHeading}>
   <Text style={styles.pageTitle}>Tableau de bord</Text>
@@ -1418,11 +1420,7 @@ const salesGroups = useMemo(() => {
   <Stat label="Bénéfices" value={euro(netProfit)} />
 </View>
 
-  <View style={styles.statGrid}>
-    <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-<Stat label="Ventes" value={dashboardSales.length} />
-<Stat label="Bénéfices" value={euro(netProfit)} />
-  </View>
+  
 
   <Panel title="DÉPENSES">
     <Row
@@ -1476,45 +1474,6 @@ const salesGroups = useMemo(() => {
       </TouchableOpacity>
     </View>
 
-{showPeriodMenu && (
-  <View style={{
-    backgroundColor: '#17130D',
-    borderColor: '#D6AD60',
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 10,
-    marginBottom: 12,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8
-  }}>
-    {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].map(period => (
-      <TouchableOpacity
-        key={period}
-        onPress={() => {
-          setSelectedPeriod(period);
-          setShowPeriodMenu(false);
-        }}
-        style={{
-          paddingVertical: 9,
-          paddingHorizontal: 12,
-          borderRadius: 9,
-          backgroundColor: selectedPeriod === period ? '#59401D' : '#292521',
-          borderWidth: 1,
-          borderColor: selectedPeriod === period ? '#FFD45E' : '#514735'
-        }}
-      >
-        <Text style={{
-          color: selectedPeriod === period ? '#FFD45E' : '#FFFFFF',
-          fontSize: 12,
-          fontWeight: '600'
-        }}>
-          {period}
-        </Text>
-      </TouchableOpacity>
-    ))}
-  </View>
-)}
 
     <View style={styles.statGrid}>
       <TouchableOpacity
