@@ -114,7 +114,7 @@ function Stat({ label, value, color = GOLD, hint }) {
         elevation: 8,
       }]}
     >
-      <Svg width="34" height="34" viewBox="0 0 32 32" style={{ marginBottom: 7 }}>
+      <Svg width="40" height="40" viewBox="0 0 32 32" style={{ marginBottom: 9 }}>
         {isSales ? <>
           <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
@@ -1967,9 +1967,9 @@ root: {
   },
   hero: {
   alignItems: 'center',
-  paddingTop: 0,
-  paddingBottom: 4,
-  marginBottom: 4,
+  paddingTop: 2,
+  paddingBottom: 7,
+  marginBottom: 6,
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
@@ -2133,27 +2133,28 @@ pageTitle: {
   borderWidth: 1.5,
   borderRadius: 24,
   padding: 12,
-  minHeight: 146,
+  minHeight: 166,
   justifyContent: 'center',
   alignItems: 'center',
-  elevation: 10,
+  elevation: 12,
   shadowOffset: { width: 0, height: 0 },
   shadowOpacity: 0.8,
   shadowRadius: 13,
 },
   statLabel: {
   color: '#E2C98F',
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: '800',
-  letterSpacing: 0.4,
+  letterSpacing: 0.35,
+  lineHeight: 16,
   marginBottom: 5
 },
   statValue: {
   color: '#F5D99A',
-  fontSize: 21,
+  fontSize: 23,
   fontWeight: '900',
   marginTop: 8,
-  letterSpacing: 0.3
+  letterSpacing: 0.2
 },
   hint: {
   color: '#C4B99F',
