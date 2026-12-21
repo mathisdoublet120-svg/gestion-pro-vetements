@@ -3,15 +3,9 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches:
       - main
-    paths:
-      - 'App.js'
-      - 'app.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:

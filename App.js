@@ -85,16 +85,16 @@ function Field({ label, value, onChange, keyboardType = 'default', placeholder }
   );
 }
 
-function Panel({ title, children }) {
+function Panel({ title, children, compact = false, small = false }) {
   return (
-    <View style={styles.panel}>
-      <Text style={styles.panelTitle}>{title}</Text>
+    <View style={[styles.panel, compact && styles.panelCompact, small && styles.panelSmall]}>
+      <Text style={[styles.panelTitle, compact && styles.panelTitleCompact]}>{title}</Text>
       {children}
     </View>
   );
 }
 
-function Stat({ label, value, color = GOLD, hint }) {
+function Stat({ label, value, color = GOLD, hint, trend, compact = false }) {
   const isSales = label === 'Ventes';
   const mainColor = isSales ? '#43D58A' : '#E8BD68';
 
@@ -105,7 +105,7 @@ function Stat({ label, value, color = GOLD, hint }) {
         : ['#21190F', '#59401D', '#21190F']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={[styles.stat, {
+      style={[styles.stat, compact && styles.statCompact, {
         borderColor: mainColor,
         borderWidth: 1.5,
         shadowColor: mainColor,
@@ -114,7 +114,7 @@ function Stat({ label, value, color = GOLD, hint }) {
         elevation: 8,
       }]}
     >
-      <Svg width="34" height="34" viewBox="0 0 32 32" style={{ marginBottom: 7 }}>
+      <Svg width={compact ? "34" : "48"} height={compact ? "34" : "48"} viewBox="0 0 32 32" style={{ marginBottom: compact ? 3 : 8 }}>
         {isSales ? <>
           <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
@@ -132,6 +132,7 @@ function Stat({ label, value, color = GOLD, hint }) {
       <Text style={[styles.statLabel, {
         color: '#FFFFFF',
         textAlign: 'center',
+        ...(compact ? { fontSize: 10, lineHeight: 12, marginBottom: 2 } : {}),
       }]}>
         {label}
       </Text>
@@ -142,22 +143,41 @@ function Stat({ label, value, color = GOLD, hint }) {
         style={[styles.statValue, {
           color: '#FFFFFF',
           textAlign: 'center',
+          ...(compact ? { fontSize: 20, marginTop: 2 } : {}),
         }]}
       >
         {value}
       </Text>
 
+      {trend !== undefined && trend !== null && (
+        <View style={[
+          styles.trendBadge,
+          compact && { marginTop: 3, paddingVertical: 2, paddingHorizontal: 7 },
+          trend < 0 && styles.trendBadgeNegative
+        ]}>
+          <Text style={[
+            styles.trendArrow,
+            trend < 0 && styles.trendArrowNegative
+          ]}>{trend >= 0 ? '↑' : '↓'}</Text>
+          <Text style={[
+            styles.trendText,
+            trend < 0 && styles.trendTextNegative
+          ]}>
+            {Math.abs(trend).toFixed(1).replace('.', ',')}%
+          </Text>
+        </View>
+      )}
       {!!hint && <Text style={styles.hint}>{hint}</Text>}
     </LinearGradient>
   );
 }
 
-function Row({ title, detail, amount, onPress, color = GOLD }) {
+function Row({ title, detail, amount, onPress, color = GOLD, compact = false }) {
   return (
     <TouchableOpacity
       activeOpacity={onPress ? 0.7 : 1}
       onPress={onPress}
-      style={styles.row}
+      style={[styles.row, compact && styles.rowCompact]}
     >
       <View style={{ flex: 1 }}>
         <Text style={styles.rowTitle}>{title}</Text>
@@ -281,13 +301,21 @@ function DashboardLineChart({ items }) {
 }
 
 function PageHeader({ type, title }) {
-  const GOLD = '#FFD34F';
+  const palettes = {
+    Ventes: { accent: '#72D9A2', glow: '#39B979', background: ['#102B20', '#1D4934', '#17130C'] },
+    Stock: { accent: '#83CDE8', glow: '#42A9D0', background: ['#102632', '#20495B', '#17130C'] },
+    Achats: { accent: '#E8B875', glow: '#C98942', background: ['#302013', '#684323', '#17130C'] },
+    Contacts: { accent: '#C6A0ED', glow: '#9868CC', background: ['#251A35', '#49305F', '#17130C'] },
+    Analyse: { accent: '#FFD34F', glow: '#FFC400', background: ['#33260F', '#70501D', '#17130C'] },
+  };
+  const palette = palettes[type] || palettes.Analyse;
+  const GOLD = palette.accent;
 
   const glow = {
-    shadowColor: '#FFC400',
-    shadowOpacity: 1,
-    shadowRadius: 18,
-    elevation: 15,
+    shadowColor: palette.glow,
+    shadowOpacity: 0.95,
+    shadowRadius: 20,
+    elevation: 16,
   };
 
   const line = {
@@ -303,13 +331,27 @@ function PageHeader({ type, title }) {
       marginTop: 18,
       marginBottom: 26,
     }}>
-      <View style={{
-        width: 90,
-        height: 76,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 9,
-      }}>
+      <LinearGradient
+        colors={palette.background}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          width: 90,
+          height: 76,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: 9,
+          borderRadius: 19,
+          borderWidth: 1,
+          borderColor: palette.accent,
+          shadowColor: palette.glow,
+          shadowOpacity: 0.55,
+          shadowRadius: 17,
+          shadowOffset: { width: 0, height: 0 },
+          elevation: 10,
+          overflow: 'hidden',
+        }}
+      >
                 {type === 'Ventes' && <>
           {/* Poignée du caddie */}
           <View style={[line, {
@@ -505,15 +547,15 @@ function PageHeader({ type, title }) {
             borderBottomWidth: 0,
           }]} />
         </>}
-      </View>
+      </LinearGradient>
 
       <Text style={{
         color: '#FFFFFF',
         fontSize: 21,
         fontWeight: '900',
         letterSpacing: 3,
-        textShadowColor: '#FFFFFF',
-        textShadowRadius: 8,
+        textShadowColor: palette.glow,
+        textShadowRadius: 12,
       }}>
         {title.toUpperCase()}
       </Text>
@@ -679,6 +721,51 @@ const purchasesTotal = purchases
   .reduce((s, x) => s + val(x.total), 0);
 
 const netProfit = revenue - cogs - saleFees - otherExpenses;
+
+// Comparaison avec la période précédente de même durée.
+// Aucun pourcentage n'est affiché lorsqu'il n'existe pas de base comparable.
+const comparisonPeriod = (() => {
+  const now = new Date();
+  if (selectedPeriod === 'Ce mois') {
+    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const end = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { start, end };
+  }
+  if (selectedPeriod === 'Mois dernier') {
+    const start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    const end = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return { start, end };
+  }
+  if (selectedPeriod === 'Cette année') {
+    return {
+      start: new Date(now.getFullYear() - 1, 0, 1),
+      end: new Date(now.getFullYear(), 0, 1)
+    };
+  }
+  return null;
+})();
+
+const isInComparisonPeriod = (dateValue) => {
+  if (!comparisonPeriod) return false;
+  const date = new Date(dateValue || today());
+  return !isNaN(date.getTime()) &&
+    date >= comparisonPeriod.start &&
+    date < comparisonPeriod.end;
+};
+const previousSales = comparisonPeriod ? sales.filter(s => isInComparisonPeriod(s.date)) : [];
+const previousExpenses = comparisonPeriod ? expenses.filter(e => isInComparisonPeriod(e.date)) : [];
+const previousRevenue = previousSales.reduce((sum, x) => sum + val(x.qty) * val(x.price), 0);
+const previousCogs = previousSales.reduce((sum, x) => sum + val(x.qty) * val(x.cost), 0);
+const previousFees = previousSales.reduce((sum, x) => sum + val(x.fees), 0);
+const previousOtherExpenses = previousExpenses.reduce((sum, x) => sum + val(x.amount), 0);
+const previousProfit = previousRevenue - previousCogs - previousFees - previousOtherExpenses;
+const percentChange = (current, previous) =>
+  previous > 0 ? ((current - previous) / previous) * 100 : null;
+const revenueTrend = percentChange(revenue, previousRevenue);
+const salesTrend = percentChange(dashboardSales.length, previousSales.length);
+const profitTrend = previousProfit > 0
+  ? percentChange(netProfit, previousProfit)
+  : null;
 
   const stockQty = products.reduce((s, p) => s + val(p.qty), 0);
   const stockValue = products.reduce((s, p) => s + val(p.qty) * val(p.buy), 0);
@@ -1282,50 +1369,32 @@ const salesGroups = useMemo(() => {
 {tab === 'Accueil' && <>
     <View style={styles.hero}>
 
-<Svg
-  width="100%"
-  height="205"
-  viewBox="0 0 360 205"
-  style={{ position: 'absolute', top: 0, left: 0 }}
->
-  <Defs>
-    <SvgGradient id="auroraGold" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#8B5B12" stopOpacity="0" />
-      <Stop offset="0.28" stopColor="#B77A1D" stopOpacity="0.65" />
-      <Stop offset="0.58" stopColor="#FFE7A0" stopOpacity="1" />
-      <Stop offset="0.82" stopColor="#D99A28" stopOpacity="0.75" />
-      <Stop offset="1" stopColor="#D99A28" stopOpacity="0" />
-    </SvgGradient>
-    <SvgGradient id="auroraShadow" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#8A5A10" stopOpacity="0" />
-      <Stop offset="0.45" stopColor="#D69B28" stopOpacity="0.28" />
-      <Stop offset="0.7" stopColor="#F4C95B" stopOpacity="0.48" />
-      <Stop offset="1" stopColor="#8A5A10" stopOpacity="0" />
-    </SvgGradient>
-    <SvgGradient id="auroraWhite" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#FFF7D6" stopOpacity="0" />
-      <Stop offset="0.5" stopColor="#FFF7D6" stopOpacity="0.95" />
-      <Stop offset="1" stopColor="#FFF7D6" stopOpacity="0" />
-    </SvgGradient>
-  </Defs>
 
-  {/* Aurore boréale supérieure gauche : rubans souples et superposés */}
-  <Path d="M-28 92 C18 53 53 22 103 -8 C83 22 48 59 -12 119 C-24 131 -31 119 -28 92Z" fill="url(#auroraShadow)" opacity="0.72" />
-  <Path d="M-30 83 C20 49 59 12 111 -18" stroke="#D59A2A" strokeWidth="19" opacity="0.16" fill="none" strokeLinecap="round" />
-  <Path d="M-29 82 C20 48 62 13 113 -18" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.8" fill="none" strokeLinecap="round" />
-  <Path d="M-23 96 C29 59 68 25 126 -8" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.9" fill="none" strokeLinecap="round" />
-  <Path d="M-18 119 C35 79 82 44 143 5" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
-  <Path d="M-8 145 C44 105 93 69 151 30" stroke="#D9AC54" strokeWidth="0.9" opacity="0.45" fill="none" strokeLinecap="round" />
-
-  {/* Aurore inférieure droite : grand mouvement courbe autour du logo */}
-  <Path d="M229 208 C270 177 309 143 370 81 L372 118 C321 162 282 191 245 218Z" fill="url(#auroraShadow)" opacity="0.7" />
-  <Path d="M226 207 C274 173 322 130 378 75" stroke="#D59A2A" strokeWidth="21" opacity="0.14" fill="none" strokeLinecap="round" />
-  <Path d="M226 205 C278 169 326 126 379 77" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.82" fill="none" strokeLinecap="round" />
-  <Path d="M239 207 C290 173 337 134 390 91" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.92" fill="none" strokeLinecap="round" />
-  <Path d="M215 215 C270 185 318 149 375 105" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
-  <Path d="M251 211 C302 181 343 147 386 111" stroke="#E4B85A" strokeWidth="0.9" opacity="0.55" fill="none" strokeLinecap="round" />
-</Svg>
-
+      <Svg
+        pointerEvents="none"
+        width={95}
+        height={95}
+        viewBox="0 0 95 95"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          zIndex: 1,
+          opacity: 0.9,
+        }}
+      >
+        <Defs>
+          <SvgGradient id="goldWaveTriangle" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#F6C943" stopOpacity="0.04" />
+            <Stop offset="0.52" stopColor="#F6C943" stopOpacity="0.38" />
+            <Stop offset="1" stopColor="#F6C943" stopOpacity="0.04" />
+          </SvgGradient>
+        </Defs>
+        <Path
+          d="M 0 0 L 95 0 Q 78 38 27 68 C 20.3 69 20.8 75 12.8 79 C 4.8 90 3.8 93 -4.2 97 L 0 95 Z"
+          fill="url(#goldWaveTriangle)"
+        />
+      </Svg>
 
   <View style={styles.heroUtilityRow}>
     <View style={{ flex: 1 }} />
@@ -1343,10 +1412,26 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={styles.heroBrand}>
-    <Svg width="112" height="72" viewBox="0 0 112 82">
-      <Path d="M56 18 C45 3 55 -2 62 5 C69 12 60 18 56 24 L13 55 Q8 60 16 63 L96 63 Q104 60 98 55 Z"
-        stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M16 63 Q56 78 96 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
+    <Svg
+      width="62"
+      height="48"
+      viewBox="0 0 48 38"
+      style={{
+        marginBottom: 7,
+        shadowColor: '#F6C943',
+        shadowOpacity: 0.75,
+        shadowRadius: 8,
+        elevation: 7,
+      }}
+    >
+      <Path
+        d="M24 15 C24 11 29 11 29 7 C29 3 24 2 22 5 M24 15 L5 30 Q3 32 6 33 H42 Q45 32 43 30 Z"
+        stroke="#F6C943"
+        strokeWidth="2.1"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
     <Text style={styles.heroTitle}>Gestion Pro</Text>
     <Text style={styles.heroGold}>Vêtements</Text>
@@ -1357,7 +1442,12 @@ const salesGroups = useMemo(() => {
   </View>
   
 <View style={styles.dashboardHeading}>
-  <Text style={styles.pageTitle}>Tableau de bord</Text>
+  <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+    <Svg width="28" height="28" viewBox="0 0 28 28" style={{ marginRight: 9 }}>
+      <Path d="M4 23V15h4v8H4Zm8 0V9h4v14h-4Zm8 0V4h4v19h-4Z" fill="#F0CF83" />
+    </Svg>
+    <Text style={styles.pageTitle}>Tableau de bord</Text>
+  </View>
 
   <View style={{ alignItems: 'flex-end' }}>
     <TouchableOpacity
@@ -1401,72 +1491,50 @@ const salesGroups = useMemo(() => {
 
 
 <View style={styles.statGrid}>
-  <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-  <Stat label="Ventes" value={dashboardSales.length} />
-  <Stat label="Bénéfices" value={euro(netProfit)} />
+  <Stat label="Chiffre d’affaires" value={euro(revenue)} trend={revenueTrend} compact />
+  <Stat label="Ventes" value={dashboardSales.length} trend={salesTrend} compact />
+  <Stat label="Bénéfices" value={euro(netProfit)} trend={profitTrend} compact />
 </View>
 
   
 
-  <Panel title="DÉPENSES">
+  <Panel title="DÉPENSES" compact small>
     <Row
       title="Dépenses (Achats)"
       amount={purchasesTotal}
       onPress={() => setTab('Achats')}
+      compact
     />
   </Panel>
 
-  <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
-    <DashboardLineChart items={monthlyData} />
-    <View style={styles.chartLegendLine}>
-      <Text style={styles.chartLegendDot}>●</Text>
-      <Text style={styles.legendText}>Chiffre d’affaires</Text>
-    </View>
-  </Panel>
+  <View style={{ marginTop: 9 }}>
+    <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
+      <DashboardLineChart items={monthlyData} />
+      <View style={styles.chartLegendLine}>
+        <Text style={styles.chartLegendDot}>●</Text>
+        <Text style={styles.legendText}>Chiffre d’affaires</Text>
+      </View>
+    </Panel>
+  </View>
 
-  <Panel title="ACTIONS RAPIDES">
-    <View style={styles.quickActionsGrid}>
-      {[
-        ['＋', 'Ajouter un achat', 'Achats'],
-        ['🛒', 'Enregistrer une vente', 'Ventes'],
-        ['▣', 'Gérer le stock', 'Stock'],
-        ['⇧', 'Exporter les données', 'Analyse']
-      ].map(([icon, label, destination]) => (
-        <TouchableOpacity
-          key={label}
-          style={styles.quickAction}
-          activeOpacity={0.82}
-          onPress={() => {
-            if (destination === 'Achats') setTab('Nouvel achat');
-            else if (destination === 'Ventes') {
-              setEditingSaleId(null);
-              setSaleForm({ productId: '', qty: '1', price: '', fees: '0', platform: 'Vinted', customer: '' });
-              setTab('Nouvelle vente');
-            } else if (destination === 'Stock') {
-              resetProductForm();
-              setTab('Stock');
-            } else setTab('Analyse');
-          }}
-        >
-          <Text style={styles.quickActionIcon}>{icon}</Text>
-          <Text style={styles.quickActionLabel}>{label}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  </Panel>
 
-  <Panel title="PATRIMOINE COMMERCIAL">
-    <Row
-      title="Valeur du stock restant"
-      detail={`${products.length} références`}
-      amount={stockValue}
-    />
-    <Row title="Articles en stock" amount={stockQty} />
-    <Row title="Articles vendus" amount={soldQty} />
-    <Row title="Achats fournisseurs" amount={purchasesTotal} />
-    <Row title="Dépenses supplémentaires" amount={otherExpenses} />
-  </Panel>
 
+  <View style={{ marginTop: 8 }}>
+    <Panel title="PATRIMOINE COMMERCIAL" compact small>
+      <Row
+        title="Valeur du stock restant"
+        detail={`${products.length} références`}
+        amount={stockValue}
+        compact
+      />
+      <Row title="Articles en stock" amount={stockQty} compact />
+      <Row title="Articles vendus" amount={soldQty} compact />
+      <Row title="Achats fournisseurs" amount={purchasesTotal} compact />
+      <Row title="Dépenses supplémentaires" amount={otherExpenses} compact />
+    </Panel>
+  </View>
+
+  <View style={{ marginTop: 13 }}>
   <Panel title="MEILLEURE PLATEFORME">
     {platformStats.length
       ? <Row
@@ -1478,6 +1546,7 @@ const salesGroups = useMemo(() => {
           Aucune vente enregistrée.
         </Text>}
   </Panel>
+  </View>
 </>}
 
         {tab === 'Stock' && <>
@@ -1958,9 +2027,9 @@ root: {
   },
   hero: {
   alignItems: 'center',
-  paddingTop: 0,
-  paddingBottom: 4,
-  marginBottom: 4,
+  paddingTop: 2,
+  paddingBottom: 7,
+  marginBottom: 6,
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
@@ -2037,13 +2106,13 @@ auroraThree: {
   heroBrand: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -2,
+    marginTop: 18,
     width: '100%'
   },
   heroTitle: {
     color: '#FFFFFF',
     fontFamily: 'serif',
-    fontSize: 29,
+    fontSize: 25,
     fontWeight: '700',
     letterSpacing: 0,
     textShadowColor: '#FFFFFF',
@@ -2068,7 +2137,7 @@ auroraThree: {
   heroGold: {
     color: '#F2C744',
     fontFamily: 'serif',
-    fontSize: 27,
+    fontSize: 23,
     fontWeight: '700',
     fontStyle: 'italic',
     textShadowColor: '#9B6C25',
@@ -2084,7 +2153,7 @@ auroraThree: {
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
-  marginBottom: 16,
+  marginBottom: 9,
 },
 monthFilter: {
   flexDirection: 'row',
@@ -2093,24 +2162,24 @@ monthFilter: {
   borderWidth: 1,
   borderColor: '#D6B36A',
   borderRadius: 20,
-  paddingVertical: 8,
-  paddingHorizontal: 13,
+  paddingVertical: 6,
+  paddingHorizontal: 10,
 },
 monthFilterText: {
   color: '#F0D9A2',
-  fontSize: 12,
+  fontSize: 11,
   fontWeight: '700',
 },
 monthArrow: {
   color: '#FFD34F',
-  fontSize: 17,
-  marginLeft: 8,
+  fontSize: 15,
+  marginLeft: 5,
 },
 pageTitle: {
     color: '#FFFFFF',
-    fontSize: 23,
+    fontSize: 20,
     fontWeight: '900',
-    marginBottom: 16,
+    marginBottom: 8,
     letterSpacing: 0.3
   },
   statGrid: {
@@ -2122,29 +2191,68 @@ pageTitle: {
   flex: 1,
   minWidth: 0,
   borderWidth: 1.5,
-  borderRadius: 20,
-  padding: 14,
-  minHeight: 125,
+  borderRadius: 26,
+  padding: 10,
+  minHeight: 150,
+  paddingVertical: 7,
   justifyContent: 'center',
   alignItems: 'center',
-  elevation: 10,
+  elevation: 12,
   shadowOffset: { width: 0, height: 0 },
   shadowOpacity: 0.8,
   shadowRadius: 13,
 },
+  statCompact: {
+    minHeight: 108,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
+    borderRadius: 21,
+  },
   statLabel: {
   color: '#E2C98F',
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: '800',
-  letterSpacing: 0.8,
+  letterSpacing: 0.35,
+  lineHeight: 16,
   marginBottom: 5
 },
   statValue: {
   color: '#F5D99A',
-  fontSize: 21,
+  fontSize: 25,
   fontWeight: '900',
-  marginTop: 8,
-  letterSpacing: 0.3
+  marginTop: 7,
+  letterSpacing: 0.1
+},
+  trendBadge: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#06451F',
+  borderRadius: 9,
+  paddingHorizontal: 10,
+  paddingVertical: 4,
+  marginTop: 7,
+  minWidth: 54,
+},
+trendBadgeNegative: {
+  backgroundColor: '#4A1717',
+},
+trendArrowNegative: {
+  color: '#FF8A8A',
+},
+trendTextNegative: {
+  color: '#FFC0C0',
+},
+trendArrow: {
+  color: '#62F59A',
+  fontSize: 13,
+  fontWeight: '900',
+  marginRight: 3,
+},
+trendText: {
+  color: '#A8FFC4',
+  fontSize: 11,
+  fontWeight: '900',
 },
   hint: {
   color: '#C4B99F',
@@ -2165,12 +2273,24 @@ pageTitle: {
   shadowOpacity: 0.18,
   shadowRadius: 10
 },
+  panelCompact: {
+    padding: 11,
+    marginBottom: 12
+  },
+  panelSmall: {
+    padding: 7,
+    marginBottom: 9
+  },
   panelTitle: {
     color: '#EBC779',
     fontSize: 11,
     fontWeight: '900',
     letterSpacing: 1.1,
     marginBottom: 12
+  },
+  panelTitleCompact: {
+    marginBottom: 3,
+    fontSize: 10
   },
   row: {
     flexDirection: 'row',
@@ -2179,6 +2299,9 @@ pageTitle: {
     borderTopWidth: 1,
     borderColor: '#29251D',
     gap: 8
+  },
+  rowCompact: {
+    paddingVertical: 3
   },
   rowTitle: {
     color: '#F5F0E7',
@@ -2458,7 +2581,7 @@ bottomNavFrame: {
   borderColor: '#D6AD60',
   borderRadius: 22,
   marginHorizontal: 10,
-  marginBottom: 8,
+  marginBottom: 54,
   paddingVertical: 8,
   paddingHorizontal: 2,
   justifyContent: 'space-around',
