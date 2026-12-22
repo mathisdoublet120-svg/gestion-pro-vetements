@@ -1695,7 +1695,6 @@ const salesGroups = useMemo(() => {
 </>}
 
         {tab === 'Stock' && <>
-          <PageHeader type="Stock" title="Stock" />
           <View style={styles.statGrid}>
             <Stat label="Quantité disponible" value={stockQty} />
             <Stat label="Valeur du stock" value={euro(stockValue)} color={GREEN} />
