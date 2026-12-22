@@ -2191,7 +2191,7 @@ root: {
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
-  marginTop: 4,
+  marginTop: 14,
   elevation: 0,
   position: 'relative',
   overflow: 'hidden'
@@ -2346,7 +2346,7 @@ pageTitle: {
     marginBottom: 11
   },
  dashboardStatGrid: {
-  width: '94%',
+  width: '90%',
   alignSelf: 'center',
 },
  dashboardStat: {
