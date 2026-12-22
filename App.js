@@ -304,7 +304,13 @@ function PageHeader({ type, title }) {
     glow: '#D6A53D',
   };
   const palette = goldPalette;
-  const headerPalette = palette.gradient;
+  // Stock : bannière horizontale lumineuse, avec une dominante or et très peu de noir.
+  const stockPalette = {
+    gradient: ['#9A6414', '#E9B943', '#FFE7A0', '#D99A25', '#8A5810'],
+    wave: '#FFF1B8',
+    glow: '#FFF0A0',
+  };
+  const headerPalette = type === 'Stock' ? stockPalette.gradient : palette.gradient;
 
   return (
     <LinearGradient
@@ -333,26 +339,29 @@ function PageHeader({ type, title }) {
       preserveAspectRatio="none"
       style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
     >
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.glow : palette.glow} strokeWidth="18" opacity="0.13" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.wave : palette.wave} strokeWidth="7" opacity="0.28" />
       <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="2" opacity="0.88" />
       <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={palette.glow} strokeWidth="10" opacity="0.18" />
     </Svg>
     <View style={{
+      flexDirection: type === 'Stock' ? 'row' : 'column',
       alignItems: 'center',
-      backgroundColor: '#080807',
+      justifyContent: 'center',
+      backgroundColor: type === 'Stock' ? 'rgba(255,222,130,0.22)' : '#080807',
       borderRadius: 18,
       borderWidth: type === 'Stock' ? 1.5 : 0,
-      borderColor: type === 'Stock' ? '#9B6B19' : 'transparent',
-      paddingVertical: type === 'Stock' ? 13 : 11,
-      paddingHorizontal: 10,
+      borderColor: type === 'Stock' ? '#FFF0A8' : 'transparent',
+      paddingVertical: type === 'Stock' ? 8 : 11,
+      paddingHorizontal: type === 'Stock' ? 18 : 10,
     }}>
       <View style={{
-        width: 90,
-        height: 76,
+        width: type === 'Stock' ? 104 : 90,
+        height: type === 'Stock' ? 82 : 76,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: 9,
+        marginBottom: type === 'Stock' ? 0 : 9,
+        marginRight: type === 'Stock' ? 22 : 0,
       }}>
                 {type === 'Ventes' && <>
           {/* Poignée du caddie */}
@@ -481,11 +490,13 @@ function PageHeader({ type, title }) {
         </>}
 
                {type === 'Stock' && (
-          <Svg width="82" height="76" viewBox="0 0 82 76">
-            <Path d="M8 22 L41 5 L74 22 L41 40 Z" fill="none" stroke="#FFD34F" strokeWidth="3.5" strokeLinejoin="round" />
-            <Path d="M8 22 V57 L41 72 V40 M74 22 V57 L41 72" fill="none" stroke="#E8B83E" strokeWidth="3.5" strokeLinejoin="round" />
-            <Path d="M24 14 L57 31 M41 5 L41 40 M41 40 V72" fill="none" stroke="#FFD34F" strokeWidth="3" strokeLinejoin="round" />
-            <Path d="M16 27 L16 53 M66 27 L66 53" fill="none" stroke="#FFF0A8" strokeWidth="1.2" opacity="0.7" />
+          <Svg width="96" height="82" viewBox="0 0 96 82">
+            <Path d="M8 25 L48 5 L88 25 L48 47 Z" fill="#FFE08A" stroke="#FFF3C2" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M8 25 V62 L48 78 V47 Z" fill="#E9AE32" stroke="#FFF0A8" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M88 25 V62 L48 78 V47 Z" fill="#B97916" stroke="#FFE5A0" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M28 15 L68 37 L48 47 L8 25 Z" fill="#FFF0B0" opacity="0.95" />
+            <Path d="M48 5 L48 47 M28 15 L68 37" fill="none" stroke="#A96D12" strokeWidth="3.5" strokeLinejoin="round" />
+            <Path d="M64 57 L64 47 M59 52 L64 47 L69 52 M75 57 L75 47 M70 52 L75 47 L80 52" fill="none" stroke="#6E470D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         )}
 
@@ -516,13 +527,14 @@ function PageHeader({ type, title }) {
         </>}
       </View>
 
+      {type === 'Stock' && <View style={{ width: 2, height: 66, backgroundColor: '#FFF0A8', marginRight: 22 }} />}
       <Text style={{
         color: '#FFFFFF',
-        fontSize: 21,
+        fontSize: type === 'Stock' ? 30 : 21,
         fontWeight: '900',
-        letterSpacing: 3,
-        textShadowColor: '#FFFFFF',
-        textShadowRadius: 8,
+        letterSpacing: type === 'Stock' ? 4 : 3,
+        textShadowColor: '#FFF0B0',
+        textShadowRadius: type === 'Stock' ? 10 : 8,
       }}>
         {title.toUpperCase()}
       </Text>
