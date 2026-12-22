@@ -18,8 +18,14 @@ export const commands = [
     ),
   new SlashCommandBuilder()
     .setName("objectif")
-    .setDescription("Affiche l'objectif mensuel de chiffre d'affaires.")
+    .setDescription("Affiche l'objectif de chiffre d'affaires mensuel.")
     .addNumberOption(option =>
       option.setName("montant").setDescription("Objectif mensuel en euros").setRequired(false).setMinValue(1)
-    )
+    ),
+  new SlashCommandBuilder()
+    .setName("stock")
+    .setDescription("Consulte le stock synchronisé de Gestion Pro Vêtements."),
+  new SlashCommandBuilder()
+    .setName("stats")
+    .setDescription("Affiche les statistiques de ventes du mois depuis Gestion Pro Vêtements.")
 ].map(command => command.toJSON());
