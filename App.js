@@ -1096,6 +1096,7 @@ const salesGroups = useMemo(() => {
       price: '',
       fees: '0',
       date: today(),
+      listedAt: today(),
       platform: 'Vinted',
       customer: ''
     });
@@ -1789,7 +1790,8 @@ const salesGroups = useMemo(() => {
                   onPress={() => setSaleForm(x => ({
                     ...x,
                     productId: p.id,
-                    price: String(p.sell ?? '')
+                    price: String(p.sell ?? ''),
+                    listedAt: p.created || x.listedAt || today()
                   }))}
                 >
                   <Text style={styles.chipText}>
