@@ -263,7 +263,7 @@ function DashboardLineChart({ items }) {
     : '';
   return (
     <View style={styles.dashboardChart}>
-      <Svg width="100%" height="200" viewBox="0 0 320 200">
+      <Svg width="100%" height="220" viewBox="0 0 320 220">
         {[24, 60, 96, 132, 174].map(y => (
           <Path key={y} d={`M 12 ${y} L 308 ${y}`} stroke="#393329" strokeWidth="1" />
         ))}
@@ -1458,7 +1458,7 @@ const salesGroups = useMemo(() => {
     />
   </Panel>
 
-  <View style={{ marginTop: 10 }}>
+  <View style={{ marginTop: 20 }}>
   <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES" compact>
     <DashboardLineChart items={monthlyData} />
     <View style={styles.chartLegendLine}>
@@ -1468,7 +1468,7 @@ const salesGroups = useMemo(() => {
   </Panel>
   </View>
 
-  <View style={{ marginTop: 76 }}>
+  <View style={{ marginTop: 114 }}>
   <Panel title="PATRIMOINE COMMERCIAL" compact>
     <Row
       title="Valeur du stock restant"
@@ -1482,7 +1482,7 @@ const salesGroups = useMemo(() => {
   </Panel>
   </View>
 
-  <View style={{ marginTop: 76 }}>
+  <View style={{ marginTop: 114 }}>
   <Panel title="MEILLEURE PLATEFORME" compact>
     {platformStats.length
       ? <Row
@@ -2140,8 +2140,8 @@ pageTitle: {
   alignSelf: 'center',
 },
  dashboardStat: {
-  minHeight: 78,
-  padding: 6,
+  minHeight: 70,
+  padding: 5,
 },
  stat: {
   flex: 1,
