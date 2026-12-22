@@ -306,7 +306,7 @@ function PageHeader({ type, title }) {
   const palette = goldPalette;
   // Stock : bannière horizontale lumineuse, avec une dominante or et très peu de noir.
   const stockPalette = {
-    gradient: ['#9A6414', '#E9B943', '#FFE7A0', '#D99A25', '#8A5810'],
+    gradient: ['#100D08', '#795116', '#E5B64A', '#A87520', '#100D08'],
     wave: '#FFF1B8',
     glow: '#FFF0A0',
   };
@@ -348,7 +348,7 @@ function PageHeader({ type, title }) {
       flexDirection: type === 'Stock' ? 'row' : 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: type === 'Stock' ? 'rgba(255,222,130,0.22)' : '#080807',
+      backgroundColor: type === 'Stock' ? 'rgba(8,8,7,0.48)' : '#080807',
       borderRadius: 18,
       borderWidth: type === 'Stock' ? 1.5 : 0,
       borderColor: type === 'Stock' ? '#FFF0A8' : 'transparent',
