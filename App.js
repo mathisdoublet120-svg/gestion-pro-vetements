@@ -308,7 +308,7 @@ function PageHeader({ type, title }) {
   const stockPalette = {
     // Répartition inspirée du modèle : or chaud à gauche et au centre,
     // avec des zones noir profond visibles sur les deux extrémités, surtout à droite.
-    gradient: ['#090704', '#241704', '#382408', '#211505', '#100B03', '#050403'],
+    gradient: ['#050403', '#1A1003', '#382408', '#120D04', '#050403', '#030303'],
     wave: '#FFF1B8',
     glow: '#FFF0A0',
   };
@@ -342,15 +342,20 @@ function PageHeader({ type, title }) {
       style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
     >
       {type === 'Stock' ? <>
-        {/* Ruban doré supérieur gauche, contenu dans le bord comme sur le modèle */}
-        <Path d="M-12 37 C18 4 47 3 77 25 L91 39 C57 19 29 22 -12 62 Z" fill="#A66B17" opacity="0.82" />
-        <Path d="M-12 31 C17 0 48 0 78 22 L88 31 C54 13 27 17 -12 53 Z" fill="#F6C85B" opacity="0.82" />
-        <Path d="M-8 39 C20 14 46 12 72 29" fill="none" stroke="#FFE8A0" strokeWidth="2.2" opacity="0.95" />
-        {/* Grand ruban doré inférieur droit */}
-        <Path d="M218 151 C273 157 313 133 370 91 L382 82 L382 118 C326 157 277 168 218 161 Z" fill="#8C5912" opacity="0.88" />
-        <Path d="M232 151 C284 151 326 121 382 82 L382 103 C327 143 286 161 232 158 Z" fill="#E9B33F" opacity="0.94" />
-        <Path d="M250 151 C299 145 337 116 382 86" fill="none" stroke="#FFF0B0" strokeWidth="2.2" opacity="0.98" />
-        <Path d="M-12 112 C18 99 40 102 63 113" fill="none" stroke="#B77C21" strokeWidth="7" opacity="0.35" />
+        {/* Rubans métalliques diagonaux dans les deux angles, comme sur le modèle validé */}
+        <Path d="M-18 25 L58 -8 L91 -8 L-18 63 Z" fill="#8F5A12" opacity="0.82" />
+        <Path d="M-18 17 L44 -8 L73 -8 L-18 49 Z" fill="#F3C65A" opacity="0.9" />
+        <Path d="M-15 51 L84 -8" fill="none" stroke="#FFF0B0" strokeWidth="2.2" opacity="0.98" />
+        <Path d="M-8 72 L101 7" fill="none" stroke="#D99B25" strokeWidth="3" opacity="0.8" />
+        <Path d="M266 158 L382 88 L382 120 L310 158 Z" fill="#8C5912" opacity="0.9" />
+        <Path d="M292 158 L382 103 L382 126 L331 158 Z" fill="#E9B33F" opacity="0.98" />
+        <Path d="M274 158 L382 93" fill="none" stroke="#FFF0B0" strokeWidth="2.2" opacity="1" />
+        {/* Reflets lumineux à l'intérieur du cadre */}
+        <Path d="M0 17 L360 17" fill="none" stroke="#FFD45A" strokeWidth="1.5" opacity="0.38" />
+        <Path d="M0 132 C75 124 120 126 176 132" fill="none" stroke="#E8B33D" strokeWidth="2.5" opacity="0.5" />
+        <Path d="M0 132 C75 124 120 126 176 132" fill="none" stroke="#FFF0B0" strokeWidth="1" opacity="0.85" />
+        <Path d="M18 5 L342 5" fill="none" stroke="#FFF0B0" strokeWidth="1.3" opacity="0.72" />
+        <Path d="M205 1 L280 1" fill="none" stroke="#FFD45A" strokeWidth="5" opacity="0.42" />
       </> : <>
         <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
         <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
@@ -362,7 +367,7 @@ function PageHeader({ type, title }) {
       flexDirection: type === 'Stock' ? 'row' : 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: type === 'Stock' ? '#160F04' : '#080807',
+      backgroundColor: type === 'Stock' ? '#100B04' : '#080807',
       borderRadius: 18,
       borderWidth: type === 'Stock' ? 1.5 : 0,
       borderColor: type === 'Stock' ? '#FFF0A8' : 'transparent',
