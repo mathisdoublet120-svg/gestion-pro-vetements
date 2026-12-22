@@ -85,16 +85,16 @@ function Field({ label, value, onChange, keyboardType = 'default', placeholder }
   );
 }
 
-function Panel({ title, children }) {
+function Panel({ title, children, compact = false }) {
   return (
-    <View style={styles.panel}>
+    <View style={[styles.panel, compact && styles.dashboardPanel]}>
       <Text style={styles.panelTitle}>{title}</Text>
       {children}
     </View>
   );
 }
 
-function Stat({ label, value, color = GOLD, hint }) {
+function Stat({ label, value, color = GOLD, hint, compact = false }) {
   const isSales = label === 'Ventes';
   const mainColor = isSales ? '#43D58A' : '#E8BD68';
 
@@ -105,7 +105,7 @@ function Stat({ label, value, color = GOLD, hint }) {
         : ['#21190F', '#59401D', '#21190F']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={[styles.stat, {
+      style={[styles.stat, compact && styles.dashboardStat, {
         borderColor: mainColor,
         borderWidth: 1.5,
         shadowColor: mainColor,
@@ -1400,7 +1400,7 @@ const salesGroups = useMemo(() => {
   </View>
   
 <View style={styles.dashboardHeading}>
-  <Text style={styles.pageTitle}>Tableau de bord</Text>
+  <Text style={[styles.pageTitle, { marginBottom: 0 }]}>Tableau de bord</Text>
 
   <View style={{ alignItems: 'flex-end' }}>
     <TouchableOpacity
@@ -1444,14 +1444,14 @@ const salesGroups = useMemo(() => {
 
 
 <View style={styles.statGrid}>
-  <Stat label="Chiffre d’affaires" value={euro(revenue)} />
-  <Stat label="Ventes" value={dashboardSales.length} />
-  <Stat label="Bénéfices" value={euro(netProfit)} />
+  <Stat label="Chiffre d’affaires" value={euro(revenue)} compact />
+  <Stat label="Ventes" value={dashboardSales.length} compact />
+  <Stat label="Bénéfices" value={euro(netProfit)} compact />
 </View>
 
   
 
-  <Panel title="DÉPENSES">
+  <Panel title="DÉPENSES" compact>
     <Row
       title="Dépenses (Achats)"
       amount={purchasesTotal}
@@ -1459,7 +1459,7 @@ const salesGroups = useMemo(() => {
     />
   </Panel>
 
-  <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES">
+  <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES" compact>
     <DashboardLineChart items={monthlyData} />
     <View style={styles.chartLegendLine}>
       <Text style={styles.chartLegendDot}>●</Text>
@@ -1467,38 +1467,7 @@ const salesGroups = useMemo(() => {
     </View>
   </Panel>
 
-  <Panel title="ACTIONS RAPIDES">
-    <View style={styles.quickActionsGrid}>
-      {[
-        ['＋', 'Ajouter un achat', 'Achats'],
-        ['🛒', 'Enregistrer une vente', 'Ventes'],
-        ['▣', 'Gérer le stock', 'Stock'],
-        ['⇧', 'Exporter les données', 'Analyse']
-      ].map(([icon, label, destination]) => (
-        <TouchableOpacity
-          key={label}
-          style={styles.quickAction}
-          activeOpacity={0.82}
-          onPress={() => {
-            if (destination === 'Achats') setTab('Nouvel achat');
-            else if (destination === 'Ventes') {
-              setEditingSaleId(null);
-              setSaleForm({ productId: '', qty: '1', price: '', fees: '0', platform: 'Vinted', customer: '' });
-              setTab('Nouvelle vente');
-            } else if (destination === 'Stock') {
-              resetProductForm();
-              setTab('Stock');
-            } else setTab('Analyse');
-          }}
-        >
-          <Text style={styles.quickActionIcon}>{icon}</Text>
-          <Text style={styles.quickActionLabel}>{label}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  </Panel>
-
-  <Panel title="PATRIMOINE COMMERCIAL">
+  <Panel title="PATRIMOINE COMMERCIAL" compact>
     <Row
       title="Valeur du stock restant"
       detail={`${products.length} références`}
@@ -1510,7 +1479,7 @@ const salesGroups = useMemo(() => {
     <Row title="Dépenses supplémentaires" amount={otherExpenses} />
   </Panel>
 
-  <Panel title="MEILLEURE PLATEFORME">
+  <Panel title="MEILLEURE PLATEFORME" compact>
     {platformStats.length
       ? <Row
           title={platformStats[0].name}
@@ -2127,7 +2096,7 @@ auroraThree: {
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
-  marginBottom: 16,
+  marginBottom: 8,
 },
 monthFilter: {
   flexDirection: 'row',
@@ -2161,6 +2130,10 @@ pageTitle: {
     gap: 10,
     marginBottom: 11
   },
+ dashboardStat: {
+  minHeight: 104,
+  padding: 10,
+},
  stat: {
   flex: 1,
   minWidth: 0,
@@ -2194,6 +2167,10 @@ pageTitle: {
   fontSize: 10,
   marginTop: 7,
   lineHeight: 15
+},
+  dashboardPanel: {
+  padding: 13,
+  marginBottom: 8,
 },
   panel: {
   backgroundColor: '#15130F',
