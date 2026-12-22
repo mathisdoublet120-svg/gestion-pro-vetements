@@ -152,12 +152,12 @@ function Stat({ label, value, color = GOLD, hint, compact = false }) {
   );
 }
 
-function Row({ title, detail, amount, onPress, color = GOLD }) {
+function Row({ title, detail, amount, onPress, color = GOLD, compact = false }) {
   return (
     <TouchableOpacity
       activeOpacity={onPress ? 0.7 : 1}
       onPress={onPress}
-      style={styles.row}
+      style={[styles.row, compact && styles.compactRow]}
     >
       <View style={{ flex: 1 }}>
         <Text style={styles.rowTitle}>{title}</Text>
@@ -1454,6 +1454,7 @@ const salesGroups = useMemo(() => {
       title="Dépenses (Achats)"
       amount={purchasesTotal}
       onPress={() => setTab('Achats')}
+      compact
     />
   </Panel>
 
@@ -1465,6 +1466,7 @@ const salesGroups = useMemo(() => {
     </View>
   </Panel>
 
+  <View style={{ marginTop: 38 }}>
   <Panel title="PATRIMOINE COMMERCIAL" compact>
     <Row
       title="Valeur du stock restant"
@@ -1476,6 +1478,7 @@ const salesGroups = useMemo(() => {
     <Row title="Achats fournisseurs" amount={purchasesTotal} />
     <Row title="Dépenses supplémentaires" amount={otherExpenses} />
   </Panel>
+  </View>
 
   <View style={{ marginTop: 38 }}>
   <Panel title="MEILLEURE PLATEFORME" compact>
@@ -2105,7 +2108,7 @@ monthFilter: {
   borderWidth: 1,
   borderColor: '#D6B36A',
   borderRadius: 20,
-  paddingVertical: 5,
+  paddingVertical: 3,
   paddingHorizontal: 13,
 },
 monthFilterText: {
@@ -2135,8 +2138,8 @@ pageTitle: {
   alignSelf: 'center',
 },
  dashboardStat: {
-  minHeight: 104,
-  padding: 10,
+  minHeight: 90,
+  padding: 8,
 },
  stat: {
   flex: 1,
@@ -2177,7 +2180,10 @@ pageTitle: {
   marginBottom: 8,
 },
   expensesPanel: {
-  paddingVertical: 7,
+  paddingVertical: 4,
+},
+  compactRow: {
+  paddingVertical: 6,
 },
   panel: {
   backgroundColor: '#15130F',
