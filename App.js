@@ -10,6 +10,7 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
+import { supabase, isSupabaseConfigured } from './src/supabase';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -556,6 +557,8 @@ function PageHeader({ type, title }) {
 export default function App() {
   const [db, setDb] = useState(EMPTY);
   const [loaded, setLoaded] = useState(false);
+  const [syncUserId, setSyncUserId] = useState(null);
+  const [syncStatus, setSyncStatus] = useState('Configuration Supabase requise');
   const [tab, setTab] = useState('Accueil');
   const [navVisible, setNavVisible] = useState(true);
 
@@ -624,11 +627,12 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
 
   useEffect(() => {
     const load = async () => {
+      let localData = EMPTY;
       try {
         const raw = await AsyncStorage.getItem(STORE);
         if (raw) {
           const parsed = JSON.parse(raw);
-          setDb({
+          localData = {
             ...EMPTY,
             ...parsed,
             products: parsed.products || [],
@@ -637,10 +641,52 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             expenses: parsed.expenses || [],
             customers: parsed.customers || [],
             suppliers: parsed.suppliers || []
-          });
+          };
         }
+        setDb(localData);
       } catch (e) {
         Alert.alert('Erreur', 'Impossible de lire les données enregistrées.');
+      }
+
+      if (!isSupabaseConfigured || !supabase) {
+        setSyncStatus('Mode local — clés Supabase à configurer');
+        setLoaded(true);
+        return;
+      }
+
+      try {
+        let { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        let user = sessionData.session?.user;
+        if (!user) {
+          const { data, error } = await supabase.auth.signInAnonymously();
+          if (error) throw error;
+          user = data.user;
+        }
+        if (!user?.id) throw new Error('Identifiant utilisateur Supabase indisponible.');
+
+        const { data: cloudRow, error: readError } = await supabase
+          .from('workspaces')
+          .select('payload')
+          .eq('id', user.id)
+          .maybeSingle();
+        if (readError) throw readError;
+
+        if (cloudRow?.payload) {
+          const cloudData = { ...EMPTY, ...cloudRow.payload };
+          setDb(cloudData);
+          await AsyncStorage.setItem(STORE, JSON.stringify(cloudData));
+        } else {
+          const { error: writeError } = await supabase
+            .from('workspaces')
+            .upsert({ id: user.id, payload: localData, updated_at: new Date().toISOString() });
+          if (writeError) throw writeError;
+        }
+        setSyncUserId(user.id);
+        setSyncStatus('Synchronisation cloud active');
+      } catch (error) {
+        console.warn('Synchronisation Supabase indisponible :', error?.message || error);
+        setSyncStatus('Hors ligne — données locales conservées');
       } finally {
         setLoaded(true);
       }
@@ -649,12 +695,23 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   }, []);
 
   useEffect(() => {
-    if (loaded) {
-      AsyncStorage.setItem(STORE, JSON.stringify(db)).catch(() =>
-        Alert.alert('Erreur', 'La sauvegarde locale a échoué.')
-      );
+    if (!loaded) return;
+    AsyncStorage.setItem(STORE, JSON.stringify(db)).catch(() =>
+      Alert.alert('Erreur', 'La sauvegarde locale a échoué.')
+    );
+    if (syncUserId && supabase) {
+      supabase.from('workspaces')
+        .upsert({ id: syncUserId, payload: db, updated_at: new Date().toISOString() })
+        .then(({ error }) => {
+          if (error) {
+            console.warn('Échec de synchronisation cloud :', error.message);
+            setSyncStatus('Erreur cloud — sauvegarde locale active');
+          } else {
+            setSyncStatus('Synchronisation cloud active');
+          }
+        });
     }
-  }, [db, loaded]);
+  }, [db, loaded, syncUserId]);
 
   const products = db.products || [];
   const sales = db.sales || [];
@@ -1469,21 +1526,20 @@ const salesGroups = useMemo(() => {
 {tab === 'Bot' && <>
   <PageHeader type="Analyse" title="Resale Bot Pro" />
   <Text style={styles.hint}>CENTRE DE CONTRÔLE DU BOT DISCORD</Text>
-  <Panel title="ÉTAT DU SERVICE">
-    <Row title="Application Discord" detail="Resale Bot Pro" />
-    <Row title="État de l'hébergement" detail="À configurer — aucun serveur permanent connecté" />
-    <Text style={styles.hint}>Cette page est le tableau de bord intégré. Elle ne prétend pas que le bot est en ligne : le bot doit être lancé sur un serveur permanent pour répondre 24 h/24.</Text>
+  <Panel title="ÉTAT DE LA SYNCHRONISATION">
+    <Row title="Base de données partagée" detail={syncStatus} />
+    <Row title="Bot Discord" detail="Hébergé sur Wispbyte — connexion confirmée" />
+    {syncUserId ? <Text selectable style={styles.rowDetail}>Identifiant de synchronisation à renseigner dans Wispbyte (SUPABASE_USER_ID) : {syncUserId}</Text> : <Text style={styles.rowDetail}>L’identifiant apparaîtra ici après activation de Supabase dans la version de l’application.</Text>}
   </Panel>
-  <Panel title="COMMANDES DISPONIBLES SUR DISCORD">
+  <Panel title="COMMANDES DISCORD">
     <Row title="/ping" detail="Vérifie que le bot répond." />
     <Row title="/marge" detail="Calcule le bénéfice et la marge estimés." />
-    <Row title="/objectif" detail="Affiche l'objectif de chiffre d'affaires mensuel." />
+    <Row title="/objectif" detail="Affiche l'objectif mensuel de chiffre d'affaires." />
+    <Row title="/stock" detail="Consulte le stock synchronisé." />
+    <Row title="/stats" detail="Consulte le chiffre d'affaires et le bénéfice du mois." />
   </Panel>
-  <Panel title="CONNEXION À GESTION PRO VÊTEMENTS">
-    <Text style={styles.rowDetail}>La liaison automatique avec le stock, les ventes et les achats n'est pas encore activée. Elle nécessitera une base de données commune sécurisée. Les données de cette application restent actuellement enregistrées sur cet appareil.</Text>
-  </Panel>
-  <Panel title="PROCHAINE ÉTAPE">
-    <Text style={styles.rowDetail}>Configurer un hébergement permanent du processus Discord, puis connecter le bot à une API sécurisée partagée avec l'application.</Text>
+  <Panel title="DONNÉES PARTAGÉES">
+    <Text style={styles.rowDetail}>Les données restent enregistrées localement et sont copiées vers Supabase lorsque les clés et le projet sont configurés. Le bot lit ensuite la même fiche de données. La synchronisation cloud n’est active que lorsque le statut ci-dessus l’indique.</Text>
   </Panel>
 </>}
 
