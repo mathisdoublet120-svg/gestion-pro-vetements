@@ -253,18 +253,18 @@ function DashboardLineChart({ items }) {
   const max = Math.max(1, ...values);
   const points = values.map((value, index) => ({
     x: 18 + index * (284 / Math.max(1, values.length - 1)),
-    y: 150 - (value / max) * 118
+    y: 165 - (value / max) * 130
   }));
   const linePath = points.map((point, index) =>
     `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
   ).join(' ');
   const areaPath = points.length
-    ? `${linePath} L ${points[points.length - 1].x} 154 L ${points[0].x} 154 Z`
+    ? `${linePath} L ${points[points.length - 1].x} 174 L ${points[0].x} 174 Z`
     : '';
   return (
     <View style={styles.dashboardChart}>
-      <Svg width="100%" height="180" viewBox="0 0 320 180">
-        {[24, 56, 88, 120, 154].map(y => (
+      <Svg width="100%" height="200" viewBox="0 0 320 200">
+        {[24, 60, 96, 132, 174].map(y => (
           <Path key={y} d={`M 12 ${y} L 308 ${y}`} stroke="#393329" strokeWidth="1" />
         ))}
         {!!areaPath && <Path d={areaPath} fill="#D6B36A" opacity="0.13" />}
@@ -1458,6 +1458,7 @@ const salesGroups = useMemo(() => {
     />
   </Panel>
 
+  <View style={{ marginTop: 10 }}>
   <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES" compact>
     <DashboardLineChart items={monthlyData} />
     <View style={styles.chartLegendLine}>
@@ -1465,8 +1466,9 @@ const salesGroups = useMemo(() => {
       <Text style={styles.legendText}>Chiffre d’affaires</Text>
     </View>
   </Panel>
+  </View>
 
-  <View style={{ marginTop: 38 }}>
+  <View style={{ marginTop: 76 }}>
   <Panel title="PATRIMOINE COMMERCIAL" compact>
     <Row
       title="Valeur du stock restant"
@@ -1480,7 +1482,7 @@ const salesGroups = useMemo(() => {
   </Panel>
   </View>
 
-  <View style={{ marginTop: 38 }}>
+  <View style={{ marginTop: 76 }}>
   <Panel title="MEILLEURE PLATEFORME" compact>
     {platformStats.length
       ? <Row
@@ -2108,7 +2110,7 @@ monthFilter: {
   borderWidth: 1,
   borderColor: '#D6B36A',
   borderRadius: 20,
-  paddingVertical: 3,
+  paddingVertical: 1,
   paddingHorizontal: 13,
 },
 monthFilterText: {
@@ -2138,8 +2140,8 @@ pageTitle: {
   alignSelf: 'center',
 },
  dashboardStat: {
-  minHeight: 90,
-  padding: 8,
+  minHeight: 78,
+  padding: 6,
 },
  stat: {
   flex: 1,
