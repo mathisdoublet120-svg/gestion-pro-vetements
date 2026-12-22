@@ -594,6 +594,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     price: '',
     fees: '0',
     date: today(),
+    listedAt: today(),
     platform: 'Vinted',
     customer: ''
   });
@@ -618,6 +619,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const [editingPurchaseId, setEditingPurchaseId] = useState(null);
   const [editingExpenseId, setEditingExpenseId] = useState(null);
   const [editingDirectoryId, setEditingDirectoryId] = useState(null);
+  const [editingDirectoryKey, setEditingDirectoryKey] = useState(null);
 
   const [directoryForm, setDirectoryForm] = useState({
     name: '',
@@ -1035,7 +1037,7 @@ const salesGroups = useMemo(() => {
     const sale = {
       id: uid(),
       date: saleForm.date || today(),
-      listedAt: p.created || today(),
+      listedAt: saleForm.listedAt || p.created || today(),
       productId: p.id,
       product: p.name,
       brand: p.brand,
@@ -1063,6 +1065,7 @@ const salesGroups = useMemo(() => {
       price: '',
       fees: '0',
       date: today(),
+      listedAt: today(),
       platform: 'Vinted',
       customer: ''
     });
@@ -1078,6 +1081,7 @@ const salesGroups = useMemo(() => {
       price: String(sale.price),
       fees: String(sale.fees || 0),
       date: sale.date || today(),
+      listedAt: sale.listedAt || products.find(p => p.id === sale.productId)?.created || today(),
       platform: sale.platform || 'Vinted',
       customer: sale.customer || ''
     });
@@ -1128,7 +1132,7 @@ const salesGroups = useMemo(() => {
       cost: val(p.buy),
       fees,
       date: saleForm.date || today(),
-      listedAt: old.listedAt || p.created || today(),
+      listedAt: saleForm.listedAt || old.listedAt || p.created || today(),
       platform: saleForm.platform,
       customer: saleForm.customer
     };
@@ -1258,8 +1262,15 @@ const salesGroups = useMemo(() => {
     }
     const key = directoryForm.type === 'Fournisseur' ? 'suppliers' : 'customers';
     if (editingDirectoryId) {
-      setDb(d => ({ ...d, [key]: (d[key] || []).map(x => x.id === editingDirectoryId ? { ...x, ...directoryForm } : x) }));
+      setDb(d => {
+        const previousKey = editingDirectoryKey || key;
+        const previous = (d[previousKey] || []).find(x => x.id === editingDirectoryId);
+        const updated = { ...previous, ...directoryForm };
+        if (previousKey === key) return { ...d, [key]: (d[key] || []).map(x => x.id === editingDirectoryId ? updated : x) };
+        return { ...d, [previousKey]: (d[previousKey] || []).filter(x => x.id !== editingDirectoryId), [key]: [updated, ...(d[key] || [])] };
+      });
       setEditingDirectoryId(null);
+      setEditingDirectoryKey(null);
     } else {
       const item = { id: uid(), ...directoryForm };
       setDb(d => ({ ...d, [key]: [item, ...(d[key] || [])] }));
@@ -1272,6 +1283,7 @@ const salesGroups = useMemo(() => {
       notes: ''
     });
     setEditingDirectoryId(null);
+    setEditingDirectoryKey(null);
     Alert.alert('Contact enregistré', 'Les informations ont été sauvegardées.');
   };
 
@@ -1314,7 +1326,7 @@ const salesGroups = useMemo(() => {
     { text: 'Annuler', style: 'cancel' },
     { text: 'Supprimer', style: 'destructive', onPress: () => setDb(d => ({ ...d, expenses: d.expenses.filter(x => x.id !== item.id) })) }
   ]);
-  const startEditDirectoryEntry = (item, type) => { setEditingDirectoryId(item.id); setDirectoryForm({ name: item.name || '', type, phone: item.phone || '', email: item.email || '', notes: item.notes || '' }); };
+  const startEditDirectoryEntry = (item, type) => { setEditingDirectoryId(item.id); setEditingDirectoryKey(type === 'Fournisseur' ? 'suppliers' : 'customers'); setDirectoryForm({ name: item.name || '', type, phone: item.phone || '', email: item.email || '', notes: item.notes || '' }); };
 
   const deleteDirectoryEntry = (item, key) => {
     Alert.alert('Supprimer ce contact ?', item.name, [
@@ -1717,7 +1729,7 @@ const salesGroups = useMemo(() => {
     setEditingSaleId(null);
     setSaleForm({
       productId: '', qty: '1', price: '', fees: '0',
-      date: today(), platform: 'Vinted', customer: ''
+      date: today(), listedAt: today(), platform: 'Vinted', customer: ''
     });
     setTab('Nouvelle vente');
   }} />
@@ -1786,6 +1798,7 @@ const salesGroups = useMemo(() => {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            <Field label="Date de mise en ligne / ajout (AAAA-MM-JJ)" value={saleForm.listedAt} onChange={v => setSF('listedAt', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Date de vente (AAAA-MM-JJ)" value={saleForm.date} onChange={v => setSF('date', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité vendue" value={saleForm.qty} onChange={v => setSF('qty', v)} keyboardType="numeric" />
             <Field label="Prix unitaire (€)" value={saleForm.price} onChange={v => setSF('price', v)} keyboardType="decimal-pad" />
@@ -1876,7 +1889,6 @@ const salesGroups = useMemo(() => {
                 </TouchableOpacity>
               ))}
             </ScrollView>
-            <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
             <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité achetée" value={purchaseForm.qty} onChange={v => setBF('qty', v)} keyboardType="numeric" />
             <Field label="Coût unitaire (€)" value={purchaseForm.cost} onChange={v => setBF('cost', v)} keyboardType="decimal-pad" />
@@ -1984,7 +1996,7 @@ const salesGroups = useMemo(() => {
             <Field label="Adresse e-mail" value={directoryForm.email} onChange={v => setDirectoryForm(x => ({ ...x, email: v }))} />
             <Field label="Notes" value={directoryForm.notes} onChange={v => setDirectoryForm(x => ({ ...x, notes: v }))} />
             <Button title={editingDirectoryId ? 'Enregistrer les modifications' : 'Enregistrer le contact'} onPress={addDirectoryEntry} />
-            {editingDirectoryId && <Button title="Annuler la modification" secondary onPress={() => { setEditingDirectoryId(null); setDirectoryForm({ name: '', type: 'Fournisseur', phone: '', email: '', notes: '' }); }} />}
+            {editingDirectoryId && <Button title="Annuler la modification" secondary onPress={() => { setEditingDirectoryId(null); setEditingDirectoryKey(null); setDirectoryForm({ name: '', type: 'Fournisseur', phone: '', email: '', notes: '' }); }} />}
           </Panel>
 
           <Panel title="FOURNISSEURS">
