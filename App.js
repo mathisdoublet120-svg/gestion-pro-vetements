@@ -584,7 +584,8 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     qty: '1',
     buy: '0',
     sell: '0',
-    supplier: ''
+    supplier: '',
+    created: today()
   });
 
   const [saleForm, setSaleForm] = useState({
@@ -592,6 +593,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     qty: '1',
     price: '',
     fees: '0',
+    date: today(),
     platform: 'Vinted',
     customer: ''
   });
@@ -659,7 +661,46 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const purchases = db.purchases || [];
   const expenses = db.expenses || [];
 
-  
+  const topProducts = useMemo(() => {
+    const grouped = {};
+    sales.forEach(sale => {
+      const product = products.find(p => p.id === sale.productId);
+      if (!product) return;
+      const item = grouped[sale.productId] || {
+        id: sale.productId, name: sale.product || product.name || 'Article',
+        units: 0, revenue: 0, margin: 0, weightedDays: 0, datedUnits: 0
+      };
+      const qty = val(sale.qty);
+      item.units += qty;
+      item.revenue += qty * val(sale.price);
+      item.margin += qty * (val(sale.price) - val(sale.cost)) - val(sale.fees);
+      const start = new Date((sale.listedAt || product.created || '').slice(0, 10) + 'T00:00:00');
+      const end = new Date((sale.date || '').slice(0, 10) + 'T00:00:00');
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+        const days = Math.max(0, Math.round((end - start) / 86400000));
+        item.weightedDays += days * qty;
+        item.datedUnits += qty;
+      }
+      grouped[sale.productId] = item;
+    });
+    const items = Object.values(grouped).map(item => ({
+      ...item,
+      averagePrice: item.units ? item.revenue / item.units : 0,
+      averageDays: item.datedUnits ? Math.round(item.weightedDays / item.datedUnits) : null
+    }));
+    const ranges = ['units', 'margin', 'averagePrice'].map(key => ({
+      key, min: Math.min(...items.map(x => x[key])), max: Math.max(...items.map(x => x[key]))
+    }));
+    const dayValues = items.filter(x => x.averageDays !== null).map(x => x.averageDays);
+    const minDays = dayValues.length ? Math.min(...dayValues) : 0;
+    const maxDays = dayValues.length ? Math.max(...dayValues) : 0;
+    return items.map(item => {
+      const scores = ranges.map(({ key, min, max }) => max === min ? 1 : (item[key] - min) / (max - min));
+      const timeScore = item.averageDays === null ? 0.5 : maxDays === minDays ? 1 : (maxDays - item.averageDays) / (maxDays - minDays);
+      return { ...item, score: (scores.reduce((sum, value) => sum + value, 0) + timeScore) / 4 };
+    }).sort((a, b) => b.score - a.score).slice(0, 3);
+  }, [sales, products]);
+
 const isInDashboardPeriod = (dateValue) => {
   if (selectedPeriod === 'Tout') return true;
 
@@ -884,7 +925,8 @@ const salesGroups = useMemo(() => {
       qty: '1',
       buy: '0',
       sell: '0',
-      supplier: ''
+      supplier: '',
+      created: today()
     });
   };
 
@@ -901,7 +943,7 @@ const salesGroups = useMemo(() => {
       qty: val(productForm.qty),
       buy: val(productForm.buy),
       sell: val(productForm.sell),
-      created: today()
+      created: productForm.created || today()
     };
 
     setDb(d => ({ ...d, products: [item, ...d.products] }));
@@ -923,7 +965,8 @@ const salesGroups = useMemo(() => {
       qty: String(p.qty ?? 1),
       buy: String(p.buy ?? 0),
       sell: String(p.sell ?? 0),
-      supplier: p.supplier || ''
+      supplier: p.supplier || '',
+      created: p.created || today()
     });
     setTab('Nouvel article');
   };
@@ -986,7 +1029,8 @@ const salesGroups = useMemo(() => {
 
     const sale = {
       id: uid(),
-      date: today(),
+      date: saleForm.date || today(),
+      listedAt: p.created || today(),
       productId: p.id,
       product: p.name,
       brand: p.brand,
@@ -1013,6 +1057,7 @@ const salesGroups = useMemo(() => {
       qty: '1',
       price: '',
       fees: '0',
+      date: today(),
       platform: 'Vinted',
       customer: ''
     });
@@ -1027,6 +1072,7 @@ const salesGroups = useMemo(() => {
       qty: String(sale.qty),
       price: String(sale.price),
       fees: String(sale.fees || 0),
+      date: sale.date || today(),
       platform: sale.platform || 'Vinted',
       customer: sale.customer || ''
     });
@@ -1075,6 +1121,8 @@ const salesGroups = useMemo(() => {
       price,
       cost: val(p.buy),
       fees,
+      date: saleForm.date || today(),
+      listedAt: old.listedAt || p.created || today(),
       platform: saleForm.platform,
       customer: saleForm.customer
     };
@@ -1128,7 +1176,7 @@ const salesGroups = useMemo(() => {
     const cost = val(productForm.buy);
     const product = {
       id: uid(), ...productForm, qty, buy: cost,
-      sell: val(productForm.sell), created: today()
+      sell: val(productForm.sell), created: productForm.created || today()
     };
     const purchase = {
       id: uid(), date: today(), productId: product.id,
@@ -1482,6 +1530,21 @@ const salesGroups = useMemo(() => {
   </Panel>
   </View>
 
+  <View style={{ marginTop: 24 }}>
+  <Panel title="TOP 3 DES ARTICLES LES PLUS PERFORMANTS" compact>
+    {topProducts.length ? topProducts.map((item, index) => (
+      <View key={item.id} style={styles.itemCard}>
+        <Row title={`${index + 1}. ${item.name}`}
+          detail={`${item.units} article(s) vendu(s) · Marge ${euro(item.margin)}`}
+          amount={euro(item.averagePrice)} />
+        <Text style={styles.hint}>
+          Prix moyen vendu · En ligne en moyenne : {item.averageDays === null ? 'indisponible' : `${item.averageDays} jour(s)`}
+        </Text>
+      </View>
+    )) : <Text style={styles.empty}>Les trois meilleurs articles apparaîtront après tes premières ventes.</Text>}
+  </Panel>
+  </View>
+
   <View style={{ marginTop: 114 }}>
   <Panel title="MEILLEURE PLATEFORME" compact>
     {platformStats.length
@@ -1559,6 +1622,7 @@ const salesGroups = useMemo(() => {
             <Field label="Référence / SKU" value={productForm.ref} onChange={v => setPF('ref', v)} />
             <Field label="Saison" value={productForm.season} onChange={v => setPF('season', v)} />
             <Field label="Fournisseur" value={productForm.supplier} onChange={v => setPF('supplier', v)} />
+            <Field label="Date d’ajout au stock (AAAA-MM-JJ)" value={productForm.created} onChange={v => setPF('created', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité en stock" value={productForm.qty} onChange={v => setPF('qty', v)} keyboardType="numeric" />
             <View style={styles.twoCols}>
               <Field label="Prix d’achat (€)" value={productForm.buy} onChange={v => setPF('buy', v)} keyboardType="decimal-pad" />
@@ -1602,7 +1666,7 @@ const salesGroups = useMemo(() => {
     setEditingSaleId(null);
     setSaleForm({
       productId: '', qty: '1', price: '', fees: '0',
-      platform: 'Vinted', customer: ''
+      date: today(), platform: 'Vinted', customer: ''
     });
     setTab('Nouvelle vente');
   }} />
@@ -1671,6 +1735,7 @@ const salesGroups = useMemo(() => {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            <Field label="Date de vente (AAAA-MM-JJ)" value={saleForm.date} onChange={v => setSF('date', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité vendue" value={saleForm.qty} onChange={v => setSF('qty', v)} keyboardType="numeric" />
             <Field label="Prix unitaire (€)" value={saleForm.price} onChange={v => setSF('price', v)} keyboardType="decimal-pad" />
             <Field label="Frais de vente (€)" value={saleForm.fees} onChange={v => setSF('fees', v)} keyboardType="decimal-pad" />
