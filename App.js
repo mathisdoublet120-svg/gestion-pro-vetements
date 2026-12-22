@@ -1700,6 +1700,7 @@ const salesGroups = useMemo(() => {
 </>}
 
         {tab === 'Stock' && <>
+          <View style={{ minHeight: 590, justifyContent: 'space-between', paddingBottom: 8 }}>
           <PageHeader type="Stock" title="Stock" />
           <View style={styles.statGrid}>
             <Stat label="Quantité disponible" value={stockQty} />
@@ -1744,6 +1745,7 @@ const salesGroups = useMemo(() => {
             resetProductForm();
             setTab('Nouvel article');
           }} />
+          </View>
         </>}
 
         {tab === 'Nouvel article' && <>
