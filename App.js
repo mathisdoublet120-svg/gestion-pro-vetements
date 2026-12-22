@@ -312,27 +312,27 @@ function PageHeader({ type, title }) {
     wave: '#FFE58A',
     glow: '#FFC21A',
   };
-  const headerPalette = type === 'Stock' ? stockPalette.gradient : palette.gradient;
+  const headerPalette = palette.gradient;
 
   return (
     <LinearGradient
       colors={headerPalette}
       start={{ x: 0, y: 0.1 }}
       end={{ x: 1, y: 0.9 }}
-      locations={type === 'Stock' ? [0, 0.16, 0.36, 0.53, 0.76, 1] : [0, 0.18, 0.42, 0.58, 0.82]}
+      locations={[0, 0.18, 0.42, 0.58, 0.82]}
       style={{
         position: 'relative',
         overflow: 'hidden',
         borderRadius: 23,
-        borderWidth: type === 'Stock' ? 2.5 : 0,
-        borderColor: type === 'Stock' ? '#F7C844' : 'transparent',
+        borderWidth: 0,
+        borderColor: 'transparent',
         padding: 7,
         marginTop: 18,
         marginBottom: 8,
         shadowColor: '#FFB800',
-        shadowOpacity: type === 'Stock' ? 1 : 0.58,
-        shadowRadius: type === 'Stock' ? 25 : 18,
-        elevation: type === 'Stock' ? 14 : 10,
+        shadowOpacity: 0.58,
+        shadowRadius: 18,
+        elevation: 10,
       }}
     >
     <Svg
@@ -341,51 +341,29 @@ function PageHeader({ type, title }) {
       preserveAspectRatio="none"
       style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
     >
-      {type === 'Stock' ? <>
-        {/* Rubans métalliques lumineux dans les angles, inspirés du nouveau modèle */}
-        <Path d="M-12 38 L56 -8 L92 -8 L-12 70 Z" fill="#9A5A00" opacity="0.9" />
-        <Path d="M-12 25 L44 -8 L75 -8 L-12 55 Z" fill="#FFE18A" opacity="0.96" />
-        <Path d="M-8 58 L91 -8" fill="none" stroke="#FFF4C2" strokeWidth="2.5" opacity="1" />
-        <Path d="M270 -8 C306 12 337 22 374 28 L374 55 C330 42 300 28 270 -8 Z" fill="#A86A08" opacity="0.78" />
-        <Path d="M262 158 L382 78 L382 112 L311 158 Z" fill="#A96500" opacity="0.94" />
-        <Path d="M294 158 L382 99 L382 125 L335 158 Z" fill="#FFD45B" opacity="0.98" />
-        <Path d="M274 158 L382 87" fill="none" stroke="#FFF2B0" strokeWidth="2.4" opacity="1" />
-        {/* Grandes courbes dorées et reflets du cadre */}
-        <Path d="M-18 116 C72 10 160 4 218 65 S324 142 382 32" fill="none" stroke="#9D6200" strokeWidth="13" opacity="0.34" />
-        <Path d="M-18 116 C72 10 160 4 218 65 S324 142 382 32" fill="none" stroke="#FFD45A" strokeWidth="3.2" opacity="0.72" />
-        <Path d="M-10 135 C80 54 150 42 214 93 S320 151 380 65" fill="none" stroke="#C88912" strokeWidth="2" opacity="0.72" />
-        <Path d="M0 9 L360 9" fill="none" stroke="#FFF2B0" strokeWidth="1.6" opacity="0.88" />
-        <Path d="M0 141 L360 141" fill="none" stroke="#F5B91D" strokeWidth="2" opacity="0.65" />
-        {/* Points lumineux */}
-        <Circle cx="62" cy="8" r="3" fill="#FFF6C9" />
-        <Circle cx="62" cy="8" r="9" fill="#FFC21A" opacity="0.28" />
-        <Circle cx="226" cy="146" r="3" fill="#FFF6C9" />
-        <Circle cx="226" cy="146" r="10" fill="#FFC21A" opacity="0.3" />
-      </> : <>
-        <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
-        <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
-        <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="2" opacity="0.88" />
-        <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={palette.glow} strokeWidth="10" opacity="0.18" />
-      </>}
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="2" opacity="0.88" />
+      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={palette.glow} strokeWidth="10" opacity="0.18" />
     </Svg>
     <View style={{
-      flexDirection: type === 'Stock' ? 'row' : 'column',
+      flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: 'transparent',
       borderRadius: 18,
       borderWidth: 0,
       borderColor: 'transparent',
-      paddingVertical: type === 'Stock' ? 8 : 11,
-      paddingHorizontal: type === 'Stock' ? 18 : 10,
+      paddingVertical: 11,
+      paddingHorizontal: 10,
     }}>
       <View style={{
-        width: type === 'Stock' ? 112 : 90,
-        height: type === 'Stock' ? 88 : 76,
+        width: 90,
+        height: 76,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: type === 'Stock' ? 0 : 9,
-        marginRight: type === 'Stock' ? 22 : 0,
+        marginBottom: 9,
+        marginRight: 0,
       }}>
                 {type === 'Ventes' && <>
           {/* Poignée du caddie */}
@@ -561,14 +539,13 @@ function PageHeader({ type, title }) {
         </>}
       </View>
 
-      {type === 'Stock' && <View style={{ width: 2, height: 66, backgroundColor: '#FFF0A8', marginRight: 22 }} />}
       <Text style={{
-        color: type === 'Stock' ? '#FFE08A' : '#FFFFFF',
-        fontSize: type === 'Stock' ? 30 : 21,
+        color: '#FFFFFF',
+        fontSize: 21,
         fontWeight: '900',
-        letterSpacing: type === 'Stock' ? 4 : 3,
-        textShadowColor: type === 'Stock' ? '#FFB800' : '#FFF0B0',
-        textShadowRadius: type === 'Stock' ? 15 : 8,
+        letterSpacing: 3,
+        textShadowColor: '#FFF0B0',
+        textShadowRadius: 8,
       }}>
         {title.toUpperCase()}
       </Text>
