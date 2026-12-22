@@ -1421,7 +1421,7 @@ const salesGroups = useMemo(() => {
       
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, ['Ventes', 'Achats', 'Contacts', 'Analyse', 'Stock'].includes(tab) && styles.spacedTabContent]}
         showsVerticalScrollIndicator={false}
       >
         
@@ -1677,7 +1677,6 @@ const salesGroups = useMemo(() => {
 </>}
 
         {tab === 'Stock' && <>
-          <View style={{ minHeight: 590, justifyContent: 'space-between', paddingBottom: 8 }}>
           <PageHeader type="Stock" title="Stock" />
           <View style={styles.statGrid}>
             <Stat label="Quantité disponible" value={stockQty} />
@@ -1722,7 +1721,6 @@ const salesGroups = useMemo(() => {
             resetProductForm();
             setTab('Nouvel article');
           }} />
-          </View>
         </>}
 
         {tab === 'Nouvel article' && <>
@@ -2191,6 +2189,10 @@ root: {
   content: {
     padding: 15,
     paddingBottom: 35
+  },
+  spacedTabContent: {
+    paddingTop: 30,
+    gap: 18
   },
   hero: {
   alignItems: 'center',
