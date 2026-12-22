@@ -1432,6 +1432,46 @@ const salesGroups = useMemo(() => {
         showsVerticalScrollIndicator={false}
       >
         
+{tab === 'Notifications' && <>
+  <PageHeader type="Analyse" title="Notifications" />
+  <Panel title="ALERTES DE STOCK">
+    {(db.products || []).filter(p => val(p.qty) <= 1).length
+      ? (db.products || []).filter(p => val(p.qty) <= 1).map(p => (
+        <View key={p.id} style={styles.itemCard}>
+          <Row title={p.name || 'Article sans nom'} detail={val(p.qty) === 0 ? 'Rupture de stock' : 'Dernier article en stock'} amount={val(p.qty) + ' en stock'} color={val(p.qty) === 0 ? RED : GOLD} />
+          <TouchableOpacity onPress={() => setTab('Stock')}><Text style={styles.actionText}>Voir le stock ›</Text></TouchableOpacity>
+        </View>
+      ))
+      : <Text style={styles.empty}>Aucune alerte de stock pour le moment.</Text>}
+  </Panel>
+  <Panel title="ACTIVITÉ RÉCENTE">
+    {(db.sales || []).length
+      ? (db.sales || []).slice(0, 5).map(s => {
+        const product = (db.products || []).find(p => p.id === s.productId);
+        return <Row key={s.id} title={product?.name || 'Vente enregistrée'} detail={'Vente du ' + (s.date || 'date inconnue')} amount={euro(s.price)} color={GREEN} />;
+      })
+      : <Text style={styles.empty}>Les nouvelles ventes apparaîtront ici automatiquement.</Text>}
+  </Panel>
+</>}
+
+{tab === 'Paramètres' && <>
+  <PageHeader type="Analyse" title="Paramètres" />
+  <Panel title="GESTION DES DONNÉES">
+    <Text style={styles.rowDetail}>Vos données sont enregistrées localement sur cet appareil.</Text>
+    <Button title="Exporter la sauvegarde complète" onPress={exportJSON} />
+    <Button title="Importer une sauvegarde JSON" secondary onPress={importJSON} />
+  </Panel>
+  <Panel title="INFORMATIONS DE L’APPLICATION">
+    <Row title="Application" detail="Gestion Pro Vêtements" />
+    <Row title="Version des données" detail="Stockage local v4" />
+    <Row title="Synchronisation Vinted" detail="Non activée" />
+  </Panel>
+  <Panel title="RAPPELS">
+    <Text style={styles.rowDetail}>Les alertes de stock sont calculées automatiquement à partir des quantités enregistrées. Une alerte apparaît lorsqu’un article arrive à 1 exemplaire ou moins.</Text>
+    <Button title="Consulter les notifications" secondary onPress={() => setTab('Notifications')} />
+  </Panel>
+</>}
+
 {tab === 'Accueil' && <>
     <View style={styles.hero}>
 
@@ -1483,15 +1523,19 @@ const salesGroups = useMemo(() => {
   <View style={styles.heroUtilityRow}>
     <View style={{ flex: 1 }} />
     <View style={styles.heroActions}>
-      <Svg width="25" height="27" viewBox="0 0 24 26">
-        <Path d="M5 18.5h14l-1.8-2.4V10a5.2 5.2 0 0 0-10.4 0v6.1L5 18.5Z" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinejoin="round" />
-        <Path d="M9.5 21c.7 1.8 4.3 1.8 5 0" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-        <Circle cx="18.5" cy="5" r="3" fill="#E33B32" />
-      </Svg>
-      <Svg width="27" height="27" viewBox="0 0 24 24">
-        <Path d="M10 2h4l.6 2.2a8 8 0 0 1 1.7.9l2.1-.8 2 3.5-1.6 1.6a8 8 0 0 1 0 2l1.6 1.6-2 3.5-2.1-.8a8 8 0 0 1-1.7.9L14 19h-4l-.6-2.2a8 8 0 0 1-1.7-.9l-2.1.8-2-3.5 1.6-1.6a8 8 0 0 1 0-2L3.6 8l2-3.5 2.1.8a8 8 0 0 1 1.7-.9L10 2Z" stroke="#F6C943" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
-        <Circle cx="12" cy="10.5" r="3" stroke="#F6C943" strokeWidth="1.6" fill="none" />
-      </Svg>
+      <TouchableOpacity onPress={() => setTab('Notifications')} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel="Ouvrir les notifications" style={{ padding: 5 }}>
+        <Svg width="25" height="27" viewBox="0 0 24 26">
+          <Path d="M5 18.5h14l-1.8-2.4V10a5.2 5.2 0 0 0-10.4 0v6.1L5 18.5Z" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinejoin="round" />
+          <Path d="M9.5 21c.7 1.8 4.3 1.8 5 0" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          {(db.products || []).some(p => val(p.qty) <= 1) && <Circle cx="18.5" cy="5" r="3" fill="#E33B32" />}
+        </Svg>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => setTab('Paramètres')} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel="Ouvrir les paramètres" style={{ padding: 4 }}>
+        <Svg width="27" height="27" viewBox="0 0 24 24">
+          <Path d="M10 2h4l.6 2.2a8 8 0 0 1 1.7.9l2.1-.8 2 3.5-1.6 1.6a8 8 0 0 1 0 2l1.6 1.6-2 3.5-2.1-.8a8 8 0 0 1-1.7.9L14 19h-4l-.6-2.2a8 8 0 0 1-1.7-.9l-2.1.8-2-3.5 1.6-1.6a8 8 0 0 1 0-2L3.6 8l2-3.5 2.1.8a8 8 0 0 1 1.7-.9L10 2Z" stroke="#F6C943" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
+          <Circle cx="12" cy="10.5" r="3" stroke="#F6C943" strokeWidth="1.6" fill="none" />
+        </Svg>
+      </TouchableOpacity>
     </View>
   </View>
 
