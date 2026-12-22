@@ -1086,6 +1086,7 @@ const salesGroups = useMemo(() => {
       qty: '1',
       price: '',
       fees: '0',
+      date: today(),
       platform: 'Vinted',
       customer: ''
     });
@@ -1792,6 +1793,7 @@ const salesGroups = useMemo(() => {
             </View>
             <Field label="Référence / SKU" value={productForm.ref} onChange={v => setPF('ref', v)} />
             <Field label="Saison" value={productForm.season} onChange={v => setPF('season', v)} />
+            <Field label="Date d’ajout au stock (AAAA-MM-JJ)" value={productForm.created} onChange={v => setPF('created', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité achetée" value={productForm.qty} onChange={v => setPF('qty', v)} keyboardType="numeric" />
             <View style={styles.twoCols}>
               <Field label="Coût unitaire (€)" value={productForm.buy} onChange={v => setPF('buy', v)} keyboardType="decimal-pad" />
