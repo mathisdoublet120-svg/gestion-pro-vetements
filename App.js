@@ -2103,7 +2103,7 @@ monthFilter: {
   borderWidth: 1,
   borderColor: '#D6B36A',
   borderRadius: 20,
-  paddingVertical: 8,
+  paddingVertical: 5,
   paddingHorizontal: 13,
 },
 monthFilterText: {
