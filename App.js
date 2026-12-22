@@ -297,31 +297,43 @@ function PageHeader({ type, title }) {
     ...glow,
   };
 
-  // Habillage or lumineux identique sur chaque onglet.
-  // Le carré intérieur, ses dimensions et son contenu restent inchangés.
-  const headerPalette = ['#171006', '#8F641C', '#F6D477', '#B47A20', '#171006'];
+  // Or profond et vague lumineuse, identiques sur les cinq onglets.
+  const headerPalette = ['#100B04', '#6B4710', '#D6A53D', '#F5D77C', '#8A5C16', '#100B04'];
 
   return (
     <LinearGradient
       colors={headerPalette}
-      start={{ x: 0, y: 0.15 }}
-      end={{ x: 1, y: 0.85 }}
-      locations={[0, 0.22, 0.5, 0.78, 1]}
+      start={{ x: 0, y: 0.1 }}
+      end={{ x: 1, y: 0.9 }}
+      locations={[0, 0.18, 0.42, 0.58, 0.82, 1]}
       style={{
+        position: 'relative',
+        overflow: 'hidden',
         borderRadius: 23,
-        padding: 1.5,
+        padding: 7,
         marginTop: 18,
         marginBottom: 26,
         shadowColor: '#D6A53D',
-        shadowOpacity: 0.48,
-        shadowRadius: 16,
-        elevation: 9,
+        shadowOpacity: 0.58,
+        shadowRadius: 18,
+        elevation: 10,
       }}
     >
+    <Svg
+      pointerEvents="none"
+      viewBox="0 0 360 150"
+      preserveAspectRatio="none"
+      style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+    >
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke="#E8B94F" strokeWidth="18" opacity="0.13" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke="#F2CC70" strokeWidth="7" opacity="0.28" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke="#FFF0B8" strokeWidth="2" opacity="0.88" />
+      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke="#B77B20" strokeWidth="10" opacity="0.18" />
+    </Svg>
     <View style={{
       alignItems: 'center',
       backgroundColor: '#101010',
-      borderRadius: 21,
+      borderRadius: 18,
       paddingVertical: 11,
       paddingHorizontal: 10,
     }}>
