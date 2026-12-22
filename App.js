@@ -367,10 +367,10 @@ function PageHeader({ type, title }) {
       flexDirection: type === 'Stock' ? 'row' : 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: type === 'Stock' ? '#100B04' : '#080807',
+      backgroundColor: 'transparent',
       borderRadius: 18,
-      borderWidth: type === 'Stock' ? 1.5 : 0,
-      borderColor: type === 'Stock' ? '#FFF0A8' : 'transparent',
+      borderWidth: 0,
+      borderColor: 'transparent',
       paddingVertical: type === 'Stock' ? 8 : 11,
       paddingHorizontal: type === 'Stock' ? 18 : 10,
     }}>
