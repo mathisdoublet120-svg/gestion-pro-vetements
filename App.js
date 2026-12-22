@@ -375,8 +375,8 @@ function PageHeader({ type, title }) {
       paddingHorizontal: type === 'Stock' ? 18 : 10,
     }}>
       <View style={{
-        width: type === 'Stock' ? 104 : 90,
-        height: type === 'Stock' ? 82 : 76,
+        width: type === 'Stock' ? 112 : 90,
+        height: type === 'Stock' ? 88 : 76,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: type === 'Stock' ? 0 : 9,
@@ -509,20 +509,23 @@ function PageHeader({ type, title }) {
         </>}
 
                {type === 'Stock' && (
-          <Svg width="96" height="82" viewBox="0 0 96 82">
-            {/* Carton fermé en trois dimensions */}
-            <Path d="M8 25 L48 5 L88 25 L48 45 Z" fill="#FFD978" stroke="#FFF0B0" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M8 25 V62 L48 79 V45 Z" fill="#E8AE2D" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M88 25 V62 L48 79 V45 Z" fill="#B97817" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
-            {/* Ruban adhésif qui traverse le dessus et descend sur les deux faces */}
-            <Path d="M39 9 L49 14 L49 47 L39 42 Z" fill="#8E5B12" opacity="0.95" />
-            <Path d="M39 9 L49 14 L59 9 L49 5 Z" fill="#FFF0B2" opacity="0.95" />
-            <Path d="M8 25 L39 9 L49 14 L18 31 Z" fill="#E8B64D" />
-            <Path d="M49 14 L59 9 L88 25 L78 31 Z" fill="#F8D77C" />
-            <Path d="M18 31 L48 46 L78 31" fill="none" stroke="#8E5B12" strokeWidth="2.8" strokeLinejoin="round" />
-            <Path d="M48 14 V45" fill="none" stroke="#FFE9A2" strokeWidth="1.8" opacity="0.9" />
-            {/* Symboles de manutention sur la face droite */}
-            <Path d="M64 63 L64 53 M59 58 L64 53 L69 58 M75 63 L75 53 M70 58 L75 53 L80 58" fill="none" stroke="#50320B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Svg width="104" height="88" viewBox="0 0 104 88">
+            {/* Carton ouvert en perspective, placé à gauche du séparateur */}
+            <Path d="M14 30 L48 10 L91 29 L55 49 Z" fill="#FFE08A" stroke="#FFF0B0" strokeWidth="2.4" strokeLinejoin="round" />
+            {/* Rabat arrière */}
+            <Path d="M48 10 L48 1 L91 20 L91 29 Z" fill="#F5C85D" stroke="#FFE7A0" strokeWidth="2" strokeLinejoin="round" />
+            {/* Rabat gauche ouvert */}
+            <Path d="M14 30 L3 15 L38 0 L48 10 L48 20 L25 39 Z" fill="#E7B342" stroke="#FFE7A0" strokeWidth="2" strokeLinejoin="round" />
+            {/* Rabat droit ouvert */}
+            <Path d="M48 10 L65 0 L103 17 L91 29 L55 49 Z" fill="#F8D77C" stroke="#FFF0B0" strokeWidth="2" strokeLinejoin="round" />
+            {/* Corps du carton */}
+            <Path d="M14 30 L55 49 L55 84 L14 64 Z" fill="#E8AE2D" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M55 49 L91 29 L91 64 L55 84 Z" fill="#B97817" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
+            {/* Intérieur et arêtes lumineuses */}
+            <Path d="M14 30 L48 20 L91 29 L55 49 Z" fill="#F7CB69" opacity="0.72" />
+            <Path d="M55 49 L55 84" fill="none" stroke="#FFF0B0" strokeWidth="2" opacity="0.9" />
+            {/* Marquage discret sur la face droite */}
+            <Path d="M67 64 L67 55 M62 60 L67 55 L72 60 M79 58 L79 49 M74 54 L79 49 L84 54" fill="none" stroke="#57350A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         )}
 
