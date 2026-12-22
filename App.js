@@ -1570,7 +1570,7 @@ const salesGroups = useMemo(() => {
     />
   </Panel>
 
-  <View style={{ marginTop: 20 }}>
+  <View style={{ marginTop: 12 }}>
   <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES" compact>
     <DashboardLineChart items={monthlyData} />
     <View style={styles.chartLegendLine}>
@@ -1580,7 +1580,7 @@ const salesGroups = useMemo(() => {
   </Panel>
   </View>
 
-  <View style={{ marginTop: 114 }}>
+  <View style={{ marginTop: 12 }}>
   <Panel title="PATRIMOINE COMMERCIAL" compact>
     <Row
       title="Valeur du stock restant"
@@ -1594,7 +1594,7 @@ const salesGroups = useMemo(() => {
   </Panel>
   </View>
 
-  <View style={{ marginTop: 24 }}>
+  <View style={{ marginTop: 12 }}>
   <Panel title="TOP 3 DES ARTICLES LES PLUS PERFORMANTS" compact>
     {topProducts.length ? topProducts.map((item, index) => (
       <View key={item.id} style={styles.itemCard}>
@@ -2122,7 +2122,7 @@ root: {
   hero: {
   alignItems: 'center',
   paddingTop: 0,
-  paddingBottom: 4,
+  paddingBottom: 16,
   marginBottom: 4,
   backgroundColor: 'transparent',
   borderWidth: 0,
