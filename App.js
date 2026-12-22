@@ -85,9 +85,9 @@ function Field({ label, value, onChange, keyboardType = 'default', placeholder }
   );
 }
 
-function Panel({ title, children, compact = false }) {
+function Panel({ title, children, compact = false, tight = false }) {
   return (
-    <View style={[styles.panel, compact && styles.dashboardPanel]}>
+    <View style={[styles.panel, compact && styles.dashboardPanel, tight && styles.expensesPanel]}>
       <Text style={styles.panelTitle}>{title}</Text>
       {children}
     </View>
@@ -1449,7 +1449,7 @@ const salesGroups = useMemo(() => {
 
   
 
-  <Panel title="DÉPENSES" compact>
+  <Panel title="DÉPENSES" compact tight>
     <Row
       title="Dépenses (Achats)"
       amount={purchasesTotal}
@@ -2175,6 +2175,9 @@ pageTitle: {
   dashboardPanel: {
   padding: 13,
   marginBottom: 8,
+},
+  expensesPanel: {
+  paddingVertical: 7,
 },
   panel: {
   backgroundColor: '#15130F',
