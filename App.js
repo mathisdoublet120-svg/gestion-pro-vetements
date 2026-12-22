@@ -308,7 +308,7 @@ function PageHeader({ type, title }) {
   const stockPalette = {
     // Répartition inspirée du modèle : or chaud à gauche et au centre,
     // avec des zones noir profond visibles sur les deux extrémités, surtout à droite.
-    gradient: ['#100D08', '#3A280D', '#A87927', '#D6A53D', '#3B2A0F', '#080806'],
+    gradient: ['#050504', '#090805', '#100D07', '#080806', '#050504', '#030303'],
     wave: '#FFF1B8',
     glow: '#FFF0A0',
   };
@@ -341,10 +341,20 @@ function PageHeader({ type, title }) {
       preserveAspectRatio="none"
       style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
     >
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.glow : palette.glow} strokeWidth="18" opacity="0.13" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.wave : palette.wave} strokeWidth="7" opacity="0.28" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.wave : palette.wave} strokeWidth="2" opacity="0.88" />
-      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={type === 'Stock' ? stockPalette.glow : palette.glow} strokeWidth="10" opacity="0.18" />
+      {type === 'Stock' ? <>
+        {/* Rubans dorés courbés du modèle : éclat en haut à gauche et vague en bas à droite */}
+        <Path d="M-20 38 C28 -8 76 8 118 48 S185 105 244 78 S326 18 382 4" fill="none" stroke="#A87520" strokeWidth="24" opacity="0.22" />
+        <Path d="M-20 38 C28 -8 76 8 118 48 S185 105 244 78 S326 18 382 4" fill="none" stroke="#E6B64D" strokeWidth="5" opacity="0.72" />
+        <Path d="M-20 128 C45 95 92 112 146 132 S245 150 300 116 S354 80 382 75" fill="none" stroke="#9B671C" strokeWidth="26" opacity="0.32" />
+        <Path d="M-20 128 C45 95 92 112 146 132 S245 150 300 116 S354 80 382 75" fill="none" stroke="#F0C45B" strokeWidth="5" opacity="0.9" />
+        <Path d="M-20 136 C45 104 94 122 148 140 S248 157 306 124 S356 91 382 87" fill="none" stroke="#FFE39A" strokeWidth="1.6" opacity="0.95" />
+        <Path d="M-20 48 C35 4 78 22 119 58" fill="none" stroke="#FFE39A" strokeWidth="2" opacity="0.75" />
+      </> : <>
+        <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
+        <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
+        <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="2" opacity="0.88" />
+        <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={palette.glow} strokeWidth="10" opacity="0.18" />
+      </>}
     </Svg>
     <View style={{
       flexDirection: type === 'Stock' ? 'row' : 'column',
@@ -493,12 +503,13 @@ function PageHeader({ type, title }) {
 
                {type === 'Stock' && (
           <Svg width="96" height="82" viewBox="0 0 96 82">
-            <Path d="M8 25 L48 5 L88 25 L48 47 Z" fill="#FFE08A" stroke="#FFF3C2" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M8 25 V62 L48 78 V47 Z" fill="#E9AE32" stroke="#FFF0A8" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M88 25 V62 L48 78 V47 Z" fill="#B97916" stroke="#FFE5A0" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M28 15 L68 37 L48 47 L8 25 Z" fill="#FFF0B0" opacity="0.95" />
-            <Path d="M48 5 L48 47 M28 15 L68 37" fill="none" stroke="#A96D12" strokeWidth="3.5" strokeLinejoin="round" />
-            <Path d="M64 57 L64 47 M59 52 L64 47 L69 52 M75 57 L75 47 M70 52 L75 47 L80 52" fill="none" stroke="#6E470D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <Path d="M8 24 L48 5 L88 24 L48 44 Z" fill="#FFD978" stroke="#FFF0B0" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M8 24 V62 L48 79 V44 Z" fill="#E5A928" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M88 24 V62 L48 79 V44 Z" fill="#B87918" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M38 10 L58 19 L48 44 L28 34 Z" fill="#FFF0B0" opacity="0.95" />
+            <Path d="M48 5 V44 M8 24 L48 44 L88 24" fill="none" stroke="#A66C16" strokeWidth="4" strokeLinejoin="round" />
+            <Path d="M38 10 L58 19 M28 34 L48 44 L68 34" fill="none" stroke="#FFF4C7" strokeWidth="2" opacity="0.9" />
+            <Path d="M64 63 L64 53 M59 58 L64 53 L69 58 M75 63 L75 53 M70 58 L75 53 L80 58" fill="none" stroke="#50320B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         )}
 
