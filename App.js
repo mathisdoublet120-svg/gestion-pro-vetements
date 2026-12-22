@@ -253,18 +253,18 @@ function DashboardLineChart({ items }) {
   const max = Math.max(1, ...values);
   const points = values.map((value, index) => ({
     x: 18 + index * (284 / Math.max(1, values.length - 1)),
-    y: 112 - (value / max) * 88
+    y: 150 - (value / max) * 118
   }));
   const linePath = points.map((point, index) =>
     `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
   ).join(' ');
   const areaPath = points.length
-    ? `${linePath} L ${points[points.length - 1].x} 116 L ${points[0].x} 116 Z`
+    ? `${linePath} L ${points[points.length - 1].x} 154 L ${points[0].x} 154 Z`
     : '';
   return (
     <View style={styles.dashboardChart}>
-      <Svg width="100%" height="142" viewBox="0 0 320 142">
-        {[24, 46, 68, 90, 116].map(y => (
+      <Svg width="100%" height="180" viewBox="0 0 320 180">
+        {[24, 56, 88, 120, 154].map(y => (
           <Path key={y} d={`M 12 ${y} L 308 ${y}`} stroke="#393329" strokeWidth="1" />
         ))}
         {!!areaPath && <Path d={areaPath} fill="#D6B36A" opacity="0.13" />}
