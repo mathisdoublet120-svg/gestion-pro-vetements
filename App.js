@@ -316,13 +316,15 @@ function PageHeader({ type, title }) {
         position: 'relative',
         overflow: 'hidden',
         borderRadius: 23,
+        borderWidth: type === 'Stock' ? 2 : 0,
+        borderColor: type === 'Stock' ? '#F5C84B' : 'transparent',
         padding: 7,
         marginTop: 18,
         marginBottom: 8,
         shadowColor: '#D6A53D',
-        shadowOpacity: 0.58,
-        shadowRadius: 18,
-        elevation: 10,
+        shadowOpacity: type === 'Stock' ? 0.9 : 0.58,
+        shadowRadius: type === 'Stock' ? 22 : 18,
+        elevation: type === 'Stock' ? 14 : 10,
       }}
     >
     <Svg
@@ -338,9 +340,11 @@ function PageHeader({ type, title }) {
     </Svg>
     <View style={{
       alignItems: 'center',
-      backgroundColor: '#101010',
+      backgroundColor: '#080807',
       borderRadius: 18,
-      paddingVertical: 11,
+      borderWidth: type === 'Stock' ? 1.5 : 0,
+      borderColor: type === 'Stock' ? '#9B6B19' : 'transparent',
+      paddingVertical: type === 'Stock' ? 13 : 11,
       paddingHorizontal: 10,
     }}>
       <View style={{
@@ -476,49 +480,14 @@ function PageHeader({ type, title }) {
           }]} />
         </>}
 
-               {type === 'Stock' && <>
-          {/* Contour de la boîte */}
-          <View style={[line, {
-            width: 52,
-            height: 40,
-            left: 19,
-            top: 27,
-            borderRadius: 3,
-            borderWidth: 3,
-            backgroundColor: 'transparent',
-          }]} />
-
-          {/* Couvercle de la boîte */}
-          <View style={[line, {
-            width: 56,
-            height: 12,
-            left: 17,
-            top: 17,
-            borderRadius: 2,
-            borderWidth: 3,
-            backgroundColor: 'transparent',
-          }]} />
-
-          {/* Ligne centrale verticale */}
-          <View style={[line, {
-            width: 3,
-            height: 38,
-            left: 44,
-            top: 28,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-          }]} />
-
-          {/* Ligne horizontale du couvercle */}
-          <View style={[line, {
-            width: 54,
-            height: 3,
-            left: 18,
-            top: 27,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-          }]} />
-        </>}
+               {type === 'Stock' && (
+          <Svg width="82" height="76" viewBox="0 0 82 76">
+            <Path d="M8 22 L41 5 L74 22 L41 40 Z" fill="none" stroke="#FFD34F" strokeWidth="3.5" strokeLinejoin="round" />
+            <Path d="M8 22 V57 L41 72 V40 M74 22 V57 L41 72" fill="none" stroke="#E8B83E" strokeWidth="3.5" strokeLinejoin="round" />
+            <Path d="M24 14 L57 31 M41 5 L41 40 M41 40 V72" fill="none" stroke="#FFD34F" strokeWidth="3" strokeLinejoin="round" />
+            <Path d="M16 27 L16 53 M66 27 L66 53" fill="none" stroke="#FFF0A8" strokeWidth="1.2" opacity="0.7" />
+          </Svg>
+        )}
 
         {type === 'Achats' && <>
           <View style={[line, {
