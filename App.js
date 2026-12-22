@@ -306,7 +306,9 @@ function PageHeader({ type, title }) {
   const palette = goldPalette;
   // Stock : bannière horizontale lumineuse, avec une dominante or et très peu de noir.
   const stockPalette = {
-    gradient: ['#100D08', '#795116', '#E5B64A', '#A87520', '#100D08'],
+    // Répartition inspirée du modèle : or chaud à gauche et au centre,
+    // avec des zones noir profond visibles sur les deux extrémités, surtout à droite.
+    gradient: ['#100D08', '#3A280D', '#A87927', '#D6A53D', '#3B2A0F', '#080806'],
     wave: '#FFF1B8',
     glow: '#FFF0A0',
   };
@@ -317,7 +319,7 @@ function PageHeader({ type, title }) {
       colors={headerPalette}
       start={{ x: 0, y: 0.1 }}
       end={{ x: 1, y: 0.9 }}
-      locations={[0, 0.18, 0.42, 0.58, 0.82, 1]}
+      locations={type === 'Stock' ? [0, 0.16, 0.36, 0.53, 0.76, 1] : [0, 0.18, 0.42, 0.58, 0.82]}
       style={{
         position: 'relative',
         overflow: 'hidden',
