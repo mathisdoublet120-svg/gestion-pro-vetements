@@ -565,6 +565,7 @@ export default function App() {
   const [db, setDb] = useState(EMPTY);
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState('Accueil');
+  const [navVisible, setNavVisible] = useState(true);
 
 const [selectedPeriod, setSelectedPeriod] = useState('Ce mois');
 const [showPeriodMenu, setShowPeriodMenu] = useState(false);
@@ -2072,41 +2073,60 @@ const salesGroups = useMemo(() => {
 
       </ScrollView>
 
-      <View style={styles.bottomNavFrame}>
-        {nav.map(([name, icon]) => (
+      {navVisible ? (
+        <View style={styles.bottomNavFrame}>
+          {nav.map(([name, icon]) => (
+            <TouchableOpacity
+              key={name}
+              onPress={() => setTab(name)}
+              style={[
+                styles.navItemBase,
+                tab === name && styles.navItemActiveBox
+              ]}
+            >
+              {name === 'Analyse' ? (
+                <View style={{ height: 20, flexDirection: 'row', alignItems: 'flex-end' }}>
+                  <View style={{ width: 4, height: 7, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
+                  <View style={{ width: 4, height: 13, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
+                  <View style={{ width: 4, height: 19, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
+                </View>
+              ) : name === 'Ventes' ? (
+                <Text style={{ color: '#FFFFFF', fontSize: 22 }}>🛒</Text>
+              ) : name === 'Stock' ? (
+                <Text style={{ color: '#FFFFFF', fontSize: 22 }}>📦</Text>
+              ) : name === 'Achats' ? (
+                <Text style={{ color: '#FFFFFF', fontSize: 22 }}>👜</Text>
+              ) : (
+                <Text style={[styles.navIcon, tab === name && styles.navSelected]}>{icon}</Text>
+              )}
+              <Text style={[
+                styles.navLabelBase,
+                tab === name && styles.navLabelActive
+              ]}>
+                {name}
+              </Text>
+            </TouchableOpacity>
+          ))}
           <TouchableOpacity
-            key={name}
-            onPress={() => setTab(name)}
-            style={[
-  styles.navItemBase,
-  tab === name && styles.navItemActiveBox
-]}
+            accessibilityRole="button"
+            accessibilityLabel="Masquer les onglets"
+            onPress={() => setNavVisible(false)}
+            style={styles.navHideButton}
           >
-            {name === 'Analyse' ? (
-  <View style={{ height: 20, flexDirection: 'row', alignItems: 'flex-end' }}>
-    <View style={{ width: 4, height: 7, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
-    <View style={{ width: 4, height: 13, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
-    <View style={{ width: 4, height: 19, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
-  </View>
-) : name === 'Ventes' ? (
-  <Text style={{ color: '#FFFFFF', fontSize: 22 }}>🛒</Text>
-) : name === 'Stock' ? (
-  <Text style={{ color: '#FFFFFF', fontSize: 22 }}>📦</Text>
-) : name === 'Achats' ? (
-  <Text style={{ color: '#FFFFFF', fontSize: 22 }}>👜</Text>
-) : (
-  <Text style={[styles.navIcon, tab === name && styles.navSelected]}>{icon}</Text>
-)}
-          <Text style={[
-  styles.navLabelBase,
-tab === name && styles.navLabelActive
-  ]}
->
-  {name}
-</Text>
-</TouchableOpacity>
-))}
-</View>
+            <Text style={styles.navToggleText}>⌄</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Afficher les onglets"
+          onPress={() => setNavVisible(true)}
+          style={styles.bottomNavHandle}
+        >
+          <Text style={styles.navToggleText}>⌃</Text>
+          <Text style={styles.navHandleLabel}>ONGLETS</Text>
+        </TouchableOpacity>
+      )}
     </SafeAreaView>
   );
 }
@@ -2693,6 +2713,48 @@ bottomNavFrame: {
   shadowOffset: { width: 0, height: 0 },
   shadowOpacity: 0.5,
   shadowRadius: 12,
+},
+navHideButton: {
+  width: 24,
+  height: 48,
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderLeftWidth: 1,
+  borderLeftColor: '#6E542A',
+  marginLeft: 2,
+},
+bottomNavHandle: {
+  alignSelf: 'flex-end',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#080807',
+  borderWidth: 1.5,
+  borderColor: '#D6AD60',
+  borderRadius: 18,
+  marginHorizontal: 14,
+  marginBottom: 46,
+  paddingHorizontal: 14,
+  paddingVertical: 8,
+  minWidth: 76,
+  elevation: 12,
+  shadowColor: '#FFD45E',
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.45,
+  shadowRadius: 9,
+},
+navToggleText: {
+  color: '#F0CF83',
+  fontSize: 20,
+  fontWeight: '700',
+  lineHeight: 22,
+},
+navHandleLabel: {
+  color: '#F0CF83',
+  fontSize: 8,
+  fontWeight: '700',
+  letterSpacing: 1,
+  marginLeft: 5,
 },
 navItemBase: {
   flex: 1,
