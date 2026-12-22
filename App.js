@@ -297,8 +297,16 @@ function PageHeader({ type, title }) {
     ...glow,
   };
 
-  // Or profond et vague lumineuse, identiques sur les cinq onglets.
-  const headerPalette = ['#100B04', '#6B4710', '#D6A53D', '#F5D77C', '#8A5C16', '#100B04'];
+  // Chaque onglet possède sa propre ambiance colorée, en conservant le cadre noir central.
+  const palettes = {
+    Ventes: { gradient: ['#071B16', '#126044', '#35C58B', '#0E4A36', '#061B16'], wave: '#65F0B6', glow: '#20C887' },
+    Stock: { gradient: ['#07131F', '#12466A', '#28B9E8', '#14577C', '#07131F'], wave: '#8DEBFF', glow: '#28B9E8' },
+    Achats: { gradient: ['#211006', '#71350F', '#D77A2D', '#A84D1A', '#211006'], wave: '#FFD08A', glow: '#E58B3B' },
+    Contacts: { gradient: ['#170D25', '#4D2672', '#A56BDA', '#6D3B9B', '#170D25'], wave: '#E4B8FF', glow: '#B77BEA' },
+    Analyse: { gradient: ['#171207', '#65501D', '#D8B96B', '#96732F', '#171207'], wave: '#FFF0B8', glow: '#D6B36A' },
+  };
+  const palette = palettes[type] || palettes.Analyse;
+  const headerPalette = palette.gradient;
 
   return (
     <LinearGradient
@@ -325,10 +333,10 @@ function PageHeader({ type, title }) {
       preserveAspectRatio="none"
       style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
     >
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke="#E8B94F" strokeWidth="18" opacity="0.13" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke="#F2CC70" strokeWidth="7" opacity="0.28" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke="#FFF0B8" strokeWidth="2" opacity="0.88" />
-      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke="#B77B20" strokeWidth="10" opacity="0.18" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="2" opacity="0.88" />
+      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={palette.glow} strokeWidth="10" opacity="0.18" />
     </Svg>
     <View style={{
       alignItems: 'center',
