@@ -1231,7 +1231,7 @@ const salesGroups = useMemo(() => {
       )
     }));
 
-    setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '' });
+    setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '', date: today() });
     setTab('Achats');
     Alert.alert('Achat enregistré', 'Le stock a été augmenté.');
   };
@@ -1271,7 +1271,8 @@ const salesGroups = useMemo(() => {
       email: '',
       notes: ''
     });
-    Alert.alert('Contact ajouté', 'Le contact a été enregistré.');
+    setEditingDirectoryId(null);
+    Alert.alert('Contact enregistré', 'Les informations ont été sauvegardées.');
   };
 
   const startEditPurchase = item => {
@@ -1286,7 +1287,10 @@ const salesGroups = useMemo(() => {
     if (!old || !product || qty <= 0 || cost < 0 || !purchaseForm.date) return Alert.alert('Erreur', 'Vérifie les informations de l’achat.');
     const delta = qty - val(old.qty);
     if (product.id === old.productId && val(product.qty) + delta < 0) return Alert.alert('Stock insuffisant', 'Cette correction ferait passer le stock en négatif.');
-    if (product.id !== old.productId && val(product.qty) < qty) return Alert.alert('Stock insuffisant', 'Stock insuffisant sur le nouvel article choisi.');
+    if (product.id !== old.productId) {
+      const previousProduct = products.find(x => x.id === old.productId);
+      if (previousProduct && val(previousProduct.qty) < val(old.qty)) return Alert.alert('Modification impossible', 'Une partie de cet achat a déjà été vendue. Le changement d’article pourrait fausser le stock.');
+    }
     const updated = { ...old, productId: product.id, product: product.name, brand: product.brand, size: product.size, color: product.color, qty, cost, date: purchaseForm.date, supplier: purchaseForm.supplier, total: qty * cost };
     setDb(d => ({ ...d, purchases: d.purchases.map(x => x.id === old.id ? updated : x), products: d.products.map(x => x.id === old.productId && x.id === product.id ? { ...x, qty: val(x.qty) + delta, buy: cost } : x.id === old.productId ? { ...x, qty: val(x.qty) - val(old.qty) } : x.id === product.id ? { ...x, qty: val(x.qty) + qty, buy: cost } : x) }));
     setEditingPurchaseId(null); setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '', date: today() }); setPurchaseMode('choice'); setTab('Achats');
@@ -1872,6 +1876,7 @@ const salesGroups = useMemo(() => {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
             <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité achetée" value={purchaseForm.qty} onChange={v => setBF('qty', v)} keyboardType="numeric" />
             <Field label="Coût unitaire (€)" value={purchaseForm.cost} onChange={v => setBF('cost', v)} keyboardType="decimal-pad" />
