@@ -341,8 +341,8 @@ function PageHeader({ type, title }) {
     >
       <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.glow : palette.glow} strokeWidth="18" opacity="0.13" />
       <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.wave : palette.wave} strokeWidth="7" opacity="0.28" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="2" opacity="0.88" />
-      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={palette.glow} strokeWidth="10" opacity="0.18" />
+      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={type === 'Stock' ? stockPalette.wave : palette.wave} strokeWidth="2" opacity="0.88" />
+      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={type === 'Stock' ? stockPalette.glow : palette.glow} strokeWidth="10" opacity="0.18" />
     </Svg>
     <View style={{
       flexDirection: type === 'Stock' ? 'row' : 'column',
