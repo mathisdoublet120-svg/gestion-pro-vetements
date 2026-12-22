@@ -602,17 +602,22 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     productId: '',
     qty: '1',
     cost: '',
-    supplier: ''
+    supplier: '',
+    date: today()
   });
   const [purchaseMode, setPurchaseMode] = useState('choice');
 
   const [expenseForm, setExpenseForm] = useState({
     label: '',
-    amount: '0'
+    amount: '0',
+    date: today()
   });
 
   const [editingProductId, setEditingProductId] = useState(null);
   const [editingSaleId, setEditingSaleId] = useState(null);
+  const [editingPurchaseId, setEditingPurchaseId] = useState(null);
+  const [editingExpenseId, setEditingExpenseId] = useState(null);
+  const [editingDirectoryId, setEditingDirectoryId] = useState(null);
 
   const [directoryForm, setDirectoryForm] = useState({
     name: '',
@@ -1180,14 +1185,14 @@ const salesGroups = useMemo(() => {
       sell: val(productForm.sell), created: productForm.created || today()
     };
     const purchase = {
-      id: uid(), date: today(), productId: product.id,
+      id: uid(), date: purchaseForm.date || today(), productId: product.id,
       product: product.name, brand: product.brand, size: product.size,
       color: product.color, qty, cost,
       supplier: product.supplier || '', total: qty * cost
     };
     setDb(d => ({ ...d, products: [product, ...d.products], purchases: [purchase, ...d.purchases] }));
     resetProductForm();
-    setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '' });
+    setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '', date: today() });
     setPurchaseMode('choice');
     setTab('Achats');
     Alert.alert('Achat enregistré', 'Le nouvel article a été créé et ajouté au stock.');
@@ -1204,7 +1209,7 @@ const salesGroups = useMemo(() => {
 
     const item = {
       id: uid(),
-      date: today(),
+      date: purchaseForm.date || today(),
       productId: p.id,
       product: p.name,
       brand: p.brand,
@@ -1239,23 +1244,26 @@ const salesGroups = useMemo(() => {
       ...d,
       expenses: [{
         id: uid(),
-        date: today(),
+        date: expenseForm.date || today(),
         label: expenseForm.label,
         amount: val(expenseForm.amount)
       }, ...d.expenses]
     }));
-    setExpenseForm({ label: '', amount: '0' });
+    setExpenseForm({ label: '', amount: '0', date: today() });
   };
 
   const addDirectoryEntry = () => {
     if (!directoryForm.name.trim()) {
       return Alert.alert('Erreur', 'Indique un nom.');
     }
-    const item = { id: uid(), ...directoryForm };
-    const key = directoryForm.type === 'Fournisseur'
-      ? 'suppliers' : 'customers';
-
-    setDb(d => ({ ...d, [key]: [item, ...(d[key] || [])] }));
+    const key = directoryForm.type === 'Fournisseur' ? 'suppliers' : 'customers';
+    if (editingDirectoryId) {
+      setDb(d => ({ ...d, [key]: (d[key] || []).map(x => x.id === editingDirectoryId ? { ...x, ...directoryForm } : x) }));
+      setEditingDirectoryId(null);
+    } else {
+      const item = { id: uid(), ...directoryForm };
+      setDb(d => ({ ...d, [key]: [item, ...(d[key] || [])] }));
+    }
     setDirectoryForm({
       name: '',
       type: directoryForm.type,
@@ -1265,6 +1273,44 @@ const salesGroups = useMemo(() => {
     });
     Alert.alert('Contact ajouté', 'Le contact a été enregistré.');
   };
+
+  const startEditPurchase = item => {
+    setEditingPurchaseId(item.id);
+    setPurchaseForm({ productId: item.productId, qty: String(item.qty), cost: String(item.cost), supplier: item.supplier || '', date: item.date || today() });
+    setPurchaseMode('restock'); setTab('Nouvel achat');
+  };
+  const updatePurchase = () => {
+    const old = purchases.find(x => x.id === editingPurchaseId);
+    const product = products.find(x => x.id === purchaseForm.productId);
+    const qty = val(purchaseForm.qty), cost = val(purchaseForm.cost);
+    if (!old || !product || qty <= 0 || cost < 0 || !purchaseForm.date) return Alert.alert('Erreur', 'Vérifie les informations de l’achat.');
+    const delta = qty - val(old.qty);
+    if (product.id === old.productId && val(product.qty) + delta < 0) return Alert.alert('Stock insuffisant', 'Cette correction ferait passer le stock en négatif.');
+    if (product.id !== old.productId && val(product.qty) < qty) return Alert.alert('Stock insuffisant', 'Stock insuffisant sur le nouvel article choisi.');
+    const updated = { ...old, productId: product.id, product: product.name, brand: product.brand, size: product.size, color: product.color, qty, cost, date: purchaseForm.date, supplier: purchaseForm.supplier, total: qty * cost };
+    setDb(d => ({ ...d, purchases: d.purchases.map(x => x.id === old.id ? updated : x), products: d.products.map(x => x.id === old.productId && x.id === product.id ? { ...x, qty: val(x.qty) + delta, buy: cost } : x.id === old.productId ? { ...x, qty: val(x.qty) - val(old.qty) } : x.id === product.id ? { ...x, qty: val(x.qty) + qty, buy: cost } : x) }));
+    setEditingPurchaseId(null); setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '', date: today() }); setPurchaseMode('choice'); setTab('Achats');
+  };
+  const deletePurchase = item => Alert.alert('Supprimer cet achat ?', 'Le stock sera ajusté si la quantité est encore disponible.', [
+    { text: 'Annuler', style: 'cancel' },
+    { text: 'Supprimer', style: 'destructive', onPress: () => {
+      const product = products.find(x => x.id === item.productId);
+      if (product && val(product.qty) < val(item.qty)) return Alert.alert('Suppression impossible', 'Une partie du stock a déjà été vendue. Modifie plutôt cet achat.');
+      setDb(d => ({ ...d, purchases: d.purchases.filter(x => x.id !== item.id), products: d.products.map(x => x.id === item.productId ? { ...x, qty: val(x.qty) - val(item.qty) } : x) }));
+    }}
+  ]);
+  const startEditExpense = item => { setEditingExpenseId(item.id); setExpenseForm({ label: item.label || '', amount: String(item.amount ?? 0), date: item.date || today() }); };
+  const saveExpense = () => {
+    if (!expenseForm.label.trim() || val(expenseForm.amount) <= 0 || !expenseForm.date) return Alert.alert('Erreur', 'Vérifie le libellé, le montant et la date.');
+    if (editingExpenseId) { setDb(d => ({ ...d, expenses: d.expenses.map(x => x.id === editingExpenseId ? { ...x, label: expenseForm.label, amount: val(expenseForm.amount), date: expenseForm.date } : x) })); setEditingExpenseId(null); }
+    else addExpense();
+    setExpenseForm({ label: '', amount: '0', date: today() });
+  };
+  const deleteExpense = item => Alert.alert('Supprimer cette dépense ?', item.label, [
+    { text: 'Annuler', style: 'cancel' },
+    { text: 'Supprimer', style: 'destructive', onPress: () => setDb(d => ({ ...d, expenses: d.expenses.filter(x => x.id !== item.id) })) }
+  ]);
+  const startEditDirectoryEntry = (item, type) => { setEditingDirectoryId(item.id); setDirectoryForm({ name: item.name || '', type, phone: item.phone || '', email: item.email || '', notes: item.notes || '' }); };
 
   const deleteDirectoryEntry = (item, key) => {
     Alert.alert('Supprimer ce contact ?', item.name, [
@@ -1766,12 +1812,13 @@ const salesGroups = useMemo(() => {
           <Button title="＋ Enregistrer un achat" onPress={() => { setPurchaseMode('choice'); setTab('Nouvel achat'); }} />
           <Panel title="HISTORIQUE DES ACHATS">
             {purchases.length ? purchases.map(p => (
-              <Row
-                key={p.id}
-                title={p.product}
-                detail={`${p.date} · ${p.qty} unité(s) · ${p.supplier || 'Fournisseur non précisé'}`}
-                amount={p.total}
-              />
+              <View key={p.id} style={styles.itemCard}>
+                <Row title={p.product} detail={`${p.date} · ${p.qty} unité(s) · ${p.supplier || 'Fournisseur non précisé'}`} amount={p.total} />
+                <View style={styles.inlineButtons}>
+                  <TouchableOpacity onPress={() => startEditPurchase(p)}><Text style={styles.actionText}>Modifier</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => deletePurchase(p)}><Text style={styles.deleteText}>Supprimer</Text></TouchableOpacity>
+                </View>
+              </View>
             )) : <Text style={styles.empty}>Aucun achat enregistré.</Text>}
           </Panel>
         </>}
@@ -1794,6 +1841,7 @@ const salesGroups = useMemo(() => {
             <Field label="Référence / SKU" value={productForm.ref} onChange={v => setPF('ref', v)} />
             <Field label="Saison" value={productForm.season} onChange={v => setPF('season', v)} />
             <Field label="Date d’ajout au stock (AAAA-MM-JJ)" value={productForm.created} onChange={v => setPF('created', v)} placeholder="AAAA-MM-JJ" />
+            <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité achetée" value={productForm.qty} onChange={v => setPF('qty', v)} keyboardType="numeric" />
             <View style={styles.twoCols}>
               <Field label="Coût unitaire (€)" value={productForm.buy} onChange={v => setPF('buy', v)} keyboardType="decimal-pad" />
@@ -1824,10 +1872,12 @@ const salesGroups = useMemo(() => {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité achetée" value={purchaseForm.qty} onChange={v => setBF('qty', v)} keyboardType="numeric" />
             <Field label="Coût unitaire (€)" value={purchaseForm.cost} onChange={v => setBF('cost', v)} keyboardType="decimal-pad" />
             <Field label="Fournisseur" value={purchaseForm.supplier} onChange={v => setBF('supplier', v)} />
-            <Button title="Enregistrer l’achat" onPress={addPurchase} />
+            <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
+            <Button title={editingPurchaseId ? 'Enregistrer les modifications' : 'Enregistrer l’achat'} onPress={editingPurchaseId ? updatePurchase : addPurchase} />
             <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
           </Panel>
           </>}
@@ -1888,15 +1938,22 @@ const salesGroups = useMemo(() => {
       value={expenseForm.label}
       onChange={v => setExpenseForm(x => ({ ...x, label: v }))}
     />
+    <Field label="Date de dépense (AAAA-MM-JJ)" value={expenseForm.date} onChange={v => setExpenseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
     <Field
       label="Montant (€)"
       value={expenseForm.amount}
       onChange={v => setExpenseForm(x => ({ ...x, amount: v }))}
       keyboardType="decimal-pad"
     />
-    <Button title="＋ Ajouter un frais" onPress={addExpense} />
+    <Button title={editingExpenseId ? 'Enregistrer les modifications' : '＋ Ajouter un frais'} onPress={saveExpense} />
     {expenses.length ? expenses.map(x => (
-      <Row key={x.id} title={x.label} detail={x.date} amount={x.amount} />
+      <View key={x.id} style={styles.itemCard}>
+        <Row title={x.label} detail={x.date} amount={x.amount} />
+        <View style={styles.inlineButtons}>
+          <TouchableOpacity onPress={() => startEditExpense(x)}><Text style={styles.actionText}>Modifier</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => deleteExpense(x)}><Text style={styles.deleteText}>Supprimer</Text></TouchableOpacity>
+        </View>
+      </View>
     )) : <Text style={styles.empty}>Aucun frais supplémentaire.</Text>}
   </Panel>
 
@@ -1921,16 +1978,18 @@ const salesGroups = useMemo(() => {
             <Field label="Téléphone" value={directoryForm.phone} onChange={v => setDirectoryForm(x => ({ ...x, phone: v }))} />
             <Field label="Adresse e-mail" value={directoryForm.email} onChange={v => setDirectoryForm(x => ({ ...x, email: v }))} />
             <Field label="Notes" value={directoryForm.notes} onChange={v => setDirectoryForm(x => ({ ...x, notes: v }))} />
-            <Button title="Enregistrer le contact" onPress={addDirectoryEntry} />
+            <Button title={editingDirectoryId ? 'Enregistrer les modifications' : 'Enregistrer le contact'} onPress={addDirectoryEntry} />
+            {editingDirectoryId && <Button title="Annuler la modification" secondary onPress={() => { setEditingDirectoryId(null); setDirectoryForm({ name: '', type: 'Fournisseur', phone: '', email: '', notes: '' }); }} />}
           </Panel>
 
           <Panel title="FOURNISSEURS">
             {(db.suppliers || []).length ? db.suppliers.map(x => (
               <View key={x.id}>
                 <Row title={x.name} detail={`${x.phone || ''} ${x.email || ''}`} />
-                <TouchableOpacity onPress={() => deleteDirectoryEntry(x, 'suppliers')}>
-                  <Text style={styles.deleteText}>Supprimer le contact</Text>
-                </TouchableOpacity>
+                <View style={styles.inlineButtons}>
+                  <TouchableOpacity onPress={() => startEditDirectoryEntry(x, 'Fournisseur')}><Text style={styles.actionText}>Modifier</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => deleteDirectoryEntry(x, 'suppliers')}><Text style={styles.deleteText}>Supprimer le contact</Text></TouchableOpacity>
+                </View>
               </View>
             )) : <Text style={styles.empty}>Aucun fournisseur enregistré.</Text>}
           </Panel>
@@ -1939,9 +1998,10 @@ const salesGroups = useMemo(() => {
             {(db.customers || []).length ? db.customers.map(x => (
               <View key={x.id}>
                 <Row title={x.name} detail={`${x.phone || ''} ${x.email || ''}`} />
-                <TouchableOpacity onPress={() => deleteDirectoryEntry(x, 'customers')}>
-                  <Text style={styles.deleteText}>Supprimer le contact</Text>
-                </TouchableOpacity>
+                <View style={styles.inlineButtons}>
+                  <TouchableOpacity onPress={() => startEditDirectoryEntry(x, 'Client')}><Text style={styles.actionText}>Modifier</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => deleteDirectoryEntry(x, 'customers')}><Text style={styles.deleteText}>Supprimer le contact</Text></TouchableOpacity>
+                </View>
               </View>
             )) : <Text style={styles.empty}>Aucun client enregistré.</Text>}
           </Panel>
