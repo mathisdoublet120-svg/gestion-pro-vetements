@@ -297,11 +297,36 @@ function PageHeader({ type, title }) {
     ...glow,
   };
 
+  const headerPalette = {
+    Ventes: ['#10271D', '#43D58A', '#10271D'],
+    Stock: ['#142A3D', '#5BA9E8', '#142A3D'],
+    Achats: ['#332313', '#E2A65A', '#332313'],
+    Contacts: ['#251A36', '#B88AE8', '#251A36'],
+    Analyse: ['#302313', '#D6B36A', '#302313'],
+  }[type] || ['#21190F', '#D6B36A', '#21190F'];
+
   return (
+    <LinearGradient
+      colors={headerPalette}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{
+        borderRadius: 23,
+        padding: 1.5,
+        marginTop: 18,
+        marginBottom: 26,
+        shadowColor: headerPalette[1],
+        shadowOpacity: 0.38,
+        shadowRadius: 13,
+        elevation: 8,
+      }}
+    >
     <View style={{
       alignItems: 'center',
-      marginTop: 18,
-      marginBottom: 26,
+      backgroundColor: '#101010',
+      borderRadius: 21,
+      paddingVertical: 11,
+      paddingHorizontal: 10,
     }}>
       <View style={{
         width: 90,
@@ -518,6 +543,7 @@ function PageHeader({ type, title }) {
         {title.toUpperCase()}
       </Text>
     </View>
+    </LinearGradient>
   );
 }
 export default function App() {
