@@ -297,15 +297,13 @@ function PageHeader({ type, title }) {
     ...glow,
   };
 
-  // Chaque onglet possède sa propre ambiance colorée, en conservant le cadre noir central.
-  const palettes = {
-    Ventes: { gradient: ['#071B16', '#126044', '#35C58B', '#0E4A36', '#061B16'], wave: '#65F0B6', glow: '#20C887' },
-    Stock: { gradient: ['#07131F', '#12466A', '#28B9E8', '#14577C', '#07131F'], wave: '#8DEBFF', glow: '#28B9E8' },
-    Achats: { gradient: ['#211006', '#71350F', '#D77A2D', '#A84D1A', '#211006'], wave: '#FFD08A', glow: '#E58B3B' },
-    Contacts: { gradient: ['#170D25', '#4D2672', '#A56BDA', '#6D3B9B', '#170D25'], wave: '#E4B8FF', glow: '#B77BEA' },
-    Analyse: { gradient: ['#171207', '#65501D', '#D8B96B', '#96732F', '#171207'], wave: '#FFF0B8', glow: '#D6B36A' },
+  // Tous les en-têtes reprennent une identité or, avec des nuances coordonnées.
+  const goldPalette = {
+    gradient: ['#171106', '#5B4218', '#D6B36A', '#A47A32', '#171106'],
+    wave: '#FFE5A0',
+    glow: '#D6A53D',
   };
-  const palette = palettes[type] || palettes.Analyse;
+  const palette = goldPalette;
   const headerPalette = palette.gradient;
 
   return (
@@ -320,7 +318,7 @@ function PageHeader({ type, title }) {
         borderRadius: 23,
         padding: 7,
         marginTop: 18,
-        marginBottom: 26,
+        marginBottom: 8,
         shadowColor: '#D6A53D',
         shadowOpacity: 0.58,
         shadowRadius: 18,
@@ -2178,7 +2176,7 @@ pageTitle: {
   borderWidth: 1,
   borderColor: '#806334',
   padding: 17,
-  marginBottom: 16,
+  marginBottom: 8,
   elevation: 6,
   shadowColor: '#D6AD60',
   shadowOffset: { width: 0, height: 0 },
@@ -2419,7 +2417,7 @@ pageTitle: {
   borderWidth: 1,
   borderColor: '#806334',
   padding: 14,
-  marginBottom: 13,
+  marginBottom: 8,
   elevation: 4,
   shadowColor: '#D6AD60',
   shadowOffset: { width: 0, height: 0 },
@@ -2448,7 +2446,7 @@ pageTitle: {
     borderWidth: 1,
     borderColor: '#493B27',
     paddingHorizontal: 10,
-    marginBottom: 11
+    marginBottom: 8
   },
   chip: {
     paddingHorizontal: 12,
