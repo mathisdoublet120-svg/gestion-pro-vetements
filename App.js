@@ -1559,7 +1559,7 @@ const salesGroups = useMemo(() => {
 <View style={styles.dashboardHeading}>
   <Text style={[styles.pageTitle, { marginBottom: 0 }]}>Tableau de bord</Text>
 
-  <View style={{ alignItems: 'flex-end' }}>
+  <View style={{ alignItems: 'flex-end', position: 'relative', zIndex: 50 }}>
     <TouchableOpacity
       style={styles.monthFilter}
       onPress={() => setShowPeriodMenu(!showPeriodMenu)}
@@ -1570,32 +1570,47 @@ const salesGroups = useMemo(() => {
     </TouchableOpacity>
 
     {showPeriodMenu && (
-  <View style={{ alignItems: 'flex-end', gap: 7, marginTop: 7 }}>
-    {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].map(item => (
-      <TouchableOpacity
-        key={item}
-        style={[
-          styles.monthFilter,
-          selectedPeriod === item
-            ? {}
-            : {
-                paddingVertical: 5,
-                paddingHorizontal: 9,
-                transform: [{ scale: 0.88 }]
-              }
-        ]}
-        onPress={() => {
-          setSelectedPeriod(item);
-          setShowPeriodMenu(false);
-        }}
-        activeOpacity={0.8}
-      >
-        <Text style={styles.monthFilterText}>{item}</Text>
-        <Text style={styles.monthArrow}>⌄</Text>
-      </TouchableOpacity>
-    ))}
-  </View>
-)}
+      <View style={{
+        position: 'absolute',
+        top: 42,
+        right: 0,
+        minWidth: 132,
+        alignItems: 'stretch',
+        gap: 5,
+        padding: 6,
+        borderRadius: 14,
+        backgroundColor: '#080807',
+        borderWidth: 1,
+        borderColor: '#D6B36A',
+        zIndex: 50,
+        elevation: 18,
+        shadowColor: '#D6A53D',
+        shadowOpacity: 0.35,
+        shadowRadius: 10,
+      }}>
+        {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].filter(item => item !== selectedPeriod).map(item => (
+          <TouchableOpacity
+            key={item}
+            style={{
+              minHeight: 34,
+              justifyContent: 'center',
+              paddingHorizontal: 10,
+              borderRadius: 9,
+              backgroundColor: '#17130C',
+              borderWidth: 1,
+              borderColor: '#6E5426',
+            }}
+            onPress={() => {
+              setSelectedPeriod(item);
+              setShowPeriodMenu(false);
+            }}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.monthFilterText, { fontSize: 11 }]}>{item}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    )}
   </View>
 </View>
 
