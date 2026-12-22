@@ -1403,7 +1403,8 @@ const salesGroups = useMemo(() => {
   ['Stock', '📦'],
   ['Achats', '🧺'],
   ['Contacts', '♙'],
-  ['Analyse', '▂▄▆']
+  ['Analyse', '▂▄▆'],
+  ['Bot', '🤖']
 ];
 
   if (!loaded) {
@@ -1462,6 +1463,27 @@ const salesGroups = useMemo(() => {
   <Panel title="RAPPELS">
     <Text style={styles.rowDetail}>Les alertes de stock sont calculées automatiquement à partir des quantités enregistrées. Une alerte apparaît lorsqu’un article arrive à 1 exemplaire ou moins.</Text>
     <Button title="Consulter les notifications" secondary onPress={() => setTab('Notifications')} />
+  </Panel>
+</>}
+
+{tab === 'Bot' && <>
+  <PageHeader type="Analyse" title="Resale Bot Pro" />
+  <Text style={styles.hint}>CENTRE DE CONTRÔLE DU BOT DISCORD</Text>
+  <Panel title="ÉTAT DU SERVICE">
+    <Row title="Application Discord" detail="Resale Bot Pro" />
+    <Row title="État de l'hébergement" detail="À configurer — aucun serveur permanent connecté" />
+    <Text style={styles.hint}>Cette page est le tableau de bord intégré. Elle ne prétend pas que le bot est en ligne : le bot doit être lancé sur un serveur permanent pour répondre 24 h/24.</Text>
+  </Panel>
+  <Panel title="COMMANDES DISPONIBLES SUR DISCORD">
+    <Row title="/ping" detail="Vérifie que le bot répond." />
+    <Row title="/marge" detail="Calcule le bénéfice et la marge estimés." />
+    <Row title="/objectif" detail="Affiche l'objectif de chiffre d'affaires mensuel." />
+  </Panel>
+  <Panel title="CONNEXION À GESTION PRO VÊTEMENTS">
+    <Text style={styles.rowDetail}>La liaison automatique avec le stock, les ventes et les achats n'est pas encore activée. Elle nécessitera une base de données commune sécurisée. Les données de cette application restent actuellement enregistrées sur cet appareil.</Text>
+  </Panel>
+  <Panel title="PROCHAINE ÉTAPE">
+    <Text style={styles.rowDetail}>Configurer un hébergement permanent du processus Discord, puis connecter le bot à une API sécurisée partagée avec l'application.</Text>
   </Panel>
 </>}
 
