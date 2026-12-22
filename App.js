@@ -308,7 +308,7 @@ function PageHeader({ type, title }) {
   const stockPalette = {
     // Répartition inspirée du modèle : or chaud à gauche et au centre,
     // avec des zones noir profond visibles sur les deux extrémités, surtout à droite.
-    gradient: ['#050504', '#090805', '#100D07', '#080806', '#050504', '#030303'],
+    gradient: ['#050504', '#120D05', '#211707', '#100C05', '#080704', '#030303'],
     wave: '#FFF1B8',
     glow: '#FFF0A0',
   };
@@ -362,7 +362,7 @@ function PageHeader({ type, title }) {
       flexDirection: type === 'Stock' ? 'row' : 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: type === 'Stock' ? '#030303' : '#080807',
+      backgroundColor: type === 'Stock' ? '#080704' : '#080807',
       borderRadius: 18,
       borderWidth: type === 'Stock' ? 1.5 : 0,
       borderColor: type === 'Stock' ? '#FFF0A8' : 'transparent',
