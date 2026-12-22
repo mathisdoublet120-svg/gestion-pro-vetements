@@ -297,28 +297,25 @@ function PageHeader({ type, title }) {
     ...glow,
   };
 
-  const headerPalette = {
-    Ventes: ['#10271D', '#43D58A', '#10271D'],
-    Stock: ['#142A3D', '#5BA9E8', '#142A3D'],
-    Achats: ['#332313', '#E2A65A', '#332313'],
-    Contacts: ['#251A36', '#B88AE8', '#251A36'],
-    Analyse: ['#302313', '#D6B36A', '#302313'],
-  }[type] || ['#21190F', '#D6B36A', '#21190F'];
+  // Habillage or lumineux identique sur chaque onglet.
+  // Le carré intérieur, ses dimensions et son contenu restent inchangés.
+  const headerPalette = ['#171006', '#8F641C', '#F6D477', '#B47A20', '#171006'];
 
   return (
     <LinearGradient
       colors={headerPalette}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      start={{ x: 0, y: 0.15 }}
+      end={{ x: 1, y: 0.85 }}
+      locations={[0, 0.22, 0.5, 0.78, 1]}
       style={{
         borderRadius: 23,
         padding: 1.5,
         marginTop: 18,
         marginBottom: 26,
-        shadowColor: headerPalette[1],
-        shadowOpacity: 0.38,
-        shadowRadius: 13,
-        elevation: 8,
+        shadowColor: '#D6A53D',
+        shadowOpacity: 0.48,
+        shadowRadius: 16,
+        elevation: 9,
       }}
     >
     <View style={{
