@@ -2129,7 +2129,7 @@ pageTitle: {
     marginBottom: 11
   },
  dashboardStatGrid: {
-  width: '96%',
+  width: '94%',
   alignSelf: 'center',
 },
  dashboardStat: {
