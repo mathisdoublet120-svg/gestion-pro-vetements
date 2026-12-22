@@ -15,7 +15,37 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 client.once(Events.ClientReady, readyClient => {
   console.log(`Resale Bot Pro connecté : ${readyClient.user.tag}`);
+  console.log(`Serveurs Discord : ${readyClient.guilds.cache.size}`);
 });
+
+client.on(Events.ShardDisconnect, (event, shardId) => {
+  console.warn(`Passerelle Discord déconnectée (shard ${shardId}, code ${event.code}). Reconnexion automatique discord.js en cours.`);
+});
+client.on(Events.ShardReconnecting, shardId => {
+  console.log(`Reconnexion Discord en cours (shard ${shardId}).`);
+});
+client.on(Events.ShardResume, (shardId, replayedEvents) => {
+  console.log(`Connexion Discord rétablie (shard ${shardId}, ${replayedEvents} événements rejoués).`);
+});
+client.on(Events.Error, error => {
+  console.error("Erreur du client Discord :", error);
+});
+
+process.on("unhandledRejection", error => {
+  console.error("Promesse non gérée :", error);
+});
+process.on("uncaughtException", error => {
+  console.error("Exception non interceptée :", error);
+  process.exit(1);
+});
+
+const shutdown = async signal => {
+  console.log(`Arrêt demandé (${signal}).`);
+  client.destroy();
+  process.exit(0);
+};
+process.once("SIGINT", () => shutdown("SIGINT"));
+process.once("SIGTERM", () => shutdown("SIGTERM"));
 
 client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.isChatInputCommand()) return;
