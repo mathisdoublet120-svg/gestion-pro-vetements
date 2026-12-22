@@ -2191,7 +2191,7 @@ root: {
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
-  marginTop: 61,
+  marginTop: 41,
   elevation: 0,
   position: 'relative',
   overflow: 'hidden'
