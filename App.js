@@ -1441,7 +1441,7 @@ const salesGroups = useMemo(() => {
 </View>
 
 
-<View style={styles.statGrid}>
+<View style={[styles.statGrid, styles.dashboardStatGrid]}>
   <Stat label="Chiffre d’affaires" value={euro(revenue)} compact />
   <Stat label="Ventes" value={dashboardSales.length} compact />
   <Stat label="Bénéfices" value={euro(netProfit)} compact />
@@ -2128,6 +2128,10 @@ pageTitle: {
     gap: 10,
     marginBottom: 11
   },
+ dashboardStatGrid: {
+  width: '96%',
+  alignSelf: 'center',
+},
  dashboardStat: {
   minHeight: 104,
   padding: 10,
@@ -2476,7 +2480,7 @@ bottomNavFrame: {
   borderColor: '#D6AD60',
   borderRadius: 22,
   marginHorizontal: 10,
-  marginBottom: 8,
+  marginBottom: 46,
   paddingVertical: 8,
   paddingHorizontal: 2,
   justifyContent: 'space-around',
