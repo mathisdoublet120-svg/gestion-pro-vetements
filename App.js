@@ -114,7 +114,7 @@ function Stat({ label, value, color = GOLD, hint, compact = false }) {
         elevation: 8,
       }]}
     >
-      <Svg width="34" height="34" viewBox="0 0 32 32" style={{ marginBottom: 7 }}>
+      <Svg width={compact ? 28 : 34} height={compact ? 28 : 34} viewBox="0 0 32 32" style={{ marginBottom: compact ? 3 : 7 }}>
         {isSales ? <>
           <Path d="M3 5h4l3.2 15.2h14.2l3.2-11H8" stroke="#F6C943" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M11 13h15M13 9v9M19 9v9" stroke="#F6C943" strokeWidth="1.5" fill="none" />
@@ -129,7 +129,7 @@ function Stat({ label, value, color = GOLD, hint, compact = false }) {
         </>}
       </Svg>
 
-      <Text style={[styles.statLabel, {
+      <Text style={[styles.statLabel, compact && styles.dashboardStatLabel, {
         color: '#FFFFFF',
         textAlign: 'center',
       }]}>
@@ -139,7 +139,7 @@ function Stat({ label, value, color = GOLD, hint, compact = false }) {
       <Text
         adjustsFontSizeToFit
         numberOfLines={1}
-        style={[styles.statValue, {
+        style={[styles.statValue, compact && styles.dashboardStatValue, {
           color: '#FFFFFF',
           textAlign: 'center',
         }]}
@@ -2350,9 +2350,18 @@ pageTitle: {
   alignSelf: 'center',
 },
  dashboardStat: {
-  minHeight: 70,
-  padding: 5,
+  minHeight: 58,
+  paddingVertical: 3,
+  paddingHorizontal: 4,
 },
+ dashboardStatLabel: {
+  fontSize: 9,
+  marginBottom: 2,
+ },
+ dashboardStatValue: {
+  fontSize: 18,
+  marginTop: 3,
+ },
  stat: {
   flex: 1,
   minWidth: 0,
