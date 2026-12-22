@@ -1477,6 +1477,7 @@ const salesGroups = useMemo(() => {
     <Row title="Dépenses supplémentaires" amount={otherExpenses} />
   </Panel>
 
+  <View style={{ marginTop: 38 }}>
   <Panel title="MEILLEURE PLATEFORME" compact>
     {platformStats.length
       ? <Row
@@ -1488,6 +1489,7 @@ const salesGroups = useMemo(() => {
           Aucune vente enregistrée.
         </Text>}
   </Panel>
+  </View>
 </>}
 
         {tab === 'Stock' && <>
