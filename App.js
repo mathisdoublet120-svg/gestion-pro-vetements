@@ -342,13 +342,15 @@ function PageHeader({ type, title }) {
       style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
     >
       {type === 'Stock' ? <>
-        {/* Rubans dorés courbés du modèle : éclat en haut à gauche et vague en bas à droite */}
-        <Path d="M-20 38 C28 -8 76 8 118 48 S185 105 244 78 S326 18 382 4" fill="none" stroke="#A87520" strokeWidth="24" opacity="0.22" />
-        <Path d="M-20 38 C28 -8 76 8 118 48 S185 105 244 78 S326 18 382 4" fill="none" stroke="#E6B64D" strokeWidth="5" opacity="0.72" />
-        <Path d="M-20 128 C45 95 92 112 146 132 S245 150 300 116 S354 80 382 75" fill="none" stroke="#9B671C" strokeWidth="26" opacity="0.32" />
-        <Path d="M-20 128 C45 95 92 112 146 132 S245 150 300 116 S354 80 382 75" fill="none" stroke="#F0C45B" strokeWidth="5" opacity="0.9" />
-        <Path d="M-20 136 C45 104 94 122 148 140 S248 157 306 124 S356 91 382 87" fill="none" stroke="#FFE39A" strokeWidth="1.6" opacity="0.95" />
-        <Path d="M-20 48 C35 4 78 22 119 58" fill="none" stroke="#FFE39A" strokeWidth="2" opacity="0.75" />
+        {/* Ruban doré supérieur gauche, contenu dans le bord comme sur le modèle */}
+        <Path d="M-12 37 C18 4 47 3 77 25 L91 39 C57 19 29 22 -12 62 Z" fill="#A66B17" opacity="0.82" />
+        <Path d="M-12 31 C17 0 48 0 78 22 L88 31 C54 13 27 17 -12 53 Z" fill="#F6C85B" opacity="0.82" />
+        <Path d="M-8 39 C20 14 46 12 72 29" fill="none" stroke="#FFE8A0" strokeWidth="2.2" opacity="0.95" />
+        {/* Grand ruban doré inférieur droit */}
+        <Path d="M218 151 C273 157 313 133 370 91 L382 82 L382 118 C326 157 277 168 218 161 Z" fill="#8C5912" opacity="0.88" />
+        <Path d="M232 151 C284 151 326 121 382 82 L382 103 C327 143 286 161 232 158 Z" fill="#E9B33F" opacity="0.94" />
+        <Path d="M250 151 C299 145 337 116 382 86" fill="none" stroke="#FFF0B0" strokeWidth="2.2" opacity="0.98" />
+        <Path d="M-12 112 C18 99 40 102 63 113" fill="none" stroke="#B77C21" strokeWidth="7" opacity="0.35" />
       </> : <>
         <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
         <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
@@ -360,7 +362,7 @@ function PageHeader({ type, title }) {
       flexDirection: type === 'Stock' ? 'row' : 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: type === 'Stock' ? 'rgba(8,8,7,0.48)' : '#080807',
+      backgroundColor: type === 'Stock' ? '#030303' : '#080807',
       borderRadius: 18,
       borderWidth: type === 'Stock' ? 1.5 : 0,
       borderColor: type === 'Stock' ? '#FFF0A8' : 'transparent',
@@ -503,12 +505,18 @@ function PageHeader({ type, title }) {
 
                {type === 'Stock' && (
           <Svg width="96" height="82" viewBox="0 0 96 82">
-            <Path d="M8 24 L48 5 L88 24 L48 44 Z" fill="#FFD978" stroke="#FFF0B0" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M8 24 V62 L48 79 V44 Z" fill="#E5A928" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M88 24 V62 L48 79 V44 Z" fill="#B87918" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M38 10 L58 19 L48 44 L28 34 Z" fill="#FFF0B0" opacity="0.95" />
-            <Path d="M48 5 V44 M8 24 L48 44 L88 24" fill="none" stroke="#A66C16" strokeWidth="4" strokeLinejoin="round" />
-            <Path d="M38 10 L58 19 M28 34 L48 44 L68 34" fill="none" stroke="#FFF4C7" strokeWidth="2" opacity="0.9" />
+            {/* Carton fermé en trois dimensions */}
+            <Path d="M8 25 L48 5 L88 25 L48 45 Z" fill="#FFD978" stroke="#FFF0B0" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M8 25 V62 L48 79 V45 Z" fill="#E8AE2D" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
+            <Path d="M88 25 V62 L48 79 V45 Z" fill="#B97817" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
+            {/* Ruban adhésif qui traverse le dessus et descend sur les deux faces */}
+            <Path d="M39 9 L49 14 L49 47 L39 42 Z" fill="#8E5B12" opacity="0.95" />
+            <Path d="M39 9 L49 14 L59 9 L49 5 Z" fill="#FFF0B2" opacity="0.95" />
+            <Path d="M8 25 L39 9 L49 14 L18 31 Z" fill="#E8B64D" />
+            <Path d="M49 14 L59 9 L88 25 L78 31 Z" fill="#F8D77C" />
+            <Path d="M18 31 L48 46 L78 31" fill="none" stroke="#8E5B12" strokeWidth="2.8" strokeLinejoin="round" />
+            <Path d="M48 14 V45" fill="none" stroke="#FFE9A2" strokeWidth="1.8" opacity="0.9" />
+            {/* Symboles de manutention sur la face droite */}
             <Path d="M64 63 L64 53 M59 58 L64 53 L69 58 M75 63 L75 53 M70 58 L75 53 L80 58" fill="none" stroke="#50320B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         )}
