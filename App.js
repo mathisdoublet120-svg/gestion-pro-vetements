@@ -10,7 +10,7 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
-import { supabase, isSupabaseConfigured } from './src/supabase';
+import { supabase, supabaseUrl, isSupabaseConfigured } from './src/supabase';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -661,6 +661,11 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         if (sessionError) throw sessionError;
         let user = sessionData.session?.user;
         if (!user) {
+          syncStage = 'test réseau Supabase';
+          const probeResponse = await fetch(supabaseUrl + '/auth/v1/health');
+          if (!probeResponse.ok) {
+            throw new Error('Test réseau HTTP ' + probeResponse.status);
+          }
           syncStage = 'connexion anonyme';
           const { data, error } = await supabase.auth.signInAnonymously();
           if (error) throw error;
