@@ -10,6 +10,9 @@ export const commands = [
     .setDescription("Découvre des marques et catégories à tester selon ton profil."),
 
   new SlashCommandBuilder()
+    .setName("test-webhook")
+    .setDescription("Teste la réception sécurisée des annonces et la détection des doublons."),
+  new SlashCommandBuilder()
     .setName("ping")
     .setDescription("Vérifie que Resale Bot Pro fonctionne."),
   new SlashCommandBuilder()
