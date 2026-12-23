@@ -554,7 +554,7 @@ client.on(Events.InteractionCreate, async interaction => {
             profit: benefice,
             margin: Number(marge.toFixed(2)),
             score,
-            recommendation: achatConseillé ? "ACHAT À ÉTUDIER" : "À ÉVITER OU À NÉGOCIER",
+            recommendation: evaluation.recommendation,
             listing_url: lien && (lien.startsWith("http://") || lien.startsWith("https://")) ? lien.trim() : null,
             image_url: photo && (photo.startsWith("http://") || photo.startsWith("https://")) ? photo : null
           });
