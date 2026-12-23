@@ -56,7 +56,7 @@ function currentParisMonth() {
 }
 
 function cleanLabel(value) {
-  return String(value || "").trim().replace(/\\s+/g, " ");
+  return String(value || "").trim().replace(/\s+/g, " ");
 }
 
 function summarizeLearning(payload) {
@@ -122,7 +122,7 @@ function learningLines(stats, rows) {
     const avg = item.units ? item.profit / item.units : 0;
     const days = item.dated ? ` · délai moyen ${Math.round(item.days / item.dated)} j` : "";
     return `${index + 1}. **${item.label}** — ${money(item.profit)} de bénéfice cumulé · ${money(avg)}/unité${days}`;
-  }).join("\\n");
+  }).join("\n");
 }
 
 const money = value => new Intl.NumberFormat("fr-FR", {
@@ -241,9 +241,9 @@ client.on(Events.InteractionCreate, async interaction => {
         "Mailles et pulls de marque"
       ].filter(name => !knownCategories.has(name.toLowerCase()));
       const brandText = candidateBrands.length
-        ? candidateBrands.map(name => `• **${name}**`).join("\\n")
+        ? candidateBrands.map(name => `• **${name}**`).join("\n")
         : "Tu as déjà exploré toutes les marques de cette première liste.";
-      const categoryText = categoryIdeas.slice(0, 5).map(name => `• ${name}`).join("\\n") || "Continue à enrichir ton historique pour découvrir d'autres pistes.";
+      const categoryText = categoryIdeas.slice(0, 5).map(name => `• ${name}`).join("\n") || "Continue à enrichir ton historique pour découvrir d'autres pistes.";
       const embed = new EmbedBuilder()
         .setColor(0xd6b36a)
         .setTitle("🧭 Explorateur de nouvelles niches")
