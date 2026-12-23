@@ -10,7 +10,7 @@ const {
 
 if (!DISCORD_TOKEN) throw new Error("DISCORD_TOKEN est manquant.");
 
-const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\\/+$/, "");
+const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\/+$/, "");
 const supabaseKey = String(SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const supabaseConfigured = Boolean(supabaseUrl && supabaseKey && SUPABASE_USER_ID);
 
@@ -50,6 +50,24 @@ async function readWorkspace() {
 const money = value => new Intl.NumberFormat("fr-FR", {
   style: "currency", currency: "EUR"
 }).format(Number(value || 0));
+
+async function saveOpportunity(opportunity) {
+  if (!supabaseConfigured) throw new Error("Synchronisation Supabase non configurée.");
+  const endpoint = new URL("/rest/v1/resale_opportunities", supabaseUrl);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      apikey: supabaseKey,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal"
+    },
+    body: JSON.stringify({ user_id: String(SUPABASE_USER_ID).trim(), ...opportunity })
+  });
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Supabase HTTP ${response.status}: ${details.slice(0, 250)}`);
+  }
+}
 
 client.once(Events.ClientReady, readyClient => {
   console.log(`Resale Bot Pro connecté : ${readyClient.user.tag}`);
@@ -175,6 +193,58 @@ client.on(Events.InteractionCreate, async interaction => {
           { name: "Conseil achat-revente", value: "Compare l'état, la marque, la taille et les prix de revente avant d'acheter. Utilise /marge pour calculer le bénéfice estimé." }
         )
         .setFooter({ text: "Recherche ouverte sur les plateformes ; aucune annonce n'est collectée automatiquement." });
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+
+    if (interaction.commandName === "scanner" || interaction.commandName === "evaluer") {
+      const article = interaction.options.getString("article", true).trim();
+      const achat = interaction.options.getNumber("achat", true);
+      const revente = interaction.options.getNumber("revente", true);
+      const frais = interaction.options.getNumber("frais") ?? 0;
+      const lien = interaction.options.getString("lien");
+      const benefice = revente - achat - frais;
+      const marge = revente > 0 ? (benefice / revente) * 100 : 0;
+      const scoreBenefice = Math.max(0, Math.min(60, (benefice / 50) * 60));
+      const scoreMarge = Math.max(0, Math.min(40, (marge / 50) * 40));
+      const score = Math.round(scoreBenefice + scoreMarge);
+      const budgetRestant = Math.max(0, 300 - achat);
+      const achatConseillé = benefice >= 15 && marge >= 30 && achat <= 300;
+      const embed = new EmbedBuilder()
+        .setColor(achatConseillé ? 0x42c98a : 0xe47777)
+        .setTitle("🔎 Analyse d'opportunité — Resale Bot Pro")
+        .setDescription(`**Article :** ${article}\n**Score estimé :** ${score}/100\n**Décision :** ${achatConseillé ? "🟢 ACHAT À ÉTUDIER" : "🔴 À ÉVITER OU À NÉGOCIER"}`)
+        .addFields(
+          { name: "Prix demandé", value: money(achat), inline: true },
+          { name: "Revente estimée", value: money(revente), inline: true },
+          { name: "Frais estimés", value: money(frais), inline: true },
+          { name: "Bénéfice potentiel", value: money(benefice), inline: true },
+          { name: "Marge sur revente", value: `${marge.toFixed(1)} %`, inline: true },
+          { name: "Budget mensuel restant après achat", value: money(budgetRestant), inline: true }
+        )
+        .setFooter({ text: "Estimation indicative : vérifie l'état, l'authenticité, la demande et les frais réels avant achat." });
+      if (lien && /^https?:\/\//i.test(lien)) {
+        embed.addFields({ name: "Annonce à vérifier", value: `[Ouvrir l'annonce](<${lien}>)` });
+      }
+      if (interaction.commandName === "scanner") {
+        try {
+          await saveOpportunity({
+            title: article,
+            platform: lien?.includes("leboncoin.") ? "Leboncoin" : lien?.includes("vinted.") ? "Vinted" : "Non précisée",
+            purchase_price: achat,
+            resale_estimate: revente,
+            fees: frais,
+            profit: benefice,
+            margin: Number(marge.toFixed(2)),
+            score,
+            recommendation: achatConseillé ? "ACHAT À ÉTUDIER" : "À ÉVITER OU À NÉGOCIER",
+            listing_url: lien && (lien.startsWith("http://") || lien.startsWith("https://")) ? lien : null
+          });
+          embed.addFields({ name: "Application", value: "🟢 Opportunité enregistrée dans Gestion Pro Vêtements." });
+        } catch (saveError) {
+          console.error("Enregistrement opportunité impossible :", saveError);
+          embed.addFields({ name: "Application", value: "🟠 Analyse effectuée, mais enregistrement cloud impossible. Vérifie la table Supabase." });
+        }
+      }
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
 

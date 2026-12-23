@@ -5,6 +5,7 @@ on:
     paths:
       - 'resale-bot/**'
       - '.github/workflows/resale-bot.yml'
+      - '.github/workflows/update-lockfile.yml'
   push:
     branches:
       - main
@@ -23,6 +24,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: resale-bot-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   resale-bot:
