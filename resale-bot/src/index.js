@@ -182,7 +182,7 @@ client.on(Events.InteractionCreate, async interaction => {
   }
 });
 
-if (supabase && SUPABASE_USER_ID) console.log("Configuration Supabase présente ; lecture de l'espace activée.");
+if (supabaseConfigured && SUPABASE_USER_ID) console.log("Configuration Supabase présente ; lecture de l'espace activée.");
 else console.log("Supabase non configuré : le bot reste disponible en mode commandes locales.");
 
 client.login(DISCORD_TOKEN);
