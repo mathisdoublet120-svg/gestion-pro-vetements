@@ -129,6 +129,32 @@ const money = value => new Intl.NumberFormat("fr-FR", {
   style: "currency", currency: "EUR"
 }).format(Number(value || 0));
 
+function evaluateDeal(purchasePrice, resaleEstimate, fees, remainingBudget = 300) {
+  const profit = resaleEstimate - purchasePrice - fees;
+  const margin = resaleEstimate > 0 ? (profit / resaleEstimate) * 100 : 0;
+  const profitScore = Math.max(0, Math.min(50, (profit / 50) * 50));
+  const marginScore = Math.max(0, Math.min(30, (margin / 50) * 30));
+  const affordabilityScore = remainingBudget > 0
+    ? Math.max(0, Math.min(20, (remainingBudget / purchasePrice) * 20))
+    : 0;
+  const score = Math.round(profitScore + marginScore + affordabilityScore);
+  let recommendation = "À ÉVITER";
+  if (purchasePrice > remainingBudget) recommendation = "BUDGET INSUFFISANT";
+  else if (profit >= 15 && margin >= 30) recommendation = "PRIORITÉ";
+  else if (profit >= 8 && margin >= 20) recommendation = "À SURVEILLER";
+  return { profit: Number(profit.toFixed(2)), margin: Number(margin.toFixed(2)), score, recommendation };
+}
+
+async function getMonthlyBudgetRemaining() {
+  const { payload } = await readWorkspace();
+  const purchases = Array.isArray(payload?.purchases) ? payload.purchases : [];
+  const month = currentParisMonth();
+  const spent = purchases
+    .filter(item => String(item.date || "").slice(0, 7) === month)
+    .reduce((sum, item) => sum + Number(item.total ?? (Number(item.cost || 0) * Number(item.qty || 0))), 0);
+  return Math.max(0, 300 - spent);
+}
+
 async function saveOpportunity(opportunity) {
   if (!supabaseConfigured) throw new Error("Synchronisation Supabase non configurée.");
   const userId = String(SUPABASE_USER_ID).trim();
@@ -407,17 +433,17 @@ client.on(Events.InteractionCreate, async interaction => {
       const frais = interaction.options.getNumber("frais") ?? 0;
       const lien = interaction.options.getString("lien");
       const photo = interaction.options.getString("photo");
-      const benefice = revente - achat - frais;
-      const marge = revente > 0 ? (benefice / revente) * 100 : 0;
-      const scoreBenefice = Math.max(0, Math.min(60, (benefice / 50) * 60));
-      const scoreMarge = Math.max(0, Math.min(40, (marge / 50) * 40));
-      const score = Math.round(scoreBenefice + scoreMarge);
-      const budgetRestant = Math.max(0, 300 - achat);
-      const achatConseillé = benefice >= 15 && marge >= 30 && achat <= 300;
+      const budgetDisponible = await getMonthlyBudgetRemaining();
+      const evaluation = evaluateDeal(achat, revente, frais, budgetDisponible);
+      const benefice = evaluation.profit;
+      const marge = evaluation.margin;
+      const score = evaluation.score;
+      const budgetRestant = Math.max(0, budgetDisponible - achat);
+      const achatConseillé = evaluation.recommendation === "PRIORITÉ";
       const embed = new EmbedBuilder()
         .setColor(achatConseillé ? 0x42c98a : 0xe47777)
         .setTitle("🔎 Analyse d'opportunité — Resale Bot Pro")
-        .setDescription(`**Article :** ${article}\n**Score estimé :** ${score}/100\n**Décision :** ${achatConseillé ? "🟢 ACHAT À ÉTUDIER" : "🔴 À ÉVITER OU À NÉGOCIER"}`)
+        .setDescription(`**Article :** ${article}\n**Score estimé :** ${score}/100\n**Décision :** ${evaluation.recommendation === "PRIORITÉ" ? "🟢 PRIORITÉ" : evaluation.recommendation === "À SURVEILLER" ? "🟡 À SURVEILLER" : evaluation.recommendation === "BUDGET INSUFFISANT" ? "🟠 BUDGET INSUFFISANT" : "🔴 À ÉVITER"}`)
         .addFields(
           { name: "Prix demandé", value: money(achat), inline: true },
           { name: "Revente estimée", value: money(revente), inline: true },
@@ -529,7 +555,7 @@ const INGEST_SECRET = String(process.env.INGEST_SECRET || "").trim();
 const INGEST_PORT = Number(process.env.INGEST_PORT || process.env.PORT || 3000);
 const MAX_WEBHOOK_BYTES = 256 * 1024;
 
-function normalizeIncomingListing(input) {
+function normalizeIncomingListing(input, remainingBudget = 300) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Le corps doit être un objet JSON.");
   const title = String(input.title || input.name || "").trim().slice(0, 180);
   const platformRaw = String(input.platform || "").toLowerCase();
@@ -541,12 +567,11 @@ function normalizeIncomingListing(input) {
   const price = Number(input.purchase_price ?? input.price);
   if (!Number.isFinite(price) || price <= 0 || price > 100000) throw new Error("Prix d'achat invalide.");
   const resale = Number(input.resale_estimate || 0);
+  if (!Number.isFinite(resale) || resale <= 0) throw new Error("Estimation de revente positive obligatoire pour classer l'annonce.");
   const fees = Math.max(0, Number(input.fees || 0));
-  const profit = Number.isFinite(Number(input.profit)) ? Number(input.profit) : resale - price - fees;
-  const margin = resale > 0 ? Number((profit / resale * 100).toFixed(2)) : 0;
-  const score = Math.max(0, Math.min(100, Math.round(Number(input.score || 0))));
+  const evaluation = evaluateDeal(price, resale, fees, remainingBudget);
   const image = String(input.image_url || input.photo || "").trim();
-  return { title, platform, purchase_price: price, resale_estimate: resale, fees, profit, margin, score, recommendation: String(input.recommendation || "À ANALYSER").slice(0, 80), listing_url: listingUrl, image_url: /^https?:\/\//i.test(image) ? image : null };
+  return { title, platform, purchase_price: price, resale_estimate: resale, fees, profit: evaluation.profit, margin: evaluation.margin, score: evaluation.score, recommendation: evaluation.recommendation, listing_url: listingUrl, image_url: /^https?:\/\//i.test(image) ? image : null };
 }
 
 function startIngestionServer() {
@@ -559,7 +584,8 @@ function startIngestionServer() {
     try {
       let raw = ""; let bytes = 0;
       for await (const chunk of req) { bytes += chunk.length; if (bytes > MAX_WEBHOOK_BYTES) { send(413, { ok: false, error: "Charge utile trop volumineuse." }); req.destroy(); return; } raw += chunk.toString("utf8"); }
-      const listing = normalizeIncomingListing(JSON.parse(raw));
+      const remainingBudget = await getMonthlyBudgetRemaining();
+      const listing = normalizeIncomingListing(JSON.parse(raw), remainingBudget);
       const result = await saveOpportunity(listing);
       return send(result.duplicate ? 200 : 201, { ok: true, duplicate: result.duplicate, message: result.duplicate ? "Annonce déjà enregistrée." : "Annonce ajoutée aux opportunités." });
     } catch (error) { console.error("Réception annonce impossible :", error); return send(400, { ok: false, error: String(error.message || "Données invalides").slice(0, 250) }); }
