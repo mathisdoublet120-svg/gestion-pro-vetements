@@ -86,9 +86,11 @@ function summarizeLearning(payload) {
     map.set(key, stat);
   };
 
+  const productById = new Map(products.map(product => [String(product.id), product]));
   for (const sale of sales) {
-    addStat(brandStats, sale.brand, sale);
-    addStat(categoryStats, sale.category || sale.productCategory, sale);
+    const product = productById.get(String(sale.productId)) || {};
+    addStat(brandStats, sale.brand || product.brand, sale);
+    addStat(categoryStats, sale.category || sale.productCategory || product.category, sale);
   }
 
   const month = currentParisMonth();
