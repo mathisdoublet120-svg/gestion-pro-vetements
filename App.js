@@ -685,8 +685,9 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         setSyncUserId(user.id);
         setSyncStatus('Synchronisation cloud active');
       } catch (error) {
-        console.warn('Synchronisation Supabase indisponible :', error?.message || error);
-        setSyncStatus('Hors ligne — données locales conservées');
+        const diagnostic = String(error?.message || error || 'Erreur inconnue').slice(0, 180);
+        console.warn('Synchronisation Supabase indisponible :', diagnostic);
+        setSyncStatus('Erreur Supabase : ' + diagnostic);
       } finally {
         setLoaded(true);
       }
