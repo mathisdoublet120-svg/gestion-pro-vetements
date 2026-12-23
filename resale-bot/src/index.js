@@ -258,6 +258,53 @@ client.on(Events.InteractionCreate, async interaction => {
       return interaction.editReply({ embeds: [embed] });
     }
 
+    if (interaction.commandName === "test-webhook") {
+      await interaction.deferReply({ ephemeral: true });
+      if (!INGEST_SECRET || INGEST_SECRET.length < 24) {
+        return interaction.editReply("🔴 Test impossible : INGEST_SECRET n'est pas configuré correctement sur Wispbyte.");
+      }
+      const webhookUrl = `http://127.0.0.1:${INGEST_PORT}/webhook/announcements`;
+      const uniqueId = Date.now();
+      const testListing = {
+        platform: "Vinted",
+        title: "TEST WEBHOOK Resale Bot Pro",
+        price: 5,
+        resale_estimate: 20,
+        fees: 1,
+        listing_url: `https://www.vinted.fr/items/webhook-test-${uniqueId}`
+      };
+      const body = JSON.stringify(testListing);
+      const rejected = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body
+      });
+      if (rejected.status !== 401) {
+        throw new Error(`Le contrôle d'authentification devrait refuser la requête sans secret (HTTP  ${rejected.status}).`);
+      }
+      const accepted = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-ingest-secret": INGEST_SECRET },
+        body
+      });
+      const acceptedData = await accepted.json();
+      if (!accepted.ok || acceptedData.ok !== true) {
+        throw new Error(`Le webhook a refusé le test : ${JSON.stringify(acceptedData).slice(0, 220)}`);
+      }
+      const repeated = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-ingest-secret": INGEST_SECRET },
+        body
+      });
+      const repeatedData = await repeated.json();
+      if (!repeated.ok || repeatedData.duplicate !== true) {
+        throw new Error(`Le contrôle des doublons webhook a échoué : ${JSON.stringify(repeatedData).slice(0, 220)}`);
+      }
+      return interaction.editReply(
+        "🟢 Test webhook réussi :\n• requête sans secret refusée (401)\n• annonce authentifiée enregistrée\n• même annonce détectée comme doublon\n\nVérifie la fiche TEST WEBHOOK Resale Bot Pro dans l'onglet Bot de ton application."
+      );
+    }
+
     if (interaction.commandName === "ping") {
       return interaction.reply({ content: "🟢 Resale Bot Pro est opérationnel.", ephemeral: true });
     }
