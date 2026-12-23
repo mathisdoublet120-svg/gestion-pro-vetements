@@ -654,17 +654,21 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         return;
       }
 
+      let syncStage = 'initialisation';
       try {
+        syncStage = 'lecture de session';
         let { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
         let user = sessionData.session?.user;
         if (!user) {
+          syncStage = 'connexion anonyme';
           const { data, error } = await supabase.auth.signInAnonymously();
           if (error) throw error;
           user = data.user;
         }
         if (!user?.id) throw new Error('Identifiant utilisateur Supabase indisponible.');
 
+        syncStage = 'lecture de la base workspaces';
         const { data: cloudRow, error: readError } = await supabase
           .from('workspaces')
           .select('payload')
@@ -677,6 +681,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
           setDb(cloudData);
           await AsyncStorage.setItem(STORE, JSON.stringify(cloudData));
         } else {
+          syncStage = 'écriture initiale dans workspaces';
           const { error: writeError } = await supabase
             .from('workspaces')
             .upsert({ id: user.id, payload: localData, updated_at: new Date().toISOString() });
@@ -685,7 +690,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         setSyncUserId(user.id);
         setSyncStatus('Synchronisation cloud active');
       } catch (error) {
-        const diagnostic = String(error?.message || error || 'Erreur inconnue').slice(0, 180);
+        const diagnostic = (syncStage + ' — ' + String(error?.message || error || 'Erreur inconnue')).slice(0, 180);
         console.warn('Synchronisation Supabase indisponible :', diagnostic);
         setSyncStatus('Erreur Supabase : ' + diagnostic);
       } finally {
