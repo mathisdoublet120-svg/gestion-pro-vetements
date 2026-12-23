@@ -499,7 +499,7 @@ function normalizeIncomingListing(input) {
   const margin = resale > 0 ? Number((profit / resale * 100).toFixed(2)) : 0;
   const score = Math.max(0, Math.min(100, Math.round(Number(input.score || 0))));
   const image = String(input.image_url || input.photo || "").trim();
-  return { title, platform, purchase_price: price, resale_estimate: resale, fees, profit, margin, score, recommendation: String(input.recommendation || "À ANALYSER").slice(0, 80), listing_url: listingUrl, image_url: /^https?:\\/\\//i.test(image) ? image : null };
+  return { title, platform, purchase_price: price, resale_estimate: resale, fees, profit, margin, score, recommendation: String(input.recommendation || "À ANALYSER").slice(0, 80), listing_url: listingUrl, image_url: /^https?:\/\//i.test(image) ? image : null };
 }
 
 function startIngestionServer() {
