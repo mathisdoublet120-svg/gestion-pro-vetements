@@ -202,6 +202,7 @@ client.on(Events.InteractionCreate, async interaction => {
       const revente = interaction.options.getNumber("revente", true);
       const frais = interaction.options.getNumber("frais") ?? 0;
       const lien = interaction.options.getString("lien");
+      const photo = interaction.options.getString("photo");
       const benefice = revente - achat - frais;
       const marge = revente > 0 ? (benefice / revente) * 100 : 0;
       const scoreBenefice = Math.max(0, Math.min(60, (benefice / 50) * 60));
@@ -237,7 +238,8 @@ client.on(Events.InteractionCreate, async interaction => {
             margin: Number(marge.toFixed(2)),
             score,
             recommendation: achatConseillé ? "ACHAT À ÉTUDIER" : "À ÉVITER OU À NÉGOCIER",
-            listing_url: lien && (lien.startsWith("http://") || lien.startsWith("https://")) ? lien : null
+            listing_url: lien && (lien.startsWith("http://") || lien.startsWith("https://")) ? lien : null,
+            image_url: photo && (photo.startsWith("http://") || photo.startsWith("https://")) ? photo : null
           });
           embed.addFields({ name: "Application", value: "🟢 Opportunité enregistrée dans Gestion Pro Vêtements." });
         } catch (saveError) {
