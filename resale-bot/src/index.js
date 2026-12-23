@@ -237,7 +237,7 @@ client.on(Events.InteractionCreate, async interaction => {
             margin: Number(marge.toFixed(2)),
             score,
             recommendation: achatConseillé ? "ACHAT À ÉTUDIER" : "À ÉVITER OU À NÉGOCIER",
-            listing_url: lien && /^https?:\\/\\//i.test(lien) ? lien : null
+            listing_url: lien && (lien.startsWith("http://") || lien.startsWith("https://")) ? lien : null
           });
           embed.addFields({ name: "Application", value: "🟢 Opportunité enregistrée dans Gestion Pro Vêtements." });
         } catch (saveError) {
