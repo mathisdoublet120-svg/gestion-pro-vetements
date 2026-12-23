@@ -18,9 +18,9 @@ export const commands = [
     ),
   new SlashCommandBuilder()
     .setName("objectif")
-    .setDescription("Affiche l'objectif de chiffre d'affaires mensuel.")
+    .setDescription("Affiche la progression réelle de ton objectif mensuel.")
     .addNumberOption(option =>
-      option.setName("montant").setDescription("Objectif mensuel en euros").setRequired(false).setMinValue(1)
+      option.setName("montant").setDescription("Objectif mensuel en euros (facultatif, défaut : 3000)").setRequired(false).setMinValue(1)
     ),
   new SlashCommandBuilder()
     .setName("stock")
