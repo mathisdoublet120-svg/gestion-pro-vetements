@@ -159,6 +159,25 @@ client.on(Events.InteractionCreate, async interaction => {
       return interaction.editReply({ embeds: [embed] });
     }
 
+    if (interaction.commandName === "bonnes-affaires") {
+      const recherche = interaction.options.getString("recherche", true).trim();
+      const prixMax = interaction.options.getInteger("prix_max", true);
+      const query = encodeURIComponent(recherche);
+      const vintedUrl = `https://www.vinted.fr/catalog?search_text=${query}&price_to=${prixMax}`;
+      const leboncoinUrl = `https://www.leboncoin.fr/recherche?text=${query}&price=min-${prixMax}`;
+      const embed = new EmbedBuilder()
+        .setColor(0xd6b36a)
+        .setTitle("🔎 Recherche de bonnes affaires")
+        .setDescription(`Recherche : **${recherche}**\\nPrix d'achat maximum : **${money(prixMax)}**`)
+        .addFields(
+          { name: "Vinted", value: `[Voir les annonces Vinted](<${vintedUrl}>)`, inline: true },
+          { name: "Leboncoin", value: `[Voir les annonces Leboncoin](<${leboncoinUrl}>)`, inline: true },
+          { name: "Conseil achat-revente", value: "Compare l'état, la marque, la taille et les prix de revente avant d'acheter. Utilise /marge pour calculer le bénéfice estimé." }
+        )
+        .setFooter({ text: "Recherche ouverte sur les plateformes ; aucune annonce n'est collectée automatiquement." });
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+
     if (interaction.commandName === "stock" || interaction.commandName === "stats") {
       await interaction.deferReply({ ephemeral: true });
       const { payload } = await readWorkspace();
