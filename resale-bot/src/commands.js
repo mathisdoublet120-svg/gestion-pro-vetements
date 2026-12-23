@@ -32,6 +32,24 @@ export const commands = [
       option.setName("prix_max").setDescription("Prix d'achat maximum en euros").setRequired(true).setMinValue(1).setMaxValue(10000)
     ),
   new SlashCommandBuilder()
+    .setName("scanner")
+    .setDescription("Évalue et note une annonce avant achat.")
+    .addStringOption(option =>
+      option.setName("article").setDescription("Nom de l'article et marque").setRequired(true).setMaxLength(100)
+    )
+    .addNumberOption(option =>
+      option.setName("achat").setDescription("Prix demandé en euros").setRequired(true).setMinValue(0.01)
+    )
+    .addNumberOption(option =>
+      option.setName("revente").setDescription("Prix de revente réaliste estimé").setRequired(true).setMinValue(0.01)
+    )
+    .addNumberOption(option =>
+      option.setName("frais").setDescription("Frais éventuels (transport, nettoyage...)").setRequired(false).setMinValue(0)
+    )
+    .addStringOption(option =>
+      option.setName("lien").setDescription("Lien de l'annonce Vinted ou Leboncoin (facultatif)").setRequired(false).setMaxLength(500)
+    ),
+  new SlashCommandBuilder()
     .setName("stock")
     .setDescription("Consulte le stock synchronisé de Gestion Pro Vêtements."),
   new SlashCommandBuilder()
