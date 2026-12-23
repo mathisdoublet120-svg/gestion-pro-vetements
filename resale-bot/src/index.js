@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { Client, Events, GatewayIntentBits, EmbedBuilder } from "discord.js";
+import ngrok from "@ngrok/ngrok";
 
 const {
   DISCORD_TOKEN,
@@ -683,7 +684,22 @@ function startIngestionServer() {
       return send(result.duplicate ? 200 : 201, { ok: true, duplicate: result.duplicate, message: result.duplicate ? "Annonce déjà enregistrée." : "Annonce ajoutée aux opportunités." });
     } catch (error) { console.error("Réception annonce impossible :", error); return send(400, { ok: false, error: String(error.message || "Données invalides").slice(0, 250) }); }
   });
-  server.listen(INGEST_PORT, "0.0.0.0", () => console.log("Passerelle annonces prête sur le port " + INGEST_PORT + " (/webhook/announcements)."));
+  server.listen(INGEST_PORT, "0.0.0.0", async () => {
+    console.log("Passerelle annonces prête sur le port " + INGEST_PORT + " (/webhook/announcements).");
+    if (!process.env.NGROK_AUTHTOKEN) {
+      console.warn("Tunnel HTTPS non démarré : configure NGROK_AUTHTOKEN dans les variables Wispbyte.");
+      return;
+    }
+    try {
+      const tunnel = await ngrok.forward({
+        addr: "127.0.0.1:" + INGEST_PORT,
+        authtoken_from_env: true
+      });
+      console.log("Passerelle HTTPS sécurisée : " + tunnel.url() + "/webhook/announcements");
+    } catch (error) {
+      console.error("Démarrage du tunnel HTTPS ngrok impossible :", error);
+    }
+  });
   server.on("error", error => console.error("Erreur passerelle annonces :", error));
 }
 startIngestionServer();
