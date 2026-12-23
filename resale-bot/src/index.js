@@ -53,6 +53,28 @@ const money = value => new Intl.NumberFormat("fr-FR", {
 
 async function saveOpportunity(opportunity) {
   if (!supabaseConfigured) throw new Error("Synchronisation Supabase non configurée.");
+  const userId = String(SUPABASE_USER_ID).trim();
+
+  // Détection des doublons par URL d'annonce (sans bloquer deux articles similaires).
+  const listingUrl = String(opportunity.listing_url || "").trim();
+  if (listingUrl) {
+    const checkUrl = new URL("/rest/v1/resale_opportunities", supabaseUrl);
+    checkUrl.searchParams.set("select", "id");
+    checkUrl.searchParams.set("user_id", `eq.${userId}`);
+    checkUrl.searchParams.set("listing_url", `eq.${listingUrl}`);
+    checkUrl.searchParams.set("limit", "1");
+    const checkResponse = await fetch(checkUrl, {
+      method: "GET",
+      headers: { apikey: supabaseKey, Accept: "application/json" }
+    });
+    if (!checkResponse.ok) {
+      const details = await checkResponse.text();
+      throw new Error(`Vérification doublon Supabase HTTP ${checkResponse.status}: ${details.slice(0, 250)}`);
+    }
+    const matches = await checkResponse.json();
+    if (Array.isArray(matches) && matches.length > 0) return { duplicate: true };
+  }
+
   const endpoint = new URL("/rest/v1/resale_opportunities", supabaseUrl);
   const response = await fetch(endpoint, {
     method: "POST",
@@ -61,12 +83,13 @@ async function saveOpportunity(opportunity) {
       "Content-Type": "application/json",
       Prefer: "return=minimal"
     },
-    body: JSON.stringify({ user_id: String(SUPABASE_USER_ID).trim(), ...opportunity })
+    body: JSON.stringify({ user_id: userId, ...opportunity })
   });
   if (!response.ok) {
     const details = await response.text();
     throw new Error(`Supabase HTTP ${response.status}: ${details.slice(0, 250)}`);
   }
+  return { duplicate: false };
 }
 
 client.once(Events.ClientReady, readyClient => {
@@ -228,7 +251,7 @@ client.on(Events.InteractionCreate, async interaction => {
       }
       if (interaction.commandName === "scanner") {
         try {
-          await saveOpportunity({
+          const saveResult = await saveOpportunity({
             title: article,
             platform: lien?.includes("leboncoin.") ? "Leboncoin" : lien?.includes("vinted.") ? "Vinted" : "Non précisée",
             purchase_price: achat,
@@ -238,10 +261,15 @@ client.on(Events.InteractionCreate, async interaction => {
             margin: Number(marge.toFixed(2)),
             score,
             recommendation: achatConseillé ? "ACHAT À ÉTUDIER" : "À ÉVITER OU À NÉGOCIER",
-            listing_url: lien && (lien.startsWith("http://") || lien.startsWith("https://")) ? lien : null,
+            listing_url: lien && (lien.startsWith("http://") || lien.startsWith("https://")) ? lien.trim() : null,
             image_url: photo && (photo.startsWith("http://") || photo.startsWith("https://")) ? photo : null
           });
-          embed.addFields({ name: "Application", value: "🟢 Opportunité enregistrée dans Gestion Pro Vêtements." });
+          embed.addFields({
+            name: "Application",
+            value: saveResult.duplicate
+              ? "🟡 Cette annonce est déjà enregistrée : aucun doublon ajouté."
+              : "🟢 Opportunité enregistrée dans Gestion Pro Vêtements."
+          });
         } catch (saveError) {
           console.error("Enregistrement opportunité impossible :", saveError);
           embed.addFields({ name: "Application", value: "🟠 Analyse effectuée, mais enregistrement cloud impossible. Vérifie la table Supabase." });
