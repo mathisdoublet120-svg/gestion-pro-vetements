@@ -232,7 +232,7 @@ client.on(Events.InteractionCreate, async interaction => {
             platform: lien?.includes("leboncoin.") ? "Leboncoin" : lien?.includes("vinted.") ? "Vinted" : "Non précisée",
             purchase_price: achat,
             resale_estimate: revente,
-            fees,
+            fees: frais,
             profit: benefice,
             margin: Number(marge.toFixed(2)),
             score,
