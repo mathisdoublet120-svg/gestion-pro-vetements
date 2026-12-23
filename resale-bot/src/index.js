@@ -178,7 +178,7 @@ client.on(Events.InteractionCreate, async interaction => {
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
 
-    if (interaction.commandName === "scanner") {
+    if (interaction.commandName === "scanner" || interaction.commandName === "evaluer") {
       const article = interaction.options.getString("article", true).trim();
       const achat = interaction.options.getNumber("achat", true);
       const revente = interaction.options.getNumber("revente", true);
