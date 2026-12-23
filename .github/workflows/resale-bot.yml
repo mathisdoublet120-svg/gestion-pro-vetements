@@ -13,6 +13,14 @@ on:
       - 'resale-bot/**'
       - '.github/workflows/resale-bot.yml'
   workflow_dispatch:
+    inputs:
+      action:
+        description: Action à exécuter
+        required: true
+        type: choice
+        options:
+          - check
+          - register
 
 permissions:
   contents: read
@@ -42,5 +50,10 @@ jobs:
       - name: Vérifier le code
         run: npm run check
 
-      - name: Résultat
-        run: echo "Contrôle du code réussi. Le démarrage et l'enregistrement Discord restent gérés par Wispbyte."
+      - name: Enregistrer les commandes Discord
+        if: ${{ inputs.action == 'register' }}
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: npm run register
