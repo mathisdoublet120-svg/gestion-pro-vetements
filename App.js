@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text,
+  Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Image,
   TextInput, TouchableOpacity, View, Platform, Linking
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -762,9 +762,9 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
       setOpportunitiesStatus('Chargement des opportunités…');
       const { data, error } = await supabase
         .from('resale_opportunities')
-        .select('id,title,platform,purchase_price,resale_estimate,fees,profit,margin,score,recommendation,listing_url,created_at')
+        .select('id,title,platform,purchase_price,resale_estimate,fees,profit,margin,score,recommendation,listing_url,image_url,created_at')
         .eq('user_id', syncUserId)
-        .order('created_at', { ascending: false })
+        .order('score', { ascending: false })
         .limit(30);
       if (cancelled) return;
       if (error) {
@@ -1603,8 +1603,10 @@ const salesGroups = useMemo(() => {
     <Text style={styles.rowDetail}>{opportunitiesStatus}</Text>
     {opportunities.map(item => (
       <View key={item.id} style={styles.itemCard}>
+        {!!item.image_url && <Image source={{ uri: item.image_url }} style={{ width: '100%', height: 190, borderRadius: 12, marginBottom: 10 }} resizeMode="cover" />}
         <Text style={styles.rowTitle}>{item.title}</Text>
-        <Text style={styles.rowDetail}>{item.platform || 'Plateforme non précisée'} · Score {Number(item.score || 0)}/100</Text>
+        <Text style={styles.actionText}>RANG #{opportunities.findIndex(x => x.id === item.id) + 1} · SCORE {Number(item.score || 0)}/100</Text>
+        <Text style={styles.rowDetail}>{item.platform || 'Plateforme non précisée'}</Text>
         <Text style={styles.rowDetail}>Achat {euro(item.purchase_price)} · Revente estimée {euro(item.resale_estimate)}</Text>
         <Text style={styles.rowDetail}>Bénéfice estimé {euro(item.profit)} · Marge {Number(item.margin || 0).toFixed(1)} %</Text>
         <Text style={styles.actionText}>{item.recommendation || 'À analyser'}</Text>
