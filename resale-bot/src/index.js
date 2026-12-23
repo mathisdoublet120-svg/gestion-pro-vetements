@@ -1,7 +1,5 @@
 import "dotenv/config";
 import { Client, Events, GatewayIntentBits, EmbedBuilder } from "discord.js";
-import { createClient } from "@supabase/supabase-js";
-
 const {
   DISCORD_TOKEN,
   SUPABASE_URL,
@@ -10,11 +8,39 @@ const {
 } = process.env;
 if (!DISCORD_TOKEN) throw new Error("DISCORD_TOKEN est manquant.");
 
-const supabase = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
-  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    })
-  : null;
+const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\\/+$/, "");
+const supabaseKey = String(SUPABASE_SERVICE_ROLE_KEY || "").trim();
+const supabaseConfigured = Boolean(supabaseUrl && supabaseKey);
+
+async function readWorkspace() {
+  if (!supabaseConfigured || !SUPABASE_USER_ID) {
+    throw new Error("Synchronisation non configurée : ajoute SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY et SUPABASE_USER_ID.");
+  }
+  const userId = String(SUPABASE_USER_ID).trim();
+  const endpoint = new URL("/rest/v1/workspaces", supabaseUrl);
+  endpoint.searchParams.set("select", "payload,updated_at");
+  endpoint.searchParams.set("id", `eq.${userId}`);
+
+  const response = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      apikey: supabaseKey,
+      Authorization: `Bearer ${supabaseKey}`,
+      Accept: "application/json"
+    }
+  });
+
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Supabase HTTP ${response.status}: ${details.slice(0, 400)}`);
+  }
+
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length === 0) {
+    throw new Error("Aucun espace trouvé pour SUPABASE_USER_ID. Vérifie l'identifiant utilisateur.");
+  }
+  return rows[0];
+}
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
