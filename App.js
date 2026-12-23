@@ -661,11 +661,8 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         if (sessionError) throw sessionError;
         let user = sessionData.session?.user;
         if (!user) {
-          syncStage = 'test réseau Supabase';
-          const probeResponse = await fetch(supabaseUrl + '/auth/v1/health');
-          if (!probeResponse.ok) {
-            throw new Error('Test réseau HTTP ' + probeResponse.status);
-          }
+          // Ne pas bloquer l'authentification sur /auth/v1/health : cette route
+          // peut répondre 401 sans clé et ce n'est pas un test fiable ici.
           syncStage = 'connexion anonyme';
           const { data, error } = await supabase.auth.signInAnonymously();
           if (error) throw error;
