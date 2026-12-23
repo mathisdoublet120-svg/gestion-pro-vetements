@@ -47,6 +47,82 @@ async function readWorkspace() {
   return rows[0];
 }
 
+
+function currentParisMonth() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Paris", year: "numeric", month: "2-digit"
+  }).formatToParts(new Date());
+  return `${parts.find(p => p.type === "year")?.value}-${parts.find(p => p.type === "month")?.value}`;
+}
+
+function cleanLabel(value) {
+  return String(value || "").trim().replace(/\\s+/g, " ");
+}
+
+function summarizeLearning(payload) {
+  const sales = Array.isArray(payload.sales) ? payload.sales : [];
+  const purchases = Array.isArray(payload.purchases) ? payload.purchases : [];
+  const products = Array.isArray(payload.products) ? payload.products : [];
+  const brandStats = new Map();
+  const categoryStats = new Map();
+
+  const addStat = (map, label, sale) => {
+    const key = cleanLabel(label);
+    if (!key) return;
+    const stat = map.get(key) || { label: key, units: 0, revenue: 0, profit: 0, count: 0, days: 0, dated: 0 };
+    const qty = Math.max(1, Number(sale.qty || 1));
+    const revenue = Number(sale.price || 0) * qty;
+    const profit = ((Number(sale.price || 0) - Number(sale.cost || 0)) * qty) - Number(sale.fees || 0);
+    stat.units += qty;
+    stat.revenue += revenue;
+    stat.profit += profit;
+    stat.count += 1;
+    const listed = Date.parse(sale.listedAt || "");
+    const sold = Date.parse(sale.date || "");
+    if (Number.isFinite(listed) && Number.isFinite(sold) && sold >= listed) {
+      stat.days += (sold - listed) / 86400000;
+      stat.dated += 1;
+    }
+    map.set(key, stat);
+  };
+
+  for (const sale of sales) {
+    addStat(brandStats, sale.brand, sale);
+    addStat(categoryStats, sale.category || sale.productCategory, sale);
+  }
+
+  const month = currentParisMonth();
+  const spent = purchases
+    .filter(item => String(item.date || "").slice(0, 7) === month)
+    .reduce((sum, item) => sum + Number(item.total ?? (Number(item.cost || 0) * Number(item.qty || 0))), 0);
+
+  const rank = map => [...map.values()].sort((a, b) => b.profit - a.profit);
+  const knownBrands = new Set([
+    ...products.map(p => cleanLabel(p.brand).toLowerCase()),
+    ...purchases.map(p => cleanLabel(p.brand).toLowerCase()),
+    ...sales.map(s => cleanLabel(s.brand).toLowerCase())
+  ].filter(Boolean));
+
+  return {
+    salesCount: sales.length,
+    purchaseCount: purchases.length,
+    spent,
+    remainingBudget: Math.max(0, 300 - spent),
+    brands: rank(brandStats),
+    categories: rank(categoryStats),
+    knownBrands
+  };
+}
+
+function learningLines(stats, rows) {
+  if (!rows.length) return "Pas encore assez de ventes enregistrées pour établir un classement fiable.";
+  return rows.slice(0, 4).map((item, index) => {
+    const avg = item.units ? item.profit / item.units : 0;
+    const days = item.dated ? ` · délai moyen ${Math.round(item.days / item.dated)} j` : "";
+    return `${index + 1}. **${item.label}** — ${money(item.profit)} de bénéfice cumulé · ${money(avg)}/unité${days}`;
+  }).join("\\n");
+}
+
 const money = value => new Intl.NumberFormat("fr-FR", {
   style: "currency", currency: "EUR"
 }).format(Number(value || 0));
@@ -124,6 +200,62 @@ process.once("SIGTERM", () => shutdown("SIGTERM"));
 client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.isChatInputCommand()) return;
   try {
+
+    if (interaction.commandName === "apprentissage") {
+      await interaction.deferReply({ ephemeral: true });
+      const { payload } = await readWorkspace();
+      const stats = summarizeLearning(payload || {});
+      const embed = new EmbedBuilder()
+        .setColor(0xd6b36a)
+        .setTitle("🧠 Profil adaptatif — Resale Bot Pro")
+        .setDescription("Le profil est calculé à partir de tes achats et ventes synchronisés. Il évolue quand tu ajoutes de nouvelles données.")
+        .addFields(
+          { name: "Données analysées", value: `${stats.salesCount} ventes · ${stats.purchaseCount} achats`, inline: true },
+          { name: "Budget restant ce mois", value: money(stats.remainingBudget), inline: true },
+          { name: "Plafond mensuel", value: "300,00 € — aucune hausse automatique", inline: true },
+          { name: "Marques les plus rentables", value: learningLines(stats, stats.brands), inline: false },
+          { name: "Catégories les plus rentables", value: learningLines(stats, stats.categories), inline: false }
+        )
+        .setFooter({ text: "Les résultats dépendent des données saisies ; une corrélation ne garantit pas une future vente." });
+      return interaction.editReply({ embeds: [embed] });
+    }
+
+    if (interaction.commandName === "niches") {
+      await interaction.deferReply({ ephemeral: true });
+      const { payload } = await readWorkspace();
+      const stats = summarizeLearning(payload || {});
+      const candidateBrands = [
+        "Eddie Bauer", "L.L.Bean", "Berghaus", "Helly Hansen", "Fjällräven",
+        "Mammut", "Salomon", "Jack Wolfskin", "Mountain Hardwear", "Napapijri",
+        "Timberland", "Carhartt", "Dickies", "Obey", "Aime Leon Dore"
+      ].filter(name => !stats.knownBrands.has(name.toLowerCase())).slice(0, 8);
+      const knownCategories = new Set([
+        ...(payload.products || []).map(p => cleanLabel(p.category).toLowerCase()),
+        ...(payload.sales || []).map(s => cleanLabel(s.category || s.productCategory).toLowerCase())
+      ]);
+      const categoryIdeas = [
+        "Polaires et gilets outdoor", "Vestes techniques et coupe-vent",
+        "Sweats et demi-zips vintage", "Sportswear et survêtements",
+        "Mailles et pulls de marque"
+      ].filter(name => !knownCategories.has(name.toLowerCase()));
+      const brandText = candidateBrands.length
+        ? candidateBrands.map(name => `• **${name}**`).join("\\n")
+        : "Tu as déjà exploré toutes les marques de cette première liste.";
+      const categoryText = categoryIdeas.slice(0, 5).map(name => `• ${name}`).join("\\n") || "Continue à enrichir ton historique pour découvrir d'autres pistes.";
+      const embed = new EmbedBuilder()
+        .setColor(0xd6b36a)
+        .setTitle("🧭 Explorateur de nouvelles niches")
+        .setDescription("Pistes de test générées à partir de ton profil actuel et d'une liste de marques complémentaires. Ce ne sont pas des tendances vérifiées en temps réel.")
+        .addFields(
+          { name: "Marques encore peu explorées", value: brandText, inline: false },
+          { name: "Catégories à tester", value: categoryText, inline: false },
+          { name: "Budget disponible", value: money(stats.remainingBudget), inline: true },
+          { name: "Règle de sécurité", value: "Aucun achat automatique ; plafond strict de 300 €/mois.", inline: true }
+        )
+        .setFooter({ text: "Teste une petite quantité, enregistre les résultats, puis /apprentissage affinera les priorités." });
+      return interaction.editReply({ embeds: [embed] });
+    }
+
     if (interaction.commandName === "ping") {
       return interaction.reply({ content: "🟢 Resale Bot Pro est opérationnel.", ephemeral: true });
     }
