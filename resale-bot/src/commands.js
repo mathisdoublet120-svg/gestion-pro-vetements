@@ -1,6 +1,14 @@
 import { SlashCommandBuilder } from "discord.js";
 
 export const commands = [
+
+  new SlashCommandBuilder()
+    .setName("apprentissage")
+    .setDescription("Analyse tes achats et ventes pour adapter ton profil de revente."),
+  new SlashCommandBuilder()
+    .setName("niches")
+    .setDescription("Découvre des marques et catégories à tester selon ton profil."),
+
   new SlashCommandBuilder()
     .setName("ping")
     .setDescription("Vérifie que Resale Bot Pro fonctionne."),
