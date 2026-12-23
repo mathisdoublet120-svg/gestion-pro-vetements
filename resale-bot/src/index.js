@@ -10,7 +10,7 @@ const {
 
 if (!DISCORD_TOKEN) throw new Error("DISCORD_TOKEN est manquant.");
 
-const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\\/+$/, "");
+const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\/+$/, "");
 const supabaseKey = String(SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const supabaseConfigured = Boolean(supabaseUrl && supabaseKey && SUPABASE_USER_ID);
 
