@@ -47,6 +47,57 @@ async function readWorkspace() {
   return rows[0];
 }
 
+async function createSearchProfile({ name, keywords, maxPrice, minProfit }) {
+  const endpoint = new URL("/rest/v1/resale_search_profiles", supabaseUrl);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      apikey: supabaseKey,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    },
+    body: JSON.stringify({
+      user_id: String(SUPABASE_USER_ID).trim(),
+      name: cleanLabel(name).slice(0, 50),
+      keywords: cleanLabel(keywords).slice(0, 150),
+      max_price: Number(maxPrice),
+      min_profit: Number(minProfit || 15),
+      active: true
+    })
+  });
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Création recherche HTTP ${response.status}: ${details.slice(0, 250)}`);
+  }
+  return response.json();
+}
+
+async function listSearchProfiles() {
+  const endpoint = new URL("/rest/v1/resale_search_profiles", supabaseUrl);
+  endpoint.searchParams.set("select", "name,keywords,max_price,min_profit,active");
+  endpoint.searchParams.set("user_id", `eq.${String(SUPABASE_USER_ID).trim()}`);
+  endpoint.searchParams.set("active", "eq.true");
+  endpoint.searchParams.set("order", "created_at.desc");
+  const response = await fetch(endpoint, { headers: { apikey: supabaseKey, Accept: "application/json" } });
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Lecture recherches HTTP ${response.status}: ${details.slice(0, 250)}`);
+  }
+  return response.json();
+}
+
+function matchingProfiles(listing, profiles) {
+  const haystack = String(listing.title || "").toLocaleLowerCase("fr");
+  return profiles.filter(profile => {
+    const terms = String(profile.keywords || "").split(",").map(term => term.trim().toLocaleLowerCase("fr")).filter(Boolean);
+    const keywordMatch = terms.length === 0 || terms.some(term => haystack.includes(term));
+    return keywordMatch
+      && Number(listing.purchase_price) <= Number(profile.max_price)
+      && Number(listing.profit) >= Number(profile.min_profit);
+  });
+}
+
+
 
 function currentParisMonth() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -228,6 +279,42 @@ process.once("SIGTERM", () => shutdown("SIGTERM"));
 client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.isChatInputCommand()) return;
   try {
+
+    if (interaction.commandName === "recherche-ajouter") {
+      await interaction.deferReply({ ephemeral: true });
+      const name = interaction.options.getString("nom", true);
+      const keywords = interaction.options.getString("mots_cles", true);
+      const maxPrice = interaction.options.getNumber("prix_max", true);
+      const minProfit = interaction.options.getNumber("benefice_min") ?? 15;
+      const rows = await createSearchProfile({ name, keywords, maxPrice, minProfit });
+      const profile = rows[0];
+      const embed = new EmbedBuilder()
+        .setColor(0x42c98a)
+        .setTitle("🔎 Recherche personnalisée créée")
+        .setDescription(`**${profile.name}**`)
+        .addFields(
+          { name: "Mots-clés", value: profile.keywords, inline: false },
+          { name: "Prix maximum", value: money(profile.max_price), inline: true },
+          { name: "Bénéfice minimum", value: money(profile.min_profit), inline: true },
+          { name: "Mode", value: "Active en parallèle du scanner général", inline: false }
+        )
+        .setFooter({ text: "La recherche classe les annonces reçues par une source connectée ; elle ne collecte pas elle-même Vinted." });
+      return interaction.editReply({ embeds: [embed] });
+    }
+
+    if (interaction.commandName === "recherches") {
+      await interaction.deferReply({ ephemeral: true });
+      const profiles = await listSearchProfiles();
+      const description = profiles.length
+        ? profiles.map((p, i) => `**${i + 1}. ${p.name}** — ${p.keywords}\nPrix max ${money(p.max_price)} · bénéfice min ${money(p.min_profit)}`).join("\n\n")
+        : "Aucune recherche personnalisée enregistrée. Utilise /recherche-ajouter pour en créer une.";
+      const embed = new EmbedBuilder()
+        .setColor(0xd6b36a)
+        .setTitle("📌 Tes recherches personnalisées")
+        .setDescription(description.slice(0, 4000))
+        .setFooter({ text: "Ces critères fonctionnent en parallèle du scanner général." });
+      return interaction.editReply({ embeds: [embed] });
+    }
 
     if (interaction.commandName === "apprentissage") {
       await interaction.deferReply({ ephemeral: true });
@@ -586,6 +673,12 @@ function startIngestionServer() {
       for await (const chunk of req) { bytes += chunk.length; if (bytes > MAX_WEBHOOK_BYTES) { send(413, { ok: false, error: "Charge utile trop volumineuse." }); req.destroy(); return; } raw += chunk.toString("utf8"); }
       const remainingBudget = await getMonthlyBudgetRemaining();
       const listing = normalizeIncomingListing(JSON.parse(raw), remainingBudget);
+      const profiles = await listSearchProfiles();
+      const matched = matchingProfiles(listing, profiles);
+      if (matched.length) {
+        const labels = matched.slice(0, 2).map(profile => profile.name).join(", ");
+        listing.recommendation = `${listing.recommendation} · ${labels}`.slice(0, 80);
+      }
       const result = await saveOpportunity(listing);
       return send(result.duplicate ? 200 : 201, { ok: true, duplicate: result.duplicate, message: result.duplicate ? "Annonce déjà enregistrée." : "Annonce ajoutée aux opportunités." });
     } catch (error) { console.error("Réception annonce impossible :", error); return send(400, { ok: false, error: String(error.message || "Données invalides").slice(0, 250) }); }
