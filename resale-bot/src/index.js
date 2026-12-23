@@ -1,47 +1,49 @@
 import "dotenv/config";
 import { Client, Events, GatewayIntentBits, EmbedBuilder } from "discord.js";
-import { createClient } from "@supabase/supabase-js";
+
 const {
   DISCORD_TOKEN,
   SUPABASE_URL,
   SUPABASE_SERVICE_ROLE_KEY,
   SUPABASE_USER_ID
 } = process.env;
+
 if (!DISCORD_TOKEN) throw new Error("DISCORD_TOKEN est manquant.");
 
-const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\\/+$/, "");
 const supabaseKey = String(SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const supabaseConfigured = Boolean(supabaseUrl && supabaseKey && SUPABASE_USER_ID);
 
-const supabase = supabaseConfigured
-  ? createClient(supabaseUrl, supabaseKey, {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-        detectSessionInUrl: false
-      }
-    })
-  : null;
-
 async function readWorkspace() {
-  if (!supabase || !SUPABASE_USER_ID) {
-    throw new Error("Synchronisation non configurée : vérifie SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY et SUPABASE_USER_ID.");
+  if (!supabaseConfigured) {
+    throw new Error("Synchronisation non configurée : vérifie les variables Supabase sur Wispbyte.");
   }
 
-  const { data, error } = await supabase
-    .from("workspaces")
-    .select("payload, updated_at")
-    .eq("id", String(SUPABASE_USER_ID).trim())
-    .single();
+  const endpoint = new URL("/rest/v1/workspaces", supabaseUrl);
+  endpoint.searchParams.set("select", "payload,updated_at");
+  endpoint.searchParams.set("id", `eq.${String(SUPABASE_USER_ID).trim()}`);
 
-  if (error) {
-    throw new Error(`Supabase : ${error.message} (code ${error.code || "inconnu"})`);
+  // Les nouvelles clés sb_secret_ sont des clés API, pas des JWT.
+  // On les transmet dans apikey uniquement, sans Authorization: Bearer.
+  const response = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      apikey: supabaseKey,
+      Accept: "application/json"
+    }
+  });
+
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Supabase HTTP ${response.status}: ${details.slice(0, 300)}`);
   }
 
-  return data;
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length === 0) {
+    throw new Error("Aucun espace trouvé pour cet identifiant utilisateur.");
+  }
+  return rows[0];
 }
-
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 const money = value => new Intl.NumberFormat("fr-FR", {
   style: "currency", currency: "EUR"
