@@ -56,13 +56,18 @@ jobs:
           SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
         run: |
           set -eu
-          code=$(curl --silent --show-error --output /tmp/supabase-auth-response.txt --write-out "%{http_code}" \
-            --header "apikey: $SUPABASE_KEY" \
-            --header "Authorization: Bearer $SUPABASE_KEY" \
-            "$SUPABASE_URL/auth/v1/settings")
+          CLEAN_URL="$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]' | sed 's:/*$::')"
+          CLEAN_KEY="$(printf '%s' "$SUPABASE_KEY" | tr -d '[:space:]')"
+          test -n "$CLEAN_URL" || (echo "Supabase URL is empty" && exit 1)
+          test -n "$CLEAN_KEY" || (echo "Supabase public key is empty" && exit 1)
+          echo "Supabase URL length: ${#CLEAN_URL}; public key length: ${#CLEAN_KEY}"
+          code=$(curl --silent --show-error --output /tmp/supabase-auth-response.txt --write-out "%{http_code}" \\
+            --header "apikey: $CLEAN_KEY" \\
+            --header "Authorization: Bearer $CLEAN_KEY" \\
+            "$CLEAN_URL/auth/v1/settings")
           echo "Supabase Auth API HTTP status: $code"
           if [ "$code" != "200" ]; then
-            echo "Supabase Auth API test failed."
+            echo "Supabase Auth API test failed; response body is intentionally not printed."
             exit 1
           fi
           echo "Supabase Auth API reachable and public key accepted."
