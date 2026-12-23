@@ -48,6 +48,9 @@ export const commands = [
     )
     .addStringOption(option =>
       option.setName("lien").setDescription("Lien de l'annonce Vinted ou Leboncoin (facultatif)").setRequired(false).setMaxLength(500)
+    )
+    .addStringOption(option =>
+      option.setName("photo").setDescription("URL directe de la photo de l'article (facultatif)").setRequired(false).setMaxLength(500)
     ),
   new SlashCommandBuilder()
     .setName("evaluer")
