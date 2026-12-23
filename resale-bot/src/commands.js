@@ -23,6 +23,15 @@ export const commands = [
       option.setName("montant").setDescription("Objectif mensuel en euros (facultatif, défaut : 3000)").setRequired(false).setMinValue(1)
     ),
   new SlashCommandBuilder()
+    .setName("bonnes-affaires")
+    .setDescription("Ouvre une recherche ciblée de bonnes affaires sur Vinted et Leboncoin.")
+    .addStringOption(option =>
+      option.setName("recherche").setDescription("Article ou mots-clés (ex. polaire Patagonia)").setRequired(true).setMaxLength(100)
+    )
+    .addIntegerOption(option =>
+      option.setName("prix_max").setDescription("Prix d'achat maximum en euros").setRequired(true).setMinValue(1).setMaxValue(10000)
+    ),
+  new SlashCommandBuilder()
     .setName("stock")
     .setDescription("Consulte le stock synchronisé de Gestion Pro Vêtements."),
   new SlashCommandBuilder()
