@@ -14,6 +14,8 @@ const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\\/+$/, "");
 const supabaseKey = String(SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const supabaseConfigured = Boolean(supabaseUrl && supabaseKey && SUPABASE_USER_ID);
 
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
 async function readWorkspace() {
   if (!supabaseConfigured) {
     throw new Error("Synchronisation non configurée : vérifie les variables Supabase sur Wispbyte.");
@@ -106,11 +108,55 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 
     if (interaction.commandName === "objectif") {
+      await interaction.deferReply({ ephemeral: true });
       const montant = interaction.options.getNumber("montant") ?? 3000;
-      return interaction.reply({
-        content: `🎯 Objectif mensuel de chiffre d'affaires : **${montant.toLocaleString("fr-FR")} €**.\nBudget d'achat de référence : **300 € / mois**.`,
-        ephemeral: true
-      });
+      const budgetMensuel = 300;
+      const { payload } = await readWorkspace();
+      const sales = payload.sales || [];
+      const purchases = payload.purchases || [];
+
+      const dateParts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Paris",
+        year: "numeric",
+        month: "2-digit"
+      }).formatToParts(new Date());
+      const year = dateParts.find(part => part.type === "year")?.value;
+      const monthNumber = dateParts.find(part => part.type === "month")?.value;
+      const currentMonth = `${year}-${monthNumber}`;
+      const monthLabel = new Intl.DateTimeFormat("fr-FR", {
+        timeZone: "Europe/Paris",
+        month: "long",
+        year: "numeric"
+      }).format(new Date());
+
+      const monthSales = sales.filter(item => String(item.date || "").slice(0, 7) === currentMonth);
+      const monthPurchases = purchases.filter(item => String(item.date || "").slice(0, 7) === currentMonth);
+      const revenue = monthSales.reduce((sum, item) =>
+        sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+      const spent = monthPurchases.reduce((sum, item) =>
+        sum + Number(item.total ?? (Number(item.cost || 0) * Number(item.qty || 0))), 0);
+      const remainingRevenue = Math.max(0, montant - revenue);
+      const remainingBudget = Math.max(0, budgetMensuel - spent);
+      const progress = Math.min(100, montant > 0 ? (revenue / montant) * 100 : 0);
+      const budgetProgress = Math.min(100, (spent / budgetMensuel) * 100);
+      const progressBar = "█".repeat(Math.round(progress / 10)) + "░".repeat(10 - Math.round(progress / 10));
+      const budgetBar = "█".repeat(Math.round(budgetProgress / 10)) + "░".repeat(10 - Math.round(budgetProgress / 10));
+
+      const embed = new EmbedBuilder()
+        .setColor(progress >= 100 ? 0x42c98a : 0xd6b36a)
+        .setTitle("🎯 Objectif mensuel — Gestion Pro Vêtements")
+        .setDescription(`Période : **${monthLabel}**\n${progressBar} **${progress.toFixed(1)} %**`)
+        .addFields(
+          { name: "Chiffre d'affaires réalisé", value: money(revenue), inline: true },
+          { name: "Objectif mensuel", value: money(montant), inline: true },
+          { name: "Reste à atteindre", value: money(remainingRevenue), inline: true },
+          { name: "Budget d'achat consommé", value: money(spent), inline: true },
+          { name: "Budget de référence", value: money(budgetMensuel), inline: true },
+          { name: "Budget restant", value: money(remainingBudget), inline: true }
+        )
+        .addFields({ name: "Suivi du budget", value: budgetBar + ` **${budgetProgress.toFixed(1)} %**` })
+        .setFooter({ text: "Calculé automatiquement depuis les ventes et achats synchronisés." });
+      return interaction.editReply({ embeds: [embed] });
     }
 
     if (interaction.commandName === "stock" || interaction.commandName === "stats") {
