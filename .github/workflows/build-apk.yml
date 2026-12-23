@@ -61,10 +61,7 @@ jobs:
           test -n "$CLEAN_URL" || (echo "Supabase URL is empty" && exit 1)
           test -n "$CLEAN_KEY" || (echo "Supabase public key is empty" && exit 1)
           echo "Supabase URL length: ${#CLEAN_URL}; public key length: ${#CLEAN_KEY}"
-          code=$(curl --silent --show-error --output /tmp/supabase-auth-response.txt --write-out "%{http_code}" \\
-            --header "apikey: $CLEAN_KEY" \\
-            --header "Authorization: Bearer $CLEAN_KEY" \\
-            "$CLEAN_URL/auth/v1/settings")
+          code=$(curl --silent --show-error --output /tmp/supabase-auth-response.txt --write-out "%{http_code}" --header "apikey: $CLEAN_KEY" --header "Authorization: Bearer $CLEAN_KEY" "$CLEAN_URL/auth/v1/settings")
           echo "Supabase Auth API HTTP status: $code"
           if [ "$code" != "200" ]; then
             echo "Supabase Auth API test failed; response body is intentionally not printed."
