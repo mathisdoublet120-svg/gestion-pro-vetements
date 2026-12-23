@@ -10,7 +10,7 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
-import { supabase, supabaseUrl, isSupabaseConfigured } from './src/supabase';
+import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from './src/supabase';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -663,10 +663,37 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         if (!user) {
           // Ne pas bloquer l'authentification sur /auth/v1/health : cette route
           // peut répondre 401 sans clé et ce n'est pas un test fiable ici.
-          syncStage = 'connexion anonyme';
-          const { data, error } = await supabase.auth.signInAnonymously();
+          syncStage = 'test API inscription anonyme';
+          let signupResponse;
+          try {
+            signupResponse = await fetch(supabaseUrl.replace(/\\/$/, '') + '/auth/v1/signup', {
+              method: 'POST',
+              headers: {
+                apikey: supabaseAnonKey,
+                Authorization: 'Bearer ' + supabaseAnonKey,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ data: {} })
+            });
+          } catch (networkError) {
+            throw new Error('Requête /auth/v1/signup impossible : ' + String(networkError?.message || networkError));
+          }
+          const signupText = await signupResponse.text();
+          let signupData = {};
+          try { signupData = signupText ? JSON.parse(signupText) : {}; } catch (_) {}
+          if (!signupResponse.ok) {
+            throw new Error('HTTP ' + signupResponse.status + ' — ' + String(signupData.msg || signupData.message || signupData.error_description || signupText || 'réponse vide').slice(0, 130));
+          }
+          if (!signupData.access_token || !signupData.refresh_token) {
+            throw new Error('Réponse inscription sans jetons de session.');
+          }
+          syncStage = 'enregistrement session anonyme';
+          const { data, error } = await supabase.auth.setSession({
+            access_token: signupData.access_token,
+            refresh_token: signupData.refresh_token
+          });
           if (error) throw error;
-          user = data.user;
+          user = data.user || signupData.user;
         }
         if (!user?.id) throw new Error('Identifiant utilisateur Supabase indisponible.');
 
