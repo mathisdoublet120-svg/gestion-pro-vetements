@@ -472,4 +472,53 @@ client.on(Events.InteractionCreate, async interaction => {
 if (supabaseConfigured && SUPABASE_USER_ID) console.log("Configuration Supabase présente ; lecture de l'espace activée.");
 else console.log("Supabase non configuré : le bot reste disponible en mode commandes locales.");
 
+
+// Passerelle HTTP pour les flux d'annonces autorisés.
+// Configure INGEST_SECRET (secret long et aléatoire) dans l'hébergement.
+// Le fournisseur doit envoyer ce secret dans l'en-tête x-ingest-secret.
+import { createServer } from "node:http";
+
+const INGEST_SECRET = String(process.env.INGEST_SECRET || "").trim();
+const INGEST_PORT = Number(process.env.INGEST_PORT || process.env.PORT || 3000);
+const MAX_WEBHOOK_BYTES = 256 * 1024;
+
+function normalizeIncomingListing(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Le corps doit être un objet JSON.");
+  const title = String(input.title || input.name || "").trim().slice(0, 180);
+  const platformRaw = String(input.platform || "").toLowerCase();
+  const platform = platformRaw.includes("vinted") ? "Vinted" : (platformRaw.includes("leboncoin") || platformRaw === "lbc") ? "Leboncoin" : "";
+  const listingUrl = String(input.listing_url || input.url || "").trim();
+  if (!title) throw new Error("Champ title manquant.");
+  if (!platform) throw new Error("Plateforme non reconnue : Vinted ou Leboncoin attendue.");
+  if (!/^https?:\\/\\//i.test(listingUrl)) throw new Error("Lien d'annonce HTTP(S) obligatoire.");
+  const price = Number(input.purchase_price ?? input.price);
+  if (!Number.isFinite(price) || price <= 0 || price > 100000) throw new Error("Prix d'achat invalide.");
+  const resale = Number(input.resale_estimate || 0);
+  const fees = Math.max(0, Number(input.fees || 0));
+  const profit = Number.isFinite(Number(input.profit)) ? Number(input.profit) : resale - price - fees;
+  const margin = resale > 0 ? Number((profit / resale * 100).toFixed(2)) : 0;
+  const score = Math.max(0, Math.min(100, Math.round(Number(input.score || 0))));
+  const image = String(input.image_url || input.photo || "").trim();
+  return { title, platform, purchase_price: price, resale_estimate: resale, fees, profit, margin, score, recommendation: String(input.recommendation || "À ANALYSER").slice(0, 80), listing_url: listingUrl, image_url: /^https?:\\/\\//i.test(image) ? image : null };
+}
+
+function startIngestionServer() {
+  if (!INGEST_SECRET || INGEST_SECRET.length < 24) { console.warn("Passerelle annonces désactivée : configure INGEST_SECRET (24 caractères minimum)."); return; }
+  const server = createServer(async (req, res) => {
+    const send = (status, data) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(JSON.stringify(data)); };
+    if (req.method === "GET" && req.url === "/health") return send(200, { ok: true, service: "Resale Bot Pro ingestion", ready: true });
+    if (req.method !== "POST" || req.url !== "/webhook/announcements") return send(404, { ok: false, error: "Route introuvable." });
+    if (req.headers["x-ingest-secret"] !== INGEST_SECRET) return send(401, { ok: false, error: "Authentification invalide." });
+    try {
+      let raw = ""; let bytes = 0;
+      for await (const chunk of req) { bytes += chunk.length; if (bytes > MAX_WEBHOOK_BYTES) { send(413, { ok: false, error: "Charge utile trop volumineuse." }); req.destroy(); return; } raw += chunk.toString("utf8"); }
+      const listing = normalizeIncomingListing(JSON.parse(raw));
+      const result = await saveOpportunity(listing);
+      return send(result.duplicate ? 200 : 201, { ok: true, duplicate: result.duplicate, message: result.duplicate ? "Annonce déjà enregistrée." : "Annonce ajoutée aux opportunités." });
+    } catch (error) { console.error("Réception annonce impossible :", error); return send(400, { ok: false, error: String(error.message || "Données invalides").slice(0, 250) }); }
+  });
+  server.listen(INGEST_PORT, "0.0.0.0", () => console.log("Passerelle annonces prête sur le port " + INGEST_PORT + " (/webhook/announcements)."));
+  server.on("error", error => console.error("Erreur passerelle annonces :", error));
+}
+startIngestionServer();
 client.login(DISCORD_TOKEN);
