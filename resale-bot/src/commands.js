@@ -3,6 +3,26 @@ import { SlashCommandBuilder } from "discord.js";
 export const commands = [
 
   new SlashCommandBuilder()
+    .setName("recherche-ajouter")
+    .setDescription("Crée une recherche personnalisée en parallèle du scanner général.")
+    .addStringOption(option =>
+      option.setName("nom").setDescription("Nom de ta recherche").setRequired(true).setMaxLength(50)
+    )
+    .addStringOption(option =>
+      option.setName("mots_cles").setDescription("Mots-clés séparés par des virgules (marques, types, modèles)").setRequired(true).setMaxLength(150)
+    )
+    .addNumberOption(option =>
+      option.setName("prix_max").setDescription("Prix d'achat maximum en euros").setRequired(true).setMinValue(1).setMaxValue(300)
+    )
+    .addNumberOption(option =>
+      option.setName("benefice_min").setDescription("Bénéfice net minimum visé (défaut 15 €)").setRequired(false).setMinValue(1).setMaxValue(300)
+    ),
+  new SlashCommandBuilder()
+    .setName("recherches")
+    .setDescription("Affiche tes recherches personnalisées actives."),
+
+
+  new SlashCommandBuilder()
     .setName("apprentissage")
     .setDescription("Analyse tes achats et ventes pour adapter ton profil de revente."),
   new SlashCommandBuilder()
