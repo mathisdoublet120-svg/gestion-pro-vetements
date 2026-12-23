@@ -559,6 +559,8 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [syncUserId, setSyncUserId] = useState(null);
   const [syncStatus, setSyncStatus] = useState('Configuration Supabase requise');
+  const [opportunities, setOpportunities] = useState([]);
+  const [opportunitiesStatus, setOpportunitiesStatus] = useState('Ouvre cet onglet pour charger les opportunités.');
   const [tab, setTab] = useState('Accueil');
   const [navVisible, setNavVisible] = useState(true);
 
@@ -747,6 +749,37 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         });
     }
   }, [db, loaded, syncUserId]);
+
+  useEffect(() => {
+    if (tab !== 'Bot') return;
+    if (!syncUserId || !supabase) {
+      setOpportunitiesStatus('Synchronisation cloud requise pour afficher les opportunités.');
+      setOpportunities([]);
+      return;
+    }
+    let cancelled = false;
+    const loadOpportunities = async () => {
+      setOpportunitiesStatus('Chargement des opportunités…');
+      const { data, error } = await supabase
+        .from('resale_opportunities')
+        .select('id,title,platform,purchase_price,resale_estimate,fees,profit,margin,score,recommendation,listing_url,created_at')
+        .eq('user_id', syncUserId)
+        .order('created_at', { ascending: false })
+        .limit(30);
+      if (cancelled) return;
+      if (error) {
+        console.warn('Chargement des opportunités impossible :', error.message);
+        setOpportunitiesStatus('Table des opportunités à configurer dans Supabase.');
+        return;
+      }
+      setOpportunities(data || []);
+      setOpportunitiesStatus((data || []).length
+        ? (data.length + ' opportunité(s) enregistrée(s).')
+        : 'Aucune opportunité enregistrée pour le moment. Lance /scanner sur Discord.');
+    };
+    loadOpportunities();
+    return () => { cancelled = true; };
+  }, [tab, syncUserId]);
 
   const products = db.products || [];
   const sales = db.sales || [];
@@ -1565,6 +1598,19 @@ const salesGroups = useMemo(() => {
     <Row title="Base de données partagée" detail={syncStatus} />
     <Row title="Bot Discord" detail="Hébergé sur Wispbyte — connexion confirmée" />
     {syncUserId ? <Text selectable style={styles.rowDetail}>Identifiant de synchronisation à renseigner dans Wispbyte (SUPABASE_USER_ID) : {syncUserId}</Text> : <Text style={styles.rowDetail}>L’identifiant apparaîtra ici après activation de Supabase dans la version de l’application.</Text>}
+  </Panel>
+  <Panel title="OPPORTUNITÉS DÉTECTÉES">
+    <Text style={styles.rowDetail}>{opportunitiesStatus}</Text>
+    {opportunities.map(item => (
+      <View key={item.id} style={styles.itemCard}>
+        <Text style={styles.rowTitle}>{item.title}</Text>
+        <Text style={styles.rowDetail}>{item.platform || 'Plateforme non précisée'} · Score {Number(item.score || 0)}/100</Text>
+        <Text style={styles.rowDetail}>Achat {euro(item.purchase_price)} · Revente estimée {euro(item.resale_estimate)}</Text>
+        <Text style={styles.rowDetail}>Bénéfice estimé {euro(item.profit)} · Marge {Number(item.margin || 0).toFixed(1)} %</Text>
+        <Text style={styles.actionText}>{item.recommendation || 'À analyser'}</Text>
+        {!!item.listing_url && <Button title="Ouvrir l’annonce" secondary onPress={() => Linking.openURL(item.listing_url).catch(() => Alert.alert('Lien indisponible', 'Impossible d’ouvrir cette annonce.'))} />}
+      </View>
+    ))}
   </Panel>
   <Panel title="COMMANDES DISCORD">
     <Row title="/ping" detail="Vérifie que le bot répond." />
