@@ -50,6 +50,21 @@ export const commands = [
       option.setName("lien").setDescription("Lien de l'annonce Vinted ou Leboncoin (facultatif)").setRequired(false).setMaxLength(500)
     ),
   new SlashCommandBuilder()
+    .setName("evaluer")
+    .setDescription("Évalue la rentabilité d'un article avant achat.")
+    .addStringOption(option =>
+      option.setName("article").setDescription("Nom de l'article et marque").setRequired(true).setMaxLength(100)
+    )
+    .addNumberOption(option =>
+      option.setName("achat").setDescription("Prix d'achat en euros").setRequired(true).setMinValue(0.01)
+    )
+    .addNumberOption(option =>
+      option.setName("revente").setDescription("Prix de revente estimé en euros").setRequired(true).setMinValue(0.01)
+    )
+    .addNumberOption(option =>
+      option.setName("frais").setDescription("Frais éventuels en euros").setRequired(false).setMinValue(0)
+    ),
+  new SlashCommandBuilder()
     .setName("stock")
     .setDescription("Consulte le stock synchronisé de Gestion Pro Vêtements."),
   new SlashCommandBuilder()
