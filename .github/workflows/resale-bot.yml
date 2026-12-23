@@ -1,6 +1,10 @@
 name: Resale Bot Pro
 
 on:
+  pull_request:
+    paths:
+      - 'resale-bot/**'
+      - '.github/workflows/resale-bot.yml'
   push:
     branches:
       - main
