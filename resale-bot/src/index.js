@@ -490,7 +490,7 @@ function normalizeIncomingListing(input) {
   const listingUrl = String(input.listing_url || input.url || "").trim();
   if (!title) throw new Error("Champ title manquant.");
   if (!platform) throw new Error("Plateforme non reconnue : Vinted ou Leboncoin attendue.");
-  if (!/^https?:\\/\\//i.test(listingUrl)) throw new Error("Lien d'annonce HTTP(S) obligatoire.");
+  if (!/^https?:\/\//i.test(listingUrl)) throw new Error("Lien d'annonce HTTP(S) obligatoire.");
   const price = Number(input.purchase_price ?? input.price);
   if (!Number.isFinite(price) || price <= 0 || price > 100000) throw new Error("Prix d'achat invalide.");
   const resale = Number(input.resale_estimate || 0);
