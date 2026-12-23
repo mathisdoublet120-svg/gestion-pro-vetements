@@ -178,6 +178,38 @@ client.on(Events.InteractionCreate, async interaction => {
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
 
+    if (interaction.commandName === "scanner") {
+      const article = interaction.options.getString("article", true).trim();
+      const achat = interaction.options.getNumber("achat", true);
+      const revente = interaction.options.getNumber("revente", true);
+      const frais = interaction.options.getNumber("frais") ?? 0;
+      const lien = interaction.options.getString("lien");
+      const benefice = revente - achat - frais;
+      const marge = revente > 0 ? (benefice / revente) * 100 : 0;
+      const scoreBenefice = Math.max(0, Math.min(60, (benefice / 50) * 60));
+      const scoreMarge = Math.max(0, Math.min(40, (marge / 50) * 40));
+      const score = Math.round(scoreBenefice + scoreMarge);
+      const budgetRestant = Math.max(0, 300 - achat);
+      const achatConseillé = benefice >= 15 && marge >= 30 && achat <= 300;
+      const embed = new EmbedBuilder()
+        .setColor(achatConseillé ? 0x42c98a : 0xe47777)
+        .setTitle("🔎 Analyse d'opportunité — Resale Bot Pro")
+        .setDescription(`**Article :** ${article}\n**Score estimé :** ${score}/100\n**Décision :** ${achatConseillé ? "🟢 ACHAT À ÉTUDIER" : "🔴 À ÉVITER OU À NÉGOCIER"}`)
+        .addFields(
+          { name: "Prix demandé", value: money(achat), inline: true },
+          { name: "Revente estimée", value: money(revente), inline: true },
+          { name: "Frais estimés", value: money(frais), inline: true },
+          { name: "Bénéfice potentiel", value: money(benefice), inline: true },
+          { name: "Marge sur revente", value: `${marge.toFixed(1)} %`, inline: true },
+          { name: "Budget mensuel restant après achat", value: money(budgetRestant), inline: true }
+        )
+        .setFooter({ text: "Estimation indicative : vérifie l'état, l'authenticité, la demande et les frais réels avant achat." });
+      if (lien && /^https?:\/\//i.test(lien)) {
+        embed.addFields({ name: "Annonce à vérifier", value: `[Ouvrir l'annonce](<${lien}>)` });
+      }
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+
     if (interaction.commandName === "stock" || interaction.commandName === "stats") {
       await interaction.deferReply({ ephemeral: true });
       const { payload } = await readWorkspace();
