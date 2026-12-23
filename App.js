@@ -666,7 +666,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
           syncStage = 'test API inscription anonyme';
           let signupResponse;
           try {
-            signupResponse = await fetch(supabaseUrl.replace(/\\/$/, '') + '/auth/v1/signup', {
+            signupResponse = await fetch(supabaseUrl.replace(/\/$/, '') + '/auth/v1/signup', {
               method: 'POST',
               headers: {
                 apikey: supabaseAnonKey,
