@@ -967,6 +967,34 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
 
   const chartData = period === 'Mensuel' ? monthlyData : yearlyData;
 
+  const analysisYear = String(new Date().getFullYear());
+  const analysisMonth = today().slice(0, 7);
+  const inAnalysisPeriod = date => period === 'Mensuel'
+    ? String(date || '').slice(0, 7) === analysisMonth
+    : String(date || '').slice(0, 4) === analysisYear;
+  const analysisSales = sales.filter(s => inAnalysisPeriod(s.date));
+  const analysisPurchases = purchases.filter(p => inAnalysisPeriod(p.date));
+  const analysisExpenses = expenses.filter(e => inAnalysisPeriod(e.date));
+  const analysisRevenue = analysisSales.reduce((sum, item) => sum + val(item.qty) * val(item.price), 0);
+  const analysisCogs = analysisSales.reduce((sum, item) => sum + val(item.qty) * val(item.cost), 0);
+  const analysisSaleFees = analysisSales.reduce((sum, item) => sum + val(item.fees), 0);
+  const analysisOtherExpenses = analysisExpenses.reduce((sum, item) => sum + val(item.amount), 0);
+  const analysisPurchasesTotal = analysisPurchases.reduce((sum, item) => sum + val(item.total), 0);
+  const analysisNetProfit = analysisRevenue - analysisCogs - analysisSaleFees - analysisOtherExpenses;
+  const analysisPlatformStats = (() => {
+    const grouped = {};
+    analysisSales.forEach(item => {
+      const name = item.platform || 'Vinted';
+      if (!grouped[name]) grouped[name] = { name, revenue: 0, transactions: 0, units: 0, fees: 0, profit: 0 };
+      grouped[name].revenue += val(item.qty) * val(item.price);
+      grouped[name].transactions += 1;
+      grouped[name].units += val(item.qty);
+      grouped[name].fees += val(item.fees);
+      grouped[name].profit += val(item.qty) * (val(item.price) - val(item.cost)) - val(item.fees);
+    });
+    return Object.values(grouped).sort((a, b) => b.revenue - a.revenue);
+  })();
+
   const platformStats = useMemo(() => {
     const map = {};
     sales.forEach(s => {
@@ -2132,9 +2160,9 @@ const salesGroups = useMemo(() => {
   />
 
   <View style={styles.statGrid}>
-    <Stat label="Chiffre d'affaires" value={euro(revenue)} />
-    <Stat label="Achats" value={euro(purchasesTotal)} color={PURPLE} />
-    <Stat label="Bénéfice net" value={euro(netProfit)} color={GREEN} />
+    <Stat label="Chiffre d'affaires" value={euro(analysisRevenue)} />
+    <Stat label="Achats" value={euro(analysisPurchasesTotal)} color={PURPLE} />
+    <Stat label="Bénéfice net" value={euro(analysisNetProfit)} color={GREEN} />
   </View>
 
   <Panel title={`ÉVOLUTION ${period.toUpperCase()}`}>
@@ -2147,16 +2175,16 @@ const salesGroups = useMemo(() => {
   </Panel>
 
   <Panel title={`BILAN ${period.toUpperCase()}`}>
-    <Row title="Chiffre d'affaires total" amount={revenue} />
-    <Row title="Achats fournisseurs" amount={purchasesTotal} />
-    <Row title="Coût des articles vendus" amount={cogs} />
-    <Row title="Frais de vente" amount={saleFees} />
-    <Row title="Dépenses supplémentaires" amount={otherExpenses} />
-    <Row title="Bénéfice net estimé" amount={netProfit} color={GREEN} />
+    <Row title="Chiffre d'affaires total" amount={analysisRevenue} />
+    <Row title="Achats fournisseurs" amount={analysisPurchasesTotal} />
+    <Row title="Coût des articles vendus" amount={analysisCogs} />
+    <Row title="Frais de vente" amount={analysisSaleFees} />
+    <Row title="Dépenses supplémentaires" amount={analysisOtherExpenses} />
+    <Row title="Bénéfice net estimé" amount={analysisNetProfit} color={GREEN} />
   </Panel>
 
   <Panel title="CHIFFRE D'AFFAIRES PAR PLATEFORME">
-    {platformStats.length ? platformStats.map(p => (
+    {analysisPlatformStats.length ? analysisPlatformStats.map(p => (
       <View key={p.name} style={styles.platformCard}>
         <Row title={p.name} amount={p.revenue} />
         <Row title="Transactions" amount={p.transactions} />
