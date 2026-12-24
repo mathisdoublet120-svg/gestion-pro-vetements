@@ -13,12 +13,12 @@ import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 
 import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from './src/supabase';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
-const GOLD_LIGHT = '#F0D9A2';
-const BG = '#101010';
-const PANEL = '#1A1A1A';
+const GOLD_LIGHT = '#8A642D';
+const BG = '#F4EFE6';
+const PANEL = '#FFFEFB';
 const GREEN = '#42C98A';
 const PURPLE = '#B88AE8';
-const RED = '#E47777';
+const RED = '#C96C62';
 
 const EMPTY = {
   products: [],
@@ -97,13 +97,13 @@ function Panel({ title, children, compact = false, tight = false }) {
 
 function Stat({ label, value, color = GOLD, hint, compact = false }) {
   const isSales = label === 'Ventes';
-  const mainColor = isSales ? '#43D58A' : '#E8BD68';
+  const mainColor = isSales ? '#43D58A' : '#D6B36A';
 
   return (
     <LinearGradient
       colors={isSales
-        ? ['#10271D', '#1B5236', '#10271D']
-        : ['#21190F', '#59401D', '#21190F']}
+        ? ['#E3F1E7', '#B9DCC5', '#E3F1E7']
+        : ['#EDE3D2', '#E9DCC4', '#EDE3D2']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[styles.stat, compact && styles.dashboardStat, {
@@ -131,7 +131,7 @@ function Stat({ label, value, color = GOLD, hint, compact = false }) {
       </Svg>
 
       <Text style={[styles.statLabel, compact && styles.dashboardStatLabel, {
-        color: '#FFFFFF',
+        color: '#332B20',
         textAlign: 'center',
       }]}>
         {label}
@@ -141,7 +141,7 @@ function Stat({ label, value, color = GOLD, hint, compact = false }) {
         adjustsFontSizeToFit
         numberOfLines={1}
         style={[styles.statValue, compact && styles.dashboardStatValue, {
-          color: '#FFFFFF',
+          color: '#332B20',
           textAlign: 'center',
         }]}
       >
@@ -266,10 +266,10 @@ function DashboardLineChart({ items }) {
     <View style={styles.dashboardChart}>
       <Svg width="100%" height="220" viewBox="0 0 320 220">
         {[24, 60, 96, 132, 174].map(y => (
-          <Path key={y} d={`M 12 ${y} L 308 ${y}`} stroke="#393329" strokeWidth="1" />
+          <Path key={y} d={`M 12 ${y} L 308 ${y}`} stroke="#E7E0D5" strokeWidth="1" />
         ))}
         {!!areaPath && <Path d={areaPath} fill="#D6B36A" opacity="0.13" />}
-        {!!linePath && <Path d={linePath} stroke="#F0CF83" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+        {!!linePath && <Path d={linePath} stroke="#8A642D" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
         {points.map((point, index) => (
           <Circle key={index} cx={point.x} cy={point.y} r="4" fill="#FFE7A0" stroke="#8B6427" strokeWidth="2" />
         ))}
@@ -300,7 +300,7 @@ function PageHeader({ type, title }) {
 
   // Tous les en-têtes reprennent une identité or, avec des nuances coordonnées.
   const goldPalette = {
-    gradient: ['#171106', '#5B4218', '#D6B36A', '#A47A32', '#171106'],
+    gradient: ['#F3EBDD', '#D9C49C', '#D6B36A', '#D8C092', '#F3EBDD'],
     wave: '#FFE5A0',
     glow: '#D6A53D',
   };
@@ -309,7 +309,7 @@ function PageHeader({ type, title }) {
   const stockPalette = {
     // Répartition inspirée du modèle : or chaud à gauche et au centre,
     // avec des zones noir profond visibles sur les deux extrémités, surtout à droite.
-    gradient: ['#020201', '#100900', '#241400', '#090603', '#020201', '#010101'],
+    gradient: ['#E9E0D2', '#F3EBDD', '#E8DCC8', '#F4EFE6', '#E9E0D2', '#F4EFE6'],
     wave: '#FFE58A',
     glow: '#FFC21A',
   };
@@ -541,7 +541,7 @@ function PageHeader({ type, title }) {
       </View>
 
       <Text style={{
-        color: '#FFFFFF',
+        color: '#332B20',
         fontSize: 21,
         fontWeight: '900',
         letterSpacing: 3,
@@ -1574,7 +1574,7 @@ const salesGroups = useMemo(() => {
 
   return (
     <SafeAreaView style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor={BG} />
+      <StatusBar barStyle="dark-content" backgroundColor={BG} />
 
       
 
@@ -1762,7 +1762,7 @@ const salesGroups = useMemo(() => {
         gap: 5,
         padding: 6,
         borderRadius: 14,
-        backgroundColor: '#080807',
+        backgroundColor: '#FFFEFB',
         borderWidth: 1,
         borderColor: '#D6B36A',
         zIndex: 50,
@@ -1779,9 +1779,9 @@ const salesGroups = useMemo(() => {
               justifyContent: 'center',
               paddingHorizontal: 10,
               borderRadius: 9,
-              backgroundColor: '#17130C',
+              backgroundColor: '#F4EFE6',
               borderWidth: 1,
-              borderColor: '#6E5426',
+              borderColor: '#C7B38F',
             }}
             onPress={() => {
               setSelectedPeriod(item);
@@ -2285,16 +2285,16 @@ const salesGroups = useMemo(() => {
             >
               {name === 'Analyse' ? (
                 <View style={{ height: 20, flexDirection: 'row', alignItems: 'flex-end' }}>
-                  <View style={{ width: 4, height: 7, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
-                  <View style={{ width: 4, height: 13, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
-                  <View style={{ width: 4, height: 19, backgroundColor: '#F0CF83', marginHorizontal: 2, borderRadius: 2 }} />
+                  <View style={{ width: 4, height: 7, backgroundColor: '#8A642D', marginHorizontal: 2, borderRadius: 2 }} />
+                  <View style={{ width: 4, height: 13, backgroundColor: '#8A642D', marginHorizontal: 2, borderRadius: 2 }} />
+                  <View style={{ width: 4, height: 19, backgroundColor: '#8A642D', marginHorizontal: 2, borderRadius: 2 }} />
                 </View>
               ) : name === 'Ventes' ? (
-                <Text style={{ color: '#FFFFFF', fontSize: 22 }}>🛒</Text>
+                <Text style={{ color: '#332B20', fontSize: 22 }}>🛒</Text>
               ) : name === 'Stock' ? (
-                <Text style={{ color: '#FFFFFF', fontSize: 22 }}>📦</Text>
+                <Text style={{ color: '#332B20', fontSize: 22 }}>📦</Text>
               ) : name === 'Achats' ? (
-                <Text style={{ color: '#FFFFFF', fontSize: 22 }}>👜</Text>
+                <Text style={{ color: '#332B20', fontSize: 22 }}>👜</Text>
               ) : (
                 <Text style={[styles.navIcon, tab === name && styles.navSelected]}>{icon}</Text>
               )}
@@ -2336,14 +2336,14 @@ const styles = StyleSheet.create({
   
 root: {
   flex: 1,
-  backgroundColor: '#070707',
+  backgroundColor: '#F4EFE6',
   paddingTop: Platform.OS === 'android'
     ? StatusBar.currentHeight || 24 : 0,
   paddingBottom: Platform.OS === 'android' ? 36 : 0
 },
 
   loading: {
-    color: '#E8C477',
+    color: '#8A642D',
     textAlign: 'center',
     marginTop: 40,
     fontWeight: '900',
@@ -2356,24 +2356,24 @@ root: {
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderColor: '#70552B',
-    backgroundColor: '#101010',
+    borderColor: '#CDBB9D',
+    backgroundColor: '#F4EFE6',
     elevation: 8
   },
   brand: {
-    color: '#F0CF83',
+    color: '#8A642D',
     fontSize: 15,
     fontWeight: '900',
     letterSpacing: 2.5
   },
   subtitle: {
-    color: '#A99B7E',
+    color: '#756B5D',
     fontSize: 8,
     letterSpacing: 1.5,
     marginTop: 5
   },
   topIcon: {
-    color: '#EBC779',
+    color: '#8A642D',
     fontSize: 30,
     textShadowColor: '#B88636',
     textShadowRadius: 12
@@ -2419,7 +2419,7 @@ auroraTwo: {
   height: 2,
   top: 65,
   right: -35,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: '#332B20',
   borderRadius: 100,
   transform: [{ rotate: '19deg' }],
   shadowColor: '#E8B94F',
@@ -2471,12 +2471,12 @@ auroraThree: {
     width: '100%'
   },
   heroTitle: {
-    color: '#FFFFFF',
+    color: '#332B20',
     fontFamily: 'serif',
     fontSize: 29,
     fontWeight: '700',
     letterSpacing: 0,
-    textShadowColor: '#FFFFFF',
+    textShadowColor: '#332B20',
     textShadowRadius: 3,
     marginTop: -4
   },
@@ -2505,7 +2505,7 @@ auroraThree: {
     textShadowRadius: 12
   },
   heroSubtitle: {
-    color: '#B5A27D',
+    color: '#756044',
     fontSize: 8,
     letterSpacing: 2,
     marginTop: 10
@@ -2519,7 +2519,7 @@ auroraThree: {
 monthFilter: {
   flexDirection: 'row',
   alignItems: 'center',
-  backgroundColor: '#1A1711',
+  backgroundColor: '#F7F2E9',
   borderWidth: 1,
   borderColor: '#D6B36A',
   borderRadius: 20,
@@ -2527,7 +2527,7 @@ monthFilter: {
   paddingHorizontal: 9,
 },
 monthFilterText: {
-  color: '#F0D9A2',
+  color: '#8A642D',
   fontSize: 10,
   fontWeight: '700',
 },
@@ -2537,7 +2537,7 @@ monthArrow: {
   marginLeft: 5,
 },
 pageTitle: {
-    color: '#FFFFFF',
+    color: '#332B20',
     fontSize: 23,
     fontWeight: '900',
     marginBottom: 16,
@@ -2580,21 +2580,21 @@ pageTitle: {
   shadowRadius: 13,
 },
   statLabel: {
-  color: '#E2C98F',
+  color: '#6E542A',
   fontSize: 10,
   fontWeight: '800',
   letterSpacing: 0.8,
   marginBottom: 5
 },
   statValue: {
-  color: '#F5D99A',
+  color: '#6E542A',
   fontSize: 21,
   fontWeight: '900',
   marginTop: 8,
   letterSpacing: 0.3
 },
   hint: {
-  color: '#C4B99F',
+  color: '#756B5D',
   fontSize: 10,
   marginTop: 7,
   lineHeight: 15
@@ -2610,10 +2610,10 @@ pageTitle: {
   paddingVertical: 6,
 },
   panel: {
-  backgroundColor: '#15130F',
+  backgroundColor: '#FFFEFB',
   borderRadius: 20,
   borderWidth: 1,
-  borderColor: '#806334',
+  borderColor: '#CDBB9D',
   padding: 17,
   marginBottom: 8,
   elevation: 6,
@@ -2623,7 +2623,7 @@ pageTitle: {
   shadowRadius: 10
 },
   panelTitle: {
-    color: '#EBC779',
+    color: '#8A642D',
     fontSize: 11,
     fontWeight: '900',
     letterSpacing: 1.1,
@@ -2634,30 +2634,30 @@ pageTitle: {
     alignItems: 'center',
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderColor: '#29251D',
+    borderColor: '#E6DED0',
     gap: 8
   },
   rowTitle: {
-    color: '#F5F0E7',
+    color: '#332B20',
     fontSize: 12,
     fontWeight: '700'
   },
   rowDetail: {
-    color: '#AAA08E',
+    color: '#756B5D',
     fontSize: 10,
     marginTop: 4
   },
   rowAmount: {
-    color: '#EBC779',
+    color: '#8A642D',
     fontSize: 12,
     fontWeight: '900'
   },
   arrow: {
-    color: '#EBC779',
+    color: '#8A642D',
     fontSize: 20
   },
   button: {
-  backgroundColor: '#C9A45E',
+  backgroundColor: '#C49A55',
   borderRadius: 28,
   paddingVertical: 16,
   paddingHorizontal: 18,
@@ -2670,18 +2670,18 @@ pageTitle: {
   shadowRadius: 9
 },
   buttonText: {
-    color: '#17120A',
+    color: '#3B3022',
     fontSize: 12,
     fontWeight: '900',
     letterSpacing: 0.5
   },
   buttonSecondary: {
-    backgroundColor: '#211B11',
+    backgroundColor: '#F4EFE6',
     borderWidth: 1,
-    borderColor: '#A17B3C'
+    borderColor: '#8A642D'
   },
   buttonSecondaryText: {
-    color: '#F0D69E'
+    color: '#8A642D'
   },
   buttonDanger: {
     backgroundColor: '#572727'
@@ -2691,17 +2691,17 @@ pageTitle: {
     flex: 1
   },
   label: {
-    color: '#D8C69F',
+    color: '#756044',
     fontSize: 10,
     fontWeight: '700',
     marginBottom: 7
   },
   input: {
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#332B20',
     borderWidth: 1,
-    borderColor: '#69532F',
+    borderColor: '#CDBB9D',
     borderRadius: 12,
-    color: '#FFFFFF',
+    color: '#332B20',
     paddingHorizontal: 13,
     paddingVertical: 13,
     fontSize: 13,
@@ -2713,10 +2713,10 @@ pageTitle: {
   },
   segments: {
     flexDirection: 'row',
-    backgroundColor: '#0B0B0B',
+    backgroundColor: '#F7F3EC',
     borderRadius: 25,
     borderWidth: 1,
-    borderColor: '#65502E',
+    borderColor: '#CDBB9D',
     padding: 4,
     marginBottom: 14
   },
@@ -2727,23 +2727,23 @@ pageTitle: {
     borderRadius: 22
   },
   segmentActive: {
-    backgroundColor: '#D9B66D',
+    backgroundColor: '#D6B36A',
     elevation: 3
   },
   segmentText: {
-    color: '#E8DFCD',
+    color: '#554B3D',
     fontSize: 10,
     fontWeight: '700'
   },
   segmentTextActive: {
-    color: '#17120A',
+    color: '#3B3022',
     fontWeight: '900'
   },
   dashboardChart: {
-    backgroundColor: '#0B0B0B',
+    backgroundColor: '#F7F3EC',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#49391F',
+    borderColor: '#D8CBB7',
     paddingHorizontal: 8,
     paddingTop: 10,
     paddingBottom: 4,
@@ -2763,7 +2763,7 @@ pageTitle: {
     marginTop: 10
   },
   chartLegendDot: {
-    color: '#F0CF83',
+    color: '#8A642D',
     fontSize: 13
   },
   quickActionsGrid: {
@@ -2775,9 +2775,9 @@ pageTitle: {
   quickAction: {
     width: '48%',
     minHeight: 82,
-    backgroundColor: '#17130D',
+    backgroundColor: '#FFFEFB',
     borderWidth: 1,
-    borderColor: '#806334',
+    borderColor: '#CDBB9D',
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2788,12 +2788,12 @@ pageTitle: {
     elevation: 3
   },
   quickActionIcon: {
-    color: '#F0CF83',
+    color: '#8A642D',
     fontSize: 25,
     marginBottom: 5
   },
   quickActionLabel: {
-    color: '#FFF5DF',
+    color: '#332B20',
     fontSize: 10,
     fontWeight: '800',
     textAlign: 'center'
@@ -2802,10 +2802,10 @@ pageTitle: {
   minHeight: 195,
   paddingTop: 14,
   paddingBottom: 8,
-  backgroundColor: '#15130F',
+  backgroundColor: '#FFFEFB',
   borderRadius: 16,
   borderWidth: 1,
-  borderColor: '#5E4929',
+  borderColor: '#D8CBB7',
   paddingHorizontal: 10,
   marginTop: 8
 },
@@ -2827,7 +2827,7 @@ pageTitle: {
     justifyContent: 'center'
   },
   chartLabel: {
-    color: '#D5CEBD',
+    color: '#655B4D',
     fontSize: 9,
     marginTop: 7
   },
@@ -2839,11 +2839,11 @@ pageTitle: {
     marginTop: 11
   },
   legendText: {
-    color: '#C6BDAA',
+    color: '#716657',
     fontSize: 9
   },
   empty: {
-  color: '#D6C7A8',
+  color: '#71624D',
   fontSize: 11,
   paddingVertical: 16,
   paddingHorizontal: 10,
@@ -2851,10 +2851,10 @@ pageTitle: {
   textAlign: 'center'
 },
   itemCard: {
-  backgroundColor: '#15130F',
+  backgroundColor: '#FFFEFB',
   borderRadius: 17,
   borderWidth: 1,
-  borderColor: '#806334',
+  borderColor: '#CDBB9D',
   padding: 14,
   marginBottom: 8,
   elevation: 4,
@@ -2869,40 +2869,40 @@ pageTitle: {
     paddingVertical: 9
   },
   actionText: {
-    color: '#EBC779',
+    color: '#8A642D',
     fontWeight: '900',
     fontSize: 11
   },
   deleteText: {
-    color: '#F08080',
+    color: '#B84D45',
     fontWeight: '800',
     fontSize: 11,
     paddingVertical: 8
   },
   platformCard: {
-    backgroundColor: '#171717',
+    backgroundColor: '#FFFEFB',
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: '#493B27',
+    borderColor: '#D8CBB7',
     paddingHorizontal: 10,
     marginBottom: 8
   },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: '#211B11',
+    backgroundColor: '#F4EFE6',
     borderRadius: 20,
     marginRight: 7,
     borderWidth: 1,
-    borderColor: '#806334',
+    borderColor: '#CDBB9D',
     marginBottom: 8
   },
   chipActive: {
-    backgroundColor: '#5B4520',
-    borderColor: '#F0CF83'
+    backgroundColor: '#E6D5B6',
+    borderColor: '#8A642D'
   },
   chipText: {
-    color: '#FFF0C8',
+    color: '#624B2B',
     fontSize: 10,
     fontWeight: '700'
   },
@@ -2910,7 +2910,7 @@ pageTitle: {
 bottomNavFrame: {
   minHeight: 76,
   flexDirection: 'row',
-  backgroundColor: '#080807',
+  backgroundColor: '#FFFEFB',
   borderWidth: 1.5,
   borderColor: '#D6AD60',
   borderRadius: 22,
@@ -2940,7 +2940,7 @@ bottomNavHandle: {
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: '#080807',
+  backgroundColor: '#FFFEFB',
   borderWidth: 1.5,
   borderColor: '#D6AD60',
   borderRadius: 18,
@@ -2956,13 +2956,13 @@ bottomNavHandle: {
   shadowRadius: 9,
 },
 navToggleText: {
-  color: '#F0CF83',
+  color: '#8A642D',
   fontSize: 16,
   fontWeight: '700',
   lineHeight: 18,
 },
 navHandleLabel: {
-  color: '#F0CF83',
+  color: '#8A642D',
   fontSize: 7,
   fontWeight: '700',
   letterSpacing: 0.7,
@@ -2979,7 +2979,7 @@ navItemBase: {
 },
 
 navItemActiveBox: {
-  backgroundColor: '#292014',
+  backgroundColor: '#F1E8D9',
   borderWidth: 1,
   borderColor: '#FFD45E',
   shadowColor: '#FFD45E',
@@ -2989,7 +2989,7 @@ navItemActiveBox: {
 },
 
 navLabelBase: {
-  color: '#FFFFFF',
+  color: '#332B20',
   fontSize: 9,
   marginTop: 5,
   fontWeight: '500',
@@ -3005,17 +3005,17 @@ navLabelActive: {
     justifyContent: 'center'
   },
   navIcon: {
-    color: '#A9A295',
+    color: '#756B5D',
     fontSize: 19
   },
   navLabel: {
-    color: '#A9A295',
+    color: '#756B5D',
     fontSize: 8,
     marginTop: 5,
     fontWeight: '700'
   },
   navSelected: {
-    color: '#F0CF83',
+    color: '#8A642D',
     fontWeight: '900',
     textShadowColor: '#B88636',
     textShadowRadius: 8
