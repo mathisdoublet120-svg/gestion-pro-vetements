@@ -1,5 +1,5 @@
 // Supabase Edge Function: Niche Finder AI
-// Required secret: OPENAI_API_KEY (set with: supabase secrets set OPENAI_API_KEY=...)
+// Required secret: openai_api_key (set in Supabase Edge Function Secrets).
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -45,8 +45,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
 
-  const apiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!apiKey) return json({ error: "OPENAI_API_KEY n'est pas configurée dans les secrets Supabase." }, 503);
+  const apiKey = Deno.env.get("openai_api_key");
+  if (!apiKey) return json({ error: "openai_api_key n'est pas configurée dans les secrets Supabase." }, 503);
 
   try {
     const body = await req.json();
