@@ -11,6 +11,7 @@ import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
 import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from './src/supabase';
+import NicheFinder from './src/NicheFinder';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -1576,6 +1577,7 @@ const salesGroups = useMemo(() => {
   ['Achats', '🧺'],
   ['Contacts', '♙'],
   ['Analyse', '▂▄▆'],
+  ['Niches', '✦'],
   ['Bot', '🤖']
 ];
 
@@ -1598,6 +1600,8 @@ const salesGroups = useMemo(() => {
         showsVerticalScrollIndicator={false}
       >
         
+{tab === 'Niches' && <NicheFinder />}
+
 {tab === 'Notifications' && <>
   <PageHeader type="Analyse" title="Notifications" />
   <Panel title="ALERTES DE STOCK">
