@@ -7,7 +7,6 @@
     "userInterfaceStyle": "light",
     "icon": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
     "splash": {
-      "image": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
       "resizeMode": "contain",
       "backgroundColor": "#F4EFE6"
     },
