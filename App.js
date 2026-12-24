@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Image,
   TextInput, TouchableOpacity, View, Platform, Linking
@@ -556,6 +556,7 @@ function PageHeader({ type, title }) {
 }
 export default function App() {
   const [db, setDb] = useState(EMPTY);
+  const persistenceQueue = useRef(Promise.resolve());
   const [loaded, setLoaded] = useState(false);
   const [syncUserId, setSyncUserId] = useState(null);
   const [syncStatus, setSyncStatus] = useState('Configuration Supabase requise');
@@ -733,21 +734,35 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
 
   useEffect(() => {
     if (!loaded) return;
-    AsyncStorage.setItem(STORE, JSON.stringify(db)).catch(() =>
-      Alert.alert('Erreur', 'La sauvegarde locale a échoué.')
-    );
-    if (syncUserId && supabase) {
-      supabase.from('workspaces')
-        .upsert({ id: syncUserId, payload: db, updated_at: new Date().toISOString() })
-        .then(({ error }) => {
-          if (error) {
-            console.warn('Échec de synchronisation cloud :', error.message);
-            setSyncStatus('Erreur cloud — sauvegarde locale active');
-          } else {
+
+    // Serialise les sauvegardes pour empêcher qu'une ancienne requête réseau
+    // termine après une plus récente et remplace des données plus récentes.
+    const snapshot = JSON.stringify(db);
+    persistenceQueue.current = persistenceQueue.current
+      .catch(() => {})
+      .then(async () => {
+        try {
+          await AsyncStorage.setItem(STORE, snapshot);
+        } catch (error) {
+          console.warn('Échec de sauvegarde locale :', error?.message || error);
+          Alert.alert('Erreur', 'La sauvegarde locale a échoué.');
+        }
+
+        if (syncUserId && supabase) {
+          try {
+            const { error } = await supabase.from('workspaces').upsert({
+              id: syncUserId,
+              payload: JSON.parse(snapshot),
+              updated_at: new Date().toISOString()
+            });
+            if (error) throw error;
             setSyncStatus('Synchronisation cloud active');
+          } catch (error) {
+            console.warn('Échec de synchronisation cloud :', error?.message || error);
+            setSyncStatus('Erreur cloud — sauvegarde locale active');
           }
-        });
-    }
+        }
+      });
   }, [db, loaded, syncUserId]);
 
   useEffect(() => {
