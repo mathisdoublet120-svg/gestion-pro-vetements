@@ -1121,6 +1121,10 @@ const salesGroups = useMemo(() => {
   };
 
   const deleteProduct = p => {
+    if (purchases.some(item => item.productId === p.id)) {
+      return Alert.alert('Suppression impossible',
+        'Cet article est lié à un ou plusieurs achats. Conserve sa fiche et ajuste plutôt sa quantité à zéro.');
+    }
     if (sales.some(s => s.productId === p.id)) {
       return Alert.alert('Suppression impossible',
         'Cet article est lié à une vente. Tu peux modifier sa quantité à zéro.');
@@ -2108,7 +2112,6 @@ const salesGroups = useMemo(() => {
             <Field label="Quantité achetée" value={purchaseForm.qty} onChange={v => setBF('qty', v)} keyboardType="numeric" />
             <Field label="Coût unitaire (€)" value={purchaseForm.cost} onChange={v => setBF('cost', v)} keyboardType="decimal-pad" />
             <Field label="Fournisseur" value={purchaseForm.supplier} onChange={v => setBF('supplier', v)} />
-            <Field label="Date d’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
             <Button title={editingPurchaseId ? 'Enregistrer les modifications' : 'Enregistrer l’achat'} onPress={editingPurchaseId ? updatePurchase : addPurchase} />
             <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
           </Panel>
