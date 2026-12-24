@@ -31,3 +31,8 @@ Ne placez jamais une clé `service_role` dans l'application mobile. Utilisez uni
 
 ## Avant diffusion
 Tester les parcours, les imports, les exports, la perte réseau, les sauvegardes et la restauration. Le résultat net est indicatif, pas une comptabilité certifiée. La version n'inclut pas encore les retours/échanges, les photos, le scan code-barres, les factures détaillées ni la gestion complète de TVA.
+
+## Module Niche Finder
+- Nouvel onglet Niches : fiche marque/produit, ajout d’une photo, saisie de données marché et calcul indicatif de potentiel/marge.
+- Historique des analyses conservé localement sur l’appareil.
+- La reconnaissance automatique par IA et la découverte automatique de niches ne sont pas encore connectées : elles nécessitent un fournisseur de vision IA et des sources de marché autorisées. Aucun chiffre de marché n’est inventé.
