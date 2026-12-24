@@ -4,12 +4,12 @@
     "slug": "gestion-pro-vetements",
     "version": "1.2.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "icon": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
     "splash": {
       "image": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
       "resizeMode": "contain",
-      "backgroundColor": "#070707"
+      "backgroundColor": "#F4EFE6"
     },
     "ios": {
       "supportsTablet": true,
@@ -19,7 +19,7 @@
       "package": "fr.gestionpro.vetements",
       "adaptiveIcon": {
         "foregroundImage": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
-        "backgroundColor": "#070707"
+        "backgroundColor": "#F4EFE6"
       }
     },
     "plugins": [
