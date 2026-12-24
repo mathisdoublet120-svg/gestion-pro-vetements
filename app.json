@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "Gestion Pro Vêtements",
@@ -7,6 +6,11 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
+    "splash": {
+      "image": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#070707"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "fr.gestionpro.vetements"
