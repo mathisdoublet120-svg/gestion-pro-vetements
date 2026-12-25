@@ -851,7 +851,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         const now = new Date();
         for (let day = 0; day < 14; day++) {
           for (let slot = 0; slot < 2; slot++) {
-            const hour = slot === 0 ? 10 : 18;
+            const hour = slot === 0 ? 10 : 16;
             const fireAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, hour, 0, 0, 0);
             if (fireAt.getTime() <= Date.now() + 30000) continue;
             const tipIndex = (Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000) + day * 2 + slot) % BUSINESS_COACH_TIPS.length;
@@ -902,6 +902,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
       setCoachStatus('Génération des conseils business par l’IA…');
       const fallback = BUSINESS_COACH_TIPS.map((tip, index) => ({
         id: 'fallback-' + currentCoachWeekKey + '-' + index,
+        dayOffset: Math.floor(index / 2),
         category: tip.category, title: tip.title, detail: tip.body,
         action: tip.category === 'ACHAT' || tip.category === 'NICHE' ? 'Voir les achats' :
           tip.category === 'FINANCE' || tip.category === 'CROISSANCE' ? 'Voir les analyses' :
@@ -932,7 +933,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         const tips = Array.isArray(data?.tips) ? data.tips : [];
         if (tips.length < 7) throw new Error('Réponse IA incomplète');
         const normalized = tips.slice(0, 14).map((tip, index) => ({
-          id: uid(), category: String(tip.category || 'BUSINESS').slice(0, 32),
+          id: uid(), dayOffset: Math.floor(index / 2), category: String(tip.category || 'BUSINESS').slice(0, 32),
           title: String(tip.title || 'Conseil business').slice(0, 120),
           detail: String(tip.detail || '').slice(0, 1000),
           action: ['Voir les achats','Voir les analyses','Voir les ventes','Ouvrir le stock'].includes(tip.action) ? tip.action : 'Ouvrir le stock',
@@ -1174,7 +1175,12 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
       productId: best.id, action: 'Voir les performances'
     });
   }
-  const dailySalesAdvice = (db.coachActive || []).slice(0, 14);
+  const currentCoachDayIndex = (new Date().getDay() + 6) % 7;
+  const dailySalesAdvice = (db.coachActive || []).filter((advice, index) =>
+    Number.isInteger(advice.dayOffset)
+      ? advice.dayOffset === currentCoachDayIndex
+      : index >= currentCoachDayIndex * 2 && index < currentCoachDayIndex * 2 + 2
+  ).slice(0, 2);
   const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
 
   const supplierPerformance = (db.suppliers || []).map(supplier => {
@@ -2082,6 +2088,10 @@ const salesGroups = useMemo(() => {
       </View>
     )) : <Text style={styles.empty}>Aucun conseil terminé pour le moment. Coche un conseil sur l’accueil pour le retrouver ici.</Text>}
   </Panel>
+  {(db.coachHistory || []).length > 0 && <Button title="Supprimer tout l’historique" secondary onPress={() => Alert.alert('Supprimer l’historique ?', 'Tous les conseils terminés seront définitivement supprimés.', [
+    { text: 'Annuler', style: 'cancel' },
+    { text: 'Tout supprimer', style: 'destructive', onPress: () => setDb(d => ({ ...d, coachHistory: [] })) }
+  ])} />}
   <Button title="Retour à l’accueil" secondary onPress={() => setTab('Accueil')} />
 </>}
 
