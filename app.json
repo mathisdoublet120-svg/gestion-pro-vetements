@@ -23,7 +23,15 @@
       }
     },
     "plugins": [
-      "expo-document-picker"
+      "expo-document-picker",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
+          "color": "#D6B36A",
+          "defaultChannel": "business-coach"
+        }
+      ]
     ],
     "owner": "mathis000s-team",
     "extra": {
