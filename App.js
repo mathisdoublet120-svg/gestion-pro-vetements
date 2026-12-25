@@ -1238,12 +1238,13 @@ const salesGroups = useMemo(() => {
         'Indique un nom, une quantité positive et des prix valides.');
     }
 
+    const initialSellPrice = val(productForm.sell);
     const item = {
       id: uid(),
       ...productForm,
       qty: val(productForm.qty),
       buy: val(productForm.buy),
-      sell: val(productForm.sell),
+      sell: initialSellPrice,
       minSell: val(productForm.minSell),
       created: productForm.created || today(),
       purchasedAt: productForm.purchasedAt || today(),
@@ -1253,14 +1254,7 @@ const salesGroups = useMemo(() => {
       listingUrl: productForm.listingUrl || '',
       status: productForm.status || 'Acheté',
       photos: Array.isArray(productForm.photos) ? productForm.photos : [],
-      purchasedAt: productForm.purchasedAt || today(),
-      condition: productForm.condition || 'Bon état',
-      minSell: val(productForm.minSell),
-      location: productForm.location || '',
-      platform: productForm.platform || 'Vinted',
-      listingUrl: productForm.listingUrl || '',
-      status: productForm.status || 'Acheté',
-      photos: Array.isArray(productForm.photos) ? productForm.photos : []
+      priceHistory: initialSellPrice > 0 ? [{ price: initialSellPrice, date: today(), source: 'Prix initial' }] : []
     };
 
     setDb(d => ({ ...d, products: [item, ...d.products] }));
@@ -1311,7 +1305,11 @@ const salesGroups = useMemo(() => {
             ...productForm,
             qty: val(productForm.qty),
             buy: val(productForm.buy),
-            sell: val(productForm.sell)
+            sell: val(productForm.sell),
+            minSell: val(productForm.minSell),
+            priceHistory: val(productForm.sell) !== val(p.sell)
+              ? [...(Array.isArray(p.priceHistory) ? p.priceHistory : []), { price: val(productForm.sell), date: today(), source: 'Modification manuelle' }].slice(-30)
+              : (Array.isArray(p.priceHistory) ? p.priceHistory : [])
           }
         : p)
     }));
@@ -2223,6 +2221,7 @@ const salesGroups = useMemo(() => {
                   detail={`${p.category || 'Vêtement'} · Taille ${p.size || '—'} · ${p.color || '—'} · Stock : ${p.qty} · ${p.status || 'Acheté'} · ${p.condition || 'État non précisé'}`}
                   amount={val(p.qty) * val(p.buy)}
                 />
+                {!!p.priceHistory?.length && <Text style={styles.rowDetail}>Historique des prix : {p.priceHistory.slice(-3).map(entry => euro(entry.price) + ' (' + entry.date + ')').join(' · ')}</Text>}
                 <View style={styles.inlineButtons}>
                   <TouchableOpacity onPress={() => startEditProduct(p)}>
                     <Text style={styles.actionText}>Modifier</Text>
