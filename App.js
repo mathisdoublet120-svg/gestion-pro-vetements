@@ -950,6 +950,9 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   const toPublishProducts = products.filter(product =>
     val(product.qty) > 0 && ['Acheté', 'À préparer', 'À photographier', 'À publier'].includes(product.status || 'Acheté')
   );
+  const belowMinimumPriceProducts = products.filter(product =>
+    val(product.qty) > 0 && val(product.minSell) > 0 && val(product.sell) > 0 && val(product.sell) < val(product.minSell)
+  );
   const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
 
   const supplierPerformance = (db.suppliers || []).map(supplier => {
@@ -2128,8 +2131,36 @@ const salesGroups = useMemo(() => {
     </Panel>
   </View>
 
-
-  
+  <View style={{ marginTop: 7 }}>
+    <Panel title="ALERTES INTELLIGENTES DU STOCK" compact tight>
+      <TouchableOpacity onPress={() => setTab('Stock')} activeOpacity={0.8}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#393329' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#F3E9D4', fontSize: 11, fontWeight: '800' }}>Articles à publier</Text>
+            <Text style={{ color: '#A99F8D', fontSize: 9 }}>Encore non mis en vente</Text>
+          </View>
+          <Text style={{ color: toPublishProducts.length ? GOLD : GREEN, fontSize: 15, fontWeight: '900' }}>{toPublishProducts.length}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#393329' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#F3E9D4', fontSize: 11, fontWeight: '800' }}>Stock dormant · 30 jours et +</Text>
+            <Text style={{ color: '#A99F8D', fontSize: 9 }}>Capital immobilisé à relancer</Text>
+          </View>
+          <Text style={{ color: dormantProducts.length ? RED : GREEN, fontSize: 15, fontWeight: '900' }}>{dormantProducts.length}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#F3E9D4', fontSize: 11, fontWeight: '800' }}>Prix sous ton minimum</Text>
+            <Text style={{ color: '#A99F8D', fontSize: 9 }}>Prix affiché inférieur au seuil défini</Text>
+          </View>
+          <Text style={{ color: belowMinimumPriceProducts.length ? RED : GREEN, fontSize: 15, fontWeight: '900' }}>{belowMinimumPriceProducts.length}</Text>
+        </View>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => setTab('Stock')} activeOpacity={0.8} style={{ alignSelf: 'flex-end', paddingVertical: 4 }}>
+        <Text style={styles.actionText}>Examiner le stock ›</Text>
+      </TouchableOpacity>
+    </Panel>
+  </View>
 
   <Panel title="DÉPENSES" compact tight>
     <Row
