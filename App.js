@@ -572,6 +572,7 @@ const [selectedPeriod, setSelectedPeriod] = useState('Ce mois');
 const [showPeriodMenu, setShowPeriodMenu] = useState(false);
 
   const [search, setSearch] = useState('');
+  const [stockFilter, setStockFilter] = useState('Tous');
   const [period, setPeriod] = useState('Mensuel');
   const [salesPlatform, setSalesPlatform] = useState('Toutes');
 const [salesPeriod, setSalesPeriod] = useState('Par mois');
@@ -2118,15 +2119,22 @@ const salesGroups = useMemo(() => {
             placeholderTextColor="#777"
             style={styles.input}
           />
+          <Segments value={stockFilter} options={['Tous', 'À publier', 'En vente', 'Dormant', 'Rupture']} onChange={setStockFilter} />
 
           <Panel title="INVENTAIRE">
-            {products.filter(p =>
-              `${p.name} ${p.brand} ${p.size} ${p.color} ${p.ref}`
-                .toLowerCase().includes(search.toLowerCase())
-            ).length ? products.filter(p =>
-              `${p.name} ${p.brand} ${p.size} ${p.color} ${p.ref}`
-                .toLowerCase().includes(search.toLowerCase())
-            ).map(p => (
+            {products.filter(p => {
+              const matchesSearch = `${p.name} ${p.brand} ${p.size} ${p.color} ${p.ref}`.toLowerCase().includes(search.toLowerCase());
+              const age = new Date((p.purchasedAt || p.created || today()) + 'T00:00:00');
+              const dormant = val(p.qty) > 0 && !isNaN(age.getTime()) && Date.now() - age.getTime() >= 30 * 86400000;
+              const matchesFilter = stockFilter === 'Tous' || (stockFilter === 'À publier' && ['Acheté', 'À acheter', 'À préparer', 'À photographier', 'À publier'].includes(p.status || 'Acheté')) || (stockFilter === 'En vente' && (p.status === 'En vente' || p.status === 'Publié')) || (stockFilter === 'Dormant' && dormant) || (stockFilter === 'Rupture' && val(p.qty) <= 0);
+              return matchesSearch && matchesFilter;
+            }).length ? products.filter(p => {
+              const matchesSearch = `${p.name} ${p.brand} ${p.size} ${p.color} ${p.ref}`.toLowerCase().includes(search.toLowerCase());
+              const age = new Date((p.purchasedAt || p.created || today()) + 'T00:00:00');
+              const dormant = val(p.qty) > 0 && !isNaN(age.getTime()) && Date.now() - age.getTime() >= 30 * 86400000;
+              const matchesFilter = stockFilter === 'Tous' || (stockFilter === 'À publier' && ['Acheté', 'À acheter', 'À préparer', 'À photographier', 'À publier'].includes(p.status || 'Acheté')) || (stockFilter === 'En vente' && (p.status === 'En vente' || p.status === 'Publié')) || (stockFilter === 'Dormant' && dormant) || (stockFilter === 'Rupture' && val(p.qty) <= 0);
+              return matchesSearch && matchesFilter;
+            }).map(p => (
               <View key={p.id} style={styles.itemCard}>
                 {!!p.photos?.[0] && <Image source={{ uri: p.photos[0] }} style={{ width: '100%', height: 150, borderRadius: 12, marginBottom: 8, backgroundColor: '#080808' }} resizeMode="cover" />}
                 <Row
