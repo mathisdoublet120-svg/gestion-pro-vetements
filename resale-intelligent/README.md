@@ -31,7 +31,7 @@ npx expo start
 ## Configuration
 Copier `.env.example` vers `.env`, puis renseigner l'URL Supabase et la clé publique anon/publishable. Ne jamais intégrer de clé service_role ni de clé fournisseur IA dans l'application mobile.
 
-Le prototype fonctionne sans backend avec des données de démonstration clairement identifiées. Les connexions Supabase et IA nécessitent la configuration du projet et le déploiement des fonctions serveur correspondantes.
+Le scanner fonctionne localement. La connexion Resale Studio utilise le même projet Supabase et la table `public.workspaces` déjà utilisée par l'application principale. Dans Centre de contrôle, connecte-toi avec le même compte e-mail/mot de passe : Resale Intelligent lit le document `payload` en lecture seule et affiche les indicateurs calculés depuis les ventes, produits et dépenses. Il ne modifie ni ventes ni stock. Configure `.env` avec les mêmes URL et clé publique Supabase que Resale Studio. Les sessions restent séparées entre applications : une connexion est demandée dans chaque application. Le radar, l'assistant IA et les données de marché restent en préparation.
 
 ## Architecture cible
 Voir [ARCHITECTURE.md](./ARCHITECTURE.md) et la migration additive [supabase/migrations/001_resale_intelligent.sql](./supabase/migrations/001_resale_intelligent.sql).
