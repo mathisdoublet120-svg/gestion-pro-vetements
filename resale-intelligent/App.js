@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { SafeAreaView, ScrollView, View, Text, Pressable, TextInput, StyleSheet, StatusBar } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
+import { cloudConfigured, signInAndLoadWorkspace, restoreCloudSession, summarizeWorkspace } from "./src/resaleData";
 
 const GOLD = "#D6B45F";
 const MUTED = "#9A9A9A";
@@ -31,6 +32,38 @@ export default function App() {
   const [budget, setBudget] = useState("300");
   const [assistantQuestion, setAssistantQuestion] = useState("");
   const [saved, setSaved] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [cloudState, setCloudState] = useState("disconnected");
+  const [cloudError, setCloudError] = useState("");
+  const [workspaceStats, setWorkspaceStats] = useState(null);
+  const [workspaceUpdatedAt, setWorkspaceUpdatedAt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const applyWorkspace = result => {
+    setWorkspaceStats(summarizeWorkspace(result.workspace));
+    setWorkspaceUpdatedAt(result.updatedAt || null);
+    setCloudState("connected");
+    setCloudError("");
+  };
+  const connectWorkspace = async () => {
+    if (!email.trim() || !password) {
+      setCloudError("Renseigne l'adresse e-mail et le mot de passe de ton compte Resale Studio.");
+      return;
+    }
+    setBusy(true);
+    setCloudError("");
+    try { applyWorkspace(await signInAndLoadWorkspace(email, password)); }
+    catch (error) {
+      setCloudState("error");
+      setCloudError(error?.message || "Connexion impossible.");
+    } finally { setBusy(false); }
+  };
+  React.useEffect(() => {
+    let active = true;
+    restoreCloudSession().then(result => { if (active && result) applyWorkspace(result); })
+      .catch(error => { if (active) { setCloudState("error"); setCloudError(error?.message || "Lecture cloud impossible."); } });
+    return () => { active = false; };
+  }, []);
 
   const profit = useMemo(() => (Number(sell)||0) - (Number(buy)||0) - (Number(fees)||0) - (Number(extra)||0), [buy,sell,fees,extra]);
   const roi = Number(buy) > 0 ? profit / Number(buy) * 100 : 0;
@@ -45,12 +78,14 @@ export default function App() {
   const Dashboard = () => <>
     <Text style={s.eyebrow}>ESPACE DE PILOTAGE</Text>
     <Text style={s.title}>Ton business,{"\n"}en un seul endroit.</Text>
-    <Text style={s.sub}>Les indicateurs connectés apparaîtront ici après configuration de la base commune.</Text>
+    <Text style={s.sub}>Pilotage basé sur les données de Resale Studio lorsque la connexion cloud est active.</Text>
     <View style={s.row}><Metric label="Objectif mensuel" value={goal + " €"} note="Objectif configuré"/><Metric label="Budget d'achat" value={budget + " €"} note="Budget configuré"/></View>
+    {workspaceStats ? <View style={s.row}><Metric label="CA total" value={workspaceStats.revenue.toFixed(2) + " €"} note={workspaceStats.salesCount + " ventes enregistrées"}/><Metric label="Résultat estimé" value={workspaceStats.profit.toFixed(2) + " €"} note={workspaceStats.stockCount + " références en stock"}/></View> : null}
+    {workspaceStats ? <Card><Text style={s.goldLabel}>DONNÉES RESALE STUDIO</Text><Text style={s.cardTitle}>CA du mois : {workspaceStats.monthRevenue.toFixed(2)} €</Text><Text style={s.body}>Résultat estimé du mois : {workspaceStats.monthProfit.toFixed(2)} €</Text><Text style={s.note}>Dernière mise à jour : {workspaceUpdatedAt ? new Date(workspaceUpdatedAt).toLocaleString("fr-FR") : "non renseignée"}.</Text></Card> : null}
     <Card><Text style={s.goldLabel}>CENTRE DE DÉCISIONS</Text><Text style={s.cardTitle}>Commence par analyser une opportunité.</Text><Text style={s.body}>Le scanner calcule une marge indicative. Le radar permet de documenter les niches et leurs sources.</Text><Pressable style={s.primary} onPress={()=>nav("scanner")}><Text style={s.primaryText}>Ouvrir le scanner</Text></Pressable></Card>
     <Heading>Accès rapide</Heading>
     <View style={s.grid}>{modules.slice(1,7).map(m=><Pressable key={m[0]} style={s.tile} onPress={()=>nav(m[0])}><Text style={s.tileTitle}>{m[1]}</Text><Text style={s.note}>{m[2]}</Text></Pressable>)}</View>
-    <Text style={s.disclaimer}>Mode démonstration : aucun chiffre de vente réel n'est encore connecté.</Text>
+    <Text style={s.disclaimer}>{workspaceStats ? "Indicateurs lus depuis Resale Studio. Résultat indicatif selon les champs enregistrés." : "Aucune donnée de vente réelle chargée : connecte Resale Studio dans le Centre de contrôle."}</Text>
   </>;
 
   const Scanner = () => <>
@@ -80,7 +115,14 @@ export default function App() {
     <Heading>Centre de contrôle</Heading><Text style={s.sub}>Paramètres de départ du projet.</Text>
     <Text style={s.label}>Objectif mensuel (€)</Text><TextInput value={goal} onChangeText={setGoal} keyboardType="decimal-pad" style={s.input}/>
     <Text style={s.label}>Budget d'achat mensuel (€)</Text><TextInput value={budget} onChangeText={setBudget} keyboardType="decimal-pad" style={s.input}/>
-    <Card><Text style={s.cardTitle}>Connexions</Text><Text style={s.body}>Supabase : à configurer</Text><Text style={s.body}>Resale Studio : contrat API à mettre en place</Text><Text style={s.body}>Resale Bot Pro : intégration à mettre en place</Text><Text style={s.body}>Moteur IA : fonction serveur à déployer</Text></Card>
+    <Card><Text style={s.cardTitle}>Connexion à Resale Studio</Text><Text style={s.body}>Utilise le même e-mail et mot de passe que Resale Studio. Les données sont lues depuis l'espace partagé ; cette application ne modifie pas les ventes ni le stock.</Text>
+      <Text style={s.label}>Adresse e-mail</Text><TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" style={s.input} placeholder="ton@email.com" placeholderTextColor={MUTED}/>
+      <Text style={s.label}>Mot de passe</Text><TextInput value={password} onChangeText={setPassword} secureTextEntry style={s.input} placeholder="Mot de passe" placeholderTextColor={MUTED}/>
+      <Pressable style={s.primary} disabled={busy || !cloudConfigured} onPress={connectWorkspace}><Text style={s.primaryText}>{busy ? "Connexion..." : cloudConfigured ? "Connecter Resale Studio" : "Configuration Supabase requise"}</Text></Pressable>
+      <Text style={s.note}>État : {cloudState === "connected" ? "connecté" : cloudState === "error" ? "erreur" : "non connecté"}</Text>
+      {cloudError ? <Text style={{color:"#F08A83",fontSize:11,marginTop:8}}>{cloudError}</Text> : null}
+    </Card>
+    <Card><Text style={s.cardTitle}>Autres connexions</Text><Text style={s.body}>Resale Bot Pro : partage du même espace Supabase à finaliser côté bot.</Text><Text style={s.body}>Assistant IA : moteur serveur sécurisé à déployer.</Text><Text style={s.body}>Market Intelligence : sources externes autorisées à connecter.</Text></Card>
     <Text style={s.disclaimer}>Les paramètres affichés sont conservés dans l'état de cette session pour cette première maquette.</Text>
   </>;
 
