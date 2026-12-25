@@ -2669,7 +2669,42 @@ const salesGroups = useMemo(() => {
       onChange={setSelectedAnalysisMonth}
       placeholder="2026-01"
     />
-    <Text style={styles.rowDetail}>Exemple : 2026-03 pour consulter mars 2026. Les indicateurs ci-dessous se recalculent pour ce mois uniquement.</Text>
+    <View style={styles.inlineButtons}>
+      <TouchableOpacity onPress={() => {
+        const match = /^(\\d{4})-(\\d{2})$/.exec(selectedAnalysisMonth);
+        if (!match) return Alert.alert('Format invalide', 'Saisis un mois au format AAAA-MM.');
+        const d = new Date(Number(match[1]), Number(match[2]) - 2, 1);
+        setSelectedAnalysisMonth(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+      }}>
+        <Text style={styles.actionText}>‹ Mois précédent</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => setSelectedAnalysisMonth(today().slice(0, 7))}>
+        <Text style={styles.actionText}>Mois actuel</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => {
+        const match = /^(\\d{4})-(\\d{2})$/.exec(selectedAnalysisMonth);
+        if (!match) return Alert.alert('Format invalide', 'Saisis un mois au format AAAA-MM.');
+        const d = new Date(Number(match[1]), Number(match[2]), 1);
+        setSelectedAnalysisMonth(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+      }}>
+        <Text style={styles.actionText}>Mois suivant ›</Text>
+      </TouchableOpacity>
+    </View>
+    <Text style={styles.rowDetail}>Tu peux consulter n’importe quel mois, même ancien ou sans vente. Les indicateurs ci-dessous se recalculent pour le mois choisi.</Text>
+    <Button title="＋ Ajouter une vente à ce mois" onPress={() => {
+      if (!/^(\\d{4})-(0[1-9]|1[0-2])$/.test(selectedAnalysisMonth)) {
+        return Alert.alert('Format invalide', 'Saisis un mois au format AAAA-MM.');
+      }
+      const monthStart = selectedAnalysisMonth + '-01';
+      setEditingSaleId(null);
+      setSaleForm({
+        productId: '', qty: '1', price: '', fees: '0',
+        date: monthStart, listedAt: monthStart, platform: 'Vinted',
+        customer: '', shippingStatus: 'Terminé', trackingNumber: '',
+        historical: true
+      });
+      setTab('Nouvelle vente');
+    }} />
   </Panel>}
 
   <View style={styles.statGrid}>
