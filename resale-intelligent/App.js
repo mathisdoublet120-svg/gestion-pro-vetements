@@ -76,7 +76,7 @@ function AppContent() {
   const current = modules.find(x => x[0] === active) || modules[0];
 
   const nav = (id) => setActive(id);
-  const Header = () => <View style={s.header}>
+  const Header = ({ style }) => <View style={[s.header,style]}>
     <View><Text style={s.brand}>RESALE <Text style={{color:GOLD}}>INTELLIGENT</Text></Text><Text style={s.eyebrow}>CENTRAL BUSINESS INTELLIGENCE</Text></View>
     <View style={s.avatar}><Text style={{color:GOLD,fontWeight:"800"}}>RI</Text></View>
   </View>;
