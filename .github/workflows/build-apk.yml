@@ -120,6 +120,14 @@ jobs:
           java-version: 17
       - name: Install Intelligence dependencies
         run: npm install --no-audit --no-fund
+      - name: Install icon renderer
+        working-directory: .
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp
+      - name: Generate centered Intelligence app icons
+        working-directory: .
+        env:
+          APP_VARIANT: intelligence
+        run: node scripts/generate-app-icons.js
       - name: Generate standalone Android project
         run: npx expo prebuild --platform android --no-install
       - name: Verify Supabase build secrets
