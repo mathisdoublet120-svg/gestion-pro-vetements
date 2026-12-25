@@ -615,6 +615,8 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     date: today()
   });
   const [purchaseMode, setPurchaseMode] = useState('choice');
+  const emptyBulkLine = () => ({ id: uid(), name: '', brand: '', category: 'Vêtement', size: 'M', qty: '1', cost: '', sell: '', supplier: '' });
+  const [bulkPurchaseLines, setBulkPurchaseLines] = useState([emptyBulkLine()]);
 
   const [expenseForm, setExpenseForm] = useState({
     label: '',
@@ -1427,6 +1429,62 @@ const salesGroups = useMemo(() => {
     Alert.alert('Achat enregistré', 'Le nouvel article a été créé et ajouté au stock.');
   };
 
+  const addBulkPurchase = () => {
+    const validLines = bulkPurchaseLines.filter(line => line.name.trim() && val(line.qty) > 0 && val(line.cost) > 0);
+    if (!validLines.length) {
+      return Alert.alert('Achat groupé incomplet', 'Ajoute au moins un article avec un nom, une quantité et un coût unitaire valides.');
+    }
+    const transactionId = uid();
+    const newProducts = validLines.map(line => ({
+      id: uid(),
+      name: line.name.trim(),
+      brand: line.brand.trim(),
+      category: line.category || 'Vêtement',
+      size: line.size || '',
+      color: '',
+      ref: '',
+      season: '',
+      qty: val(line.qty),
+      buy: val(line.cost),
+      sell: val(line.sell),
+      minSell: 0,
+      supplier: line.supplier.trim(),
+      created: purchaseForm.date || today(),
+      purchasedAt: purchaseForm.date || today(),
+      condition: 'À vérifier',
+      location: '',
+      platform: 'Vinted',
+      listingUrl: '',
+      status: 'Acheté',
+      photos: []
+    }));
+    const newPurchases = newProducts.map((product, index) => ({
+      id: uid(),
+      transactionId,
+      date: purchaseForm.date || today(),
+      productId: product.id,
+      product: product.name,
+      brand: product.brand,
+      size: product.size,
+      color: '',
+      qty: product.qty,
+      cost: product.buy,
+      unitCost: product.buy,
+      supplier: product.supplier,
+      total: product.qty * product.buy
+    }));
+    setDb(d => ({
+      ...d,
+      products: [...newProducts, ...d.products],
+      purchases: [...newPurchases, ...d.purchases]
+    }));
+    setBulkPurchaseLines([emptyBulkLine()]);
+    setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '', date: today() });
+    setPurchaseMode('choice');
+    setTab('Achats');
+    Alert.alert('Achat groupé enregistré', newProducts.length + ' article(s) créé(s) automatiquement dans le stock.');
+  };
+
   const addPurchase = () => {
     const p = products.find(x => x.id === purchaseForm.productId);
     const qty = val(purchaseForm.qty);
@@ -2198,6 +2256,7 @@ const salesGroups = useMemo(() => {
           {purchaseMode === 'choice' && <Panel title="TYPE D’ACHAT">
             <Text style={styles.hint}>Choisis comment enregistrer ton achat.</Text>
             <Button title="＋ Acheter un nouvel article" onPress={() => { resetProductForm(); setPurchaseMode('new'); }} />
+            <Button title="＋ Enregistrer un achat groupé" secondary onPress={() => { setBulkPurchaseLines([emptyBulkLine()]); setPurchaseMode('bulk'); }} />
             <Button title="↻ Réapprovisionner un article existant" secondary onPress={() => setPurchaseMode('restock')} />
           </Panel>}
           {purchaseMode === 'new' && <Panel title="NOUVEL ARTICLE ET ACHAT">
@@ -2222,6 +2281,30 @@ const salesGroups = useMemo(() => {
             <Field label="Prix minimum acceptable (€)" value={productForm.minSell} onChange={v => setPF('minSell', v)} keyboardType="decimal-pad" />
             <Field label="Emplacement physique" value={productForm.location} onChange={v => setPF('location', v)} />
             <Button title="Enregistrer l’achat et ajouter au stock" onPress={addPurchaseNewProduct} />
+            <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
+          </Panel>}
+          {purchaseMode === 'bulk' && <Panel title="ACHAT GROUPÉ — CRÉER PLUSIEURS ARTICLES">
+            <Text style={styles.hint}>Chaque ligne crée automatiquement une fiche de stock et une ligne d’achat. Les coûts sont conservés par article.</Text>
+            <Field label="Date de l’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
+            {bulkPurchaseLines.map((line, index) => (
+              <View key={line.id} style={styles.itemCard}>
+                <Text style={styles.rowTitle}>ARTICLE {index + 1}</Text>
+                <Field label="Nom de l’article" value={line.name} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, name: v } : x))} />
+                <Field label="Marque" value={line.brand} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, brand: v } : x))} />
+                <View style={styles.twoCols}>
+                  <Field label="Taille" value={line.size} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, size: v } : x))} />
+                  <Field label="Quantité" value={line.qty} keyboardType="numeric" onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, qty: v } : x))} />
+                </View>
+                <View style={styles.twoCols}>
+                  <Field label="Coût unitaire (€)" value={line.cost} keyboardType="decimal-pad" onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, cost: v } : x))} />
+                  <Field label="Prix de vente conseillé (€)" value={line.sell} keyboardType="decimal-pad" onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, sell: v } : x))} />
+                </View>
+                <Field label="Fournisseur" value={line.supplier} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, supplier: v } : x))} />
+                {bulkPurchaseLines.length > 1 && <Button title="Retirer cet article" secondary danger onPress={() => setBulkPurchaseLines(rows => rows.filter(x => x.id !== line.id))} />}
+              </View>
+            ))}
+            <Button title="＋ Ajouter une ligne article" secondary onPress={() => setBulkPurchaseLines(rows => [...rows, emptyBulkLine()])} />
+            <Button title="Enregistrer tous les achats et créer le stock" onPress={addBulkPurchase} />
             <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
           </Panel>}
           {purchaseMode === 'restock' && <>
