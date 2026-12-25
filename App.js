@@ -2253,7 +2253,7 @@ const salesGroups = useMemo(() => {
           <Text style={{ color: GOLD_LIGHT, fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>CONSEIL {index + 1} · {index === 0 ? 'PRIORITÉ' : 'ACTION'}</Text>
           <Text style={{ color: '#F5F0E7', fontSize: 11, fontWeight: '900', marginTop: 4 }}>{advice.title}</Text>
           <Text style={{ color: '#B9AD98', fontSize: 9, lineHeight: 14, marginTop: 4 }}>{advice.detail}</Text>
-          <TouchableOpacity onPress={() => setTab(advice.action === 'Voir les analyses' || advice.action === 'Voir les performances' ? 'Analyse' : advice.action === 'Voir les ventes' ? 'Ventes' : 'Stock')} activeOpacity={0.8} style={{ alignSelf: 'flex-end', paddingTop: 5 }}>
+          <TouchableOpacity onPress={() => setTab(advice.action === 'Voir les analyses' || advice.action === 'Voir les performances' ? 'Analyse' : advice.action === 'Voir les ventes' ? 'Ventes' : advice.action === 'Voir les achats' ? 'Achats' : 'Stock')} activeOpacity={0.8} style={{ alignSelf: 'flex-end', paddingTop: 5 }}>
             <Text style={styles.actionText}>{advice.action} ›</Text>
           </TouchableOpacity>
         </View>
