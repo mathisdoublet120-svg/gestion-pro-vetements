@@ -13,6 +13,7 @@ create table if not exists public.resale_opportunities (
   score integer not null default 0 check (score between 0 and 100),
   recommendation text not null default 'À analyser',
   listing_url text,
+  image_url text,
   created_at timestamptz not null default now()
 );
 
@@ -29,3 +30,7 @@ create policy "Users can read their own resale opportunities"
   using (auth.uid() = user_id);
 
 grant select on public.resale_opportunities to authenticated;
+
+-- Compatibilité avec les installations où la table existait déjà.
+alter table public.resale_opportunities add column if not exists image_url text;
+grant select, insert, update, delete on public.resale_opportunities to service_role;
