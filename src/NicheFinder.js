@@ -37,7 +37,7 @@ const money = value => value == null || !Number.isFinite(Number(value)) ? 'Non d
 const labelStyle = { color: '#F5F0E7', fontSize: 12, lineHeight: 18 };
 const smallStyle = { color: MUTED, fontSize: 10, lineHeight: 16 };
 
-export default function NicheFinder() {
+export default function NicheFinder({ onCreateStockDraft }) {
   const [mode, setMode] = useState('photo');
   const [brand, setBrand] = useState('');
   const [product, setProduct] = useState('');
@@ -215,6 +215,7 @@ export default function NicheFinder() {
             <Text style={{ color: GOLD, fontSize: 12, fontWeight: '900', marginTop: 4 }}>Bénéfice potentiel : {money(item.estimated_profit)}</Text>
           </View>
           {!!item.risk && <Text style={[smallStyle, { marginTop: 6 }]}>Risque : {item.risk}</Text>}
+          {!!onCreateStockDraft && <Action title="Préparer une fiche d’achat dans le stock" secondary onPress={() => onCreateStockDraft(item)} />}
         </View>)}
       </Section>}
 
