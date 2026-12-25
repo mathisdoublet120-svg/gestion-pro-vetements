@@ -37,7 +37,7 @@ const money = value => value == null || !Number.isFinite(Number(value)) ? 'Non d
 const labelStyle = { color: '#F5F0E7', fontSize: 12, lineHeight: 18 };
 const smallStyle = { color: MUTED, fontSize: 10, lineHeight: 16 };
 
-export default function NicheFinder() {
+export default function NicheFinder({ onCreateStockDraft }) {
   const [mode, setMode] = useState('photo');
   const [brand, setBrand] = useState('');
   const [product, setProduct] = useState('');
@@ -149,7 +149,7 @@ export default function NicheFinder() {
     <View style={{ alignItems: 'center', marginBottom: 16 }}>
       <Text style={{ color: GOLD, fontSize: 10, letterSpacing: 3, fontWeight: '800' }}>RESALE INTELLIGENCE</Text>
       <Text style={{ color: '#FFF', fontSize: 25, fontWeight: '900', marginTop: 5 }}>NICHE FINDER AI</Text>
-      <Text style={[smallStyle, { textAlign: 'center', marginTop: 5 }]}>Reconnaissance photo · Recherche web · Opportunités multi-catégories</Text>
+      <Text style={[smallStyle, { textAlign: 'center', marginTop: 5 }]}>Reconnaissance photo · Signaux publics · Opportunités multi-catégories</Text>
     </View>
 
     <Section title="CHOISIS TON MODE">
@@ -184,7 +184,7 @@ export default function NicheFinder() {
     </View>}
     {!!error && <Section title="ANALYSE NON DISPONIBLE" style={{ borderColor: '#9B4B43', marginTop: 12 }}>
       <Text style={{ color: '#FFB7A9', fontSize: 12, lineHeight: 18 }}>{error}</Text>
-      <Text style={[smallStyle, { marginTop: 8 }]}>Vérifie que la fonction Supabase « niche-finder » est déployée et que le secret OPENAI_API_KEY est configuré côté serveur.</Text>
+      <Text style={[smallStyle, { marginTop: 8 }]}>Vérifie que la fonction Supabase « niche-finder » est déployée et que le secret gemini_api_key est configuré côté serveur.</Text>
     </Section>}
 
     {analysis && <>
@@ -215,6 +215,7 @@ export default function NicheFinder() {
             <Text style={{ color: GOLD, fontSize: 12, fontWeight: '900', marginTop: 4 }}>Bénéfice potentiel : {money(item.estimated_profit)}</Text>
           </View>
           {!!item.risk && <Text style={[smallStyle, { marginTop: 6 }]}>Risque : {item.risk}</Text>}
+          {!!onCreateStockDraft && <Action title="Préparer une fiche d’achat dans le stock" secondary onPress={() => onCreateStockDraft(item)} />}
         </View>)}
       </Section>}
 

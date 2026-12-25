@@ -27,7 +27,9 @@ const EMPTY = {
   purchases: [],
   expenses: [],
   customers: [],
-  suppliers: []
+  suppliers: [],
+  tasks: [],
+  goals: { monthlyRevenue: 3000 }
 };
 
 const uid = () =>
@@ -585,7 +587,16 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     buy: '0',
     sell: '0',
     supplier: '',
-    created: today()
+    created: today(),
+    purchasedAt: today(),
+    condition: 'Bon état',
+    minSell: '0',
+    location: '',
+    platform: 'Vinted',
+    listingUrl: '',
+    listingDescription: '',
+    status: 'Acheté',
+    photos: []
   });
 
   const [saleForm, setSaleForm] = useState({
@@ -607,7 +618,10 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     date: today()
   });
   const [purchaseMode, setPurchaseMode] = useState('choice');
+  const emptyBulkLine = () => ({ id: uid(), name: '', brand: '', category: 'Vêtement', size: 'M', qty: '1', cost: '', sell: '', supplier: '' });
+  const [bulkPurchaseLines, setBulkPurchaseLines] = useState([emptyBulkLine()]);
 
+  const [taskForm, setTaskForm] = useState({ title: '', dueDate: today(), priority: 'Normale', productId: '' });
   const [expenseForm, setExpenseForm] = useState({
     label: '',
     amount: '0',
@@ -644,7 +658,9 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             purchases: parsed.purchases || [],
             expenses: parsed.expenses || [],
             customers: parsed.customers || [],
-            suppliers: parsed.suppliers || []
+            suppliers: parsed.suppliers || [],
+            tasks: parsed.tasks || [],
+            goals: { monthlyRevenue: 3000, ...(parsed.goals || {}) }
           };
         }
         setDb(localData);
@@ -801,6 +817,10 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const sales = db.sales || [];
   const purchases = db.purchases || [];
   const expenses = db.expenses || [];
+  const tasks = db.tasks || [];
+  const monthlyRevenueGoal = Math.max(0, val(db.goals?.monthlyRevenue ?? 3000));
+  const currentMonthRevenue = sales.filter(item => String(item.date || '').slice(0, 7) === today().slice(0, 7)).reduce((sum, item) => sum + val(item.qty) * val(item.price), 0);
+  const monthlyGoalProgress = monthlyRevenueGoal > 0 ? Math.min(100, currentMonthRevenue / monthlyRevenueGoal * 100) : 0;
 
   const topProducts = useMemo(() => {
     const grouped = {};
@@ -906,6 +926,38 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   const stockQty = products.reduce((s, p) => s + val(p.qty), 0);
   const stockValue = products.reduce((s, p) => s + val(p.qty) * val(p.buy), 0);
   const soldQty = sales.reduce((s, x) => s + val(x.qty), 0);
+
+  const averageSalePrice = soldQty > 0
+    ? sales.reduce((sum, sale) => sum + val(sale.qty) * val(sale.price), 0) / soldQty
+    : 0;
+  const totalSoldRevenue = sales.reduce((sum, sale) => sum + val(sale.qty) * val(sale.price), 0);
+  const totalSoldCost = sales.reduce((sum, sale) => sum + val(sale.qty) * val(sale.cost), 0);
+  const averageMarginRate = totalSoldRevenue > 0
+    ? ((totalSoldRevenue - totalSoldCost - sales.reduce((sum, sale) => sum + val(sale.fees), 0)) / totalSoldRevenue) * 100
+    : 0;
+  const dormantProducts = products.filter(product => {
+    if (val(product.qty) <= 0 || product.status === 'Vendu' || product.status === 'Expédié / Terminé') return false;
+    const since = new Date((product.purchasedAt || product.created || today()) + 'T00:00:00');
+    return !isNaN(since.getTime()) && (Date.now() - since.getTime()) >= 30 * 86400000;
+  });
+  const toPublishProducts = products.filter(product =>
+    val(product.qty) > 0 && ['Acheté', 'À préparer', 'À photographier', 'À publier'].includes(product.status || 'Acheté')
+  );
+  const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
+
+  const supplierPerformance = (db.suppliers || []).map(supplier => {
+    const supplierPurchases = purchases.filter(item => String(item.supplier || '').trim().toLowerCase() === String(supplier.name || '').trim().toLowerCase());
+    const units = supplierPurchases.reduce((sum, item) => sum + val(item.qty), 0);
+    const total = supplierPurchases.reduce((sum, item) => sum + val(item.total ?? (val(item.qty) * val(item.cost))), 0);
+    return { ...supplier, transactions: supplierPurchases.length, units, total, average: units ? total / units : 0, lastPurchase: supplierPurchases.map(item => item.date).sort().slice(-1)[0] || '' };
+  });
+  const addTask = () => {
+    if (!taskForm.title.trim()) return Alert.alert('Tâche incomplète', 'Indique le nom de la tâche.');
+    setDb(d => ({ ...d, tasks: [{ id: uid(), title: taskForm.title.trim(), dueDate: taskForm.dueDate || today(), priority: taskForm.priority, productId: taskForm.productId || '', done: false, createdAt: today() }, ...(d.tasks || [])] }));
+    setTaskForm({ title: '', dueDate: today(), priority: 'Normale', productId: '' });
+  };
+  const toggleTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).map(task => task.id === taskId ? { ...task, done: !task.done, completedAt: !task.done ? today() : '' } : task) }));
+  const deleteTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).filter(task => task.id !== taskId) }));
 
   const setPF = (key, value) =>
     setProductForm(old => ({ ...old, [key]: value }));
@@ -1095,8 +1147,44 @@ const salesGroups = useMemo(() => {
       buy: '0',
       sell: '0',
       supplier: '',
-      created: today()
+      created: today(),
+      purchasedAt: today(),
+      condition: 'Bon état',
+      minSell: '0',
+      location: '',
+      platform: 'Vinted',
+      listingUrl: '',
+    listingDescription: '',
+      status: 'Acheté',
+      photos: []
     });
+  };
+
+  const addProductPhoto = async () => {
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({ type: ['image/jpeg', 'image/png', 'image/webp'], copyToCacheDirectory: true });
+      if (picked.canceled || !picked.assets?.[0]?.uri) return;
+      const asset = picked.assets[0];
+      if (asset.size && asset.size > 8 * 1024 * 1024) return Alert.alert('Photo trop volumineuse', 'Choisis une image de 8 Mo maximum.');
+      let photoUri = asset.uri;
+      if (FileSystem.documentDirectory && FileSystem.copyAsync) {
+        const extension = (asset.name || 'photo.jpg').split('.').pop().replace(/[^a-z0-9]/gi, '') || 'jpg';
+        const destination = FileSystem.documentDirectory + 'resale-' + uid() + '.' + extension;
+        await FileSystem.copyAsync({ from: asset.uri, to: destination });
+        photoUri = destination;
+      }
+      setProductForm(old => ({ ...old, photos: [...(Array.isArray(old.photos) ? old.photos : []), photoUri] }));
+    } catch (error) {
+      Alert.alert('Photo indisponible', error?.message || 'Impossible d’ajouter cette photo.');
+    }
+  };
+
+  const generateListingDraft = () => {
+    const p = productForm;
+    const title = [p.brand, p.name, p.size && 'Taille ' + p.size].filter(Boolean).join(' ');
+    const details = [p.category, p.condition, p.color && 'Couleur ' + p.color, p.season].filter(Boolean);
+    const draft = [title || 'Article à vendre', '', 'Article en ' + (p.condition || 'bon état') + '.', details.join(' · ') + '.', '', 'Envoi soigné et rapide. N’hésite pas à me contacter pour toute question.', '', '#secondevie #mode #secondevemain'].join('\n');
+    setPF('listingDescription', draft);
   };
 
   const addProduct = () => {
@@ -1112,7 +1200,23 @@ const salesGroups = useMemo(() => {
       qty: val(productForm.qty),
       buy: val(productForm.buy),
       sell: val(productForm.sell),
-      created: productForm.created || today()
+      minSell: val(productForm.minSell),
+      created: productForm.created || today(),
+      purchasedAt: productForm.purchasedAt || today(),
+      condition: productForm.condition || 'Bon état',
+      location: productForm.location || '',
+      platform: productForm.platform || 'Vinted',
+      listingUrl: productForm.listingUrl || '',
+      status: productForm.status || 'Acheté',
+      photos: Array.isArray(productForm.photos) ? productForm.photos : [],
+      purchasedAt: productForm.purchasedAt || today(),
+      condition: productForm.condition || 'Bon état',
+      minSell: val(productForm.minSell),
+      location: productForm.location || '',
+      platform: productForm.platform || 'Vinted',
+      listingUrl: productForm.listingUrl || '',
+      status: productForm.status || 'Acheté',
+      photos: Array.isArray(productForm.photos) ? productForm.photos : []
     };
 
     setDb(d => ({ ...d, products: [item, ...d.products] }));
@@ -1135,7 +1239,16 @@ const salesGroups = useMemo(() => {
       buy: String(p.buy ?? 0),
       sell: String(p.sell ?? 0),
       supplier: p.supplier || '',
-      created: p.created || today()
+      created: p.created || today(),
+      purchasedAt: p.purchasedAt || p.created || today(),
+      condition: p.condition || 'Bon état',
+      minSell: String(p.minSell ?? 0),
+      location: p.location || '',
+      platform: p.platform || 'Vinted',
+      listingUrl: p.listingUrl || '',
+      listingDescription: p.listingDescription || '',
+      status: p.status || (val(p.qty) > 0 ? 'Acheté' : 'Vendu'),
+      photos: Array.isArray(p.photos) ? p.photos : []
     });
     setTab('Nouvel article');
   };
@@ -1221,7 +1334,7 @@ const salesGroups = useMemo(() => {
       ...d,
       sales: [sale, ...d.sales],
       products: d.products.map(x =>
-        x.id === p.id ? { ...x, qty: x.qty - qty } : x
+        x.id === p.id ? { ...x, qty: x.qty - qty, status: val(x.qty) - qty <= 0 ? 'Vendu' : x.status } : x
       )
     }));
 
@@ -1359,7 +1472,7 @@ const salesGroups = useMemo(() => {
       id: uid(), date: purchaseForm.date || today(), productId: product.id,
       product: product.name, brand: product.brand, size: product.size,
       color: product.color, qty, cost,
-      supplier: product.supplier || '', total: qty * cost
+      supplier: product.supplier || '', total: qty * cost, unitCost: cost
     };
     setDb(d => ({ ...d, products: [product, ...d.products], purchases: [purchase, ...d.purchases] }));
     resetProductForm();
@@ -1367,6 +1480,63 @@ const salesGroups = useMemo(() => {
     setPurchaseMode('choice');
     setTab('Achats');
     Alert.alert('Achat enregistré', 'Le nouvel article a été créé et ajouté au stock.');
+  };
+
+  const addBulkPurchase = () => {
+    const validLines = bulkPurchaseLines.filter(line => line.name.trim() && val(line.qty) > 0 && val(line.cost) > 0);
+    if (!validLines.length) {
+      return Alert.alert('Achat groupé incomplet', 'Ajoute au moins un article avec un nom, une quantité et un coût unitaire valides.');
+    }
+    const transactionId = uid();
+    const newProducts = validLines.map(line => ({
+      id: uid(),
+      name: line.name.trim(),
+      brand: line.brand.trim(),
+      category: line.category || 'Vêtement',
+      size: line.size || '',
+      color: '',
+      ref: '',
+      season: '',
+      qty: val(line.qty),
+      buy: val(line.cost),
+      sell: val(line.sell),
+      minSell: 0,
+      supplier: line.supplier.trim(),
+      created: purchaseForm.date || today(),
+      purchasedAt: purchaseForm.date || today(),
+      condition: 'À vérifier',
+      location: '',
+      platform: 'Vinted',
+      listingUrl: '',
+    listingDescription: '',
+      status: 'Acheté',
+      photos: []
+    }));
+    const newPurchases = newProducts.map((product, index) => ({
+      id: uid(),
+      transactionId,
+      date: purchaseForm.date || today(),
+      productId: product.id,
+      product: product.name,
+      brand: product.brand,
+      size: product.size,
+      color: '',
+      qty: product.qty,
+      cost: product.buy,
+      unitCost: product.buy,
+      supplier: product.supplier,
+      total: product.qty * product.buy
+    }));
+    setDb(d => ({
+      ...d,
+      products: [...newProducts, ...d.products],
+      purchases: [...newPurchases, ...d.purchases]
+    }));
+    setBulkPurchaseLines([emptyBulkLine()]);
+    setPurchaseForm({ productId: '', qty: '1', cost: '', supplier: '', date: today() });
+    setPurchaseMode('choice');
+    setTab('Achats');
+    Alert.alert('Achat groupé enregistré', newProducts.length + ' article(s) créé(s) automatiquement dans le stock.');
   };
 
   const addPurchase = () => {
@@ -1397,7 +1567,7 @@ const salesGroups = useMemo(() => {
       purchases: [item, ...d.purchases],
       products: d.products.map(x =>
         x.id === p.id
-          ? { ...x, qty: val(x.qty) + qty, buy: cost }
+          ? { ...x, qty: val(x.qty) + qty, buy: ((val(x.qty) * val(x.buy)) + (qty * cost)) / Math.max(1, val(x.qty) + qty), status: x.status === 'Vendu' ? 'Acheté' : x.status }
           : x
       )
     }));
@@ -1600,7 +1770,20 @@ const salesGroups = useMemo(() => {
         showsVerticalScrollIndicator={false}
       >
         
-{tab === 'Niches' && <NicheFinder />}
+{tab === 'Niches' && <NicheFinder onCreateStockDraft={opportunity => {
+  setProductForm(old => ({
+    ...old,
+    name: opportunity.product || opportunity.title || '',
+    brand: opportunity.brand || '',
+    category: opportunity.category || 'Vêtement',
+    buy: String(opportunity.buy_price_max ?? 0),
+    sell: String(opportunity.resale_price_low ?? 0),
+    minSell: String(opportunity.resale_price_low ?? 0),
+    status: 'À acheter'
+  }));
+  setEditingProductId(null);
+  setTab('Nouvel article');
+}} />}
 
 {tab === 'Notifications' && <>
   <PageHeader type="Analyse" title="Notifications" />
@@ -1613,6 +1796,17 @@ const salesGroups = useMemo(() => {
         </View>
       ))
       : <Text style={styles.empty}>Aucune alerte de stock pour le moment.</Text>}
+  </Panel>
+  <Panel title="RAPPELS DE PRÉPARATION ET DE PUBLICATION">
+    {toPublishProducts.length ? toPublishProducts.map(p => <View key={p.id} style={styles.itemCard}><Row title={p.name || 'Article sans nom'} detail={`${p.status || 'Acheté'} · acheté le ${p.purchasedAt || p.created || 'date inconnue'}`} amount={val(p.qty) + ' en stock'} /><TouchableOpacity onPress={() => startEditProduct(p)}><Text style={styles.actionText}>Mettre à jour la fiche ›</Text></TouchableOpacity></View>) : <Text style={styles.empty}>Aucun article en attente de publication.</Text>}
+    {dormantProducts.length ? dormantProducts.map(p => <View key={'dormant-'+p.id} style={styles.itemCard}><Row title={p.name || 'Article sans nom'} detail="Stock dormant · 30 jours ou plus" amount={euro(val(p.qty) * val(p.buy))} color={RED} /><TouchableOpacity onPress={() => startEditProduct(p)}><Text style={styles.actionText}>Réviser le prix / statut ›</Text></TouchableOpacity></View>) : <Text style={styles.empty}>Aucun stock dormant détecté.</Text>}
+  </Panel>
+  <Panel title="MES TÂCHES">
+    <Field label="Nouvelle tâche" value={taskForm.title} onChange={v => setTaskForm(x => ({ ...x, title: v }))} placeholder="Ex. Photographier les polaires" />
+    <Field label="Échéance (AAAA-MM-JJ)" value={taskForm.dueDate} onChange={v => setTaskForm(x => ({ ...x, dueDate: v }))} placeholder="AAAA-MM-JJ" />
+    <Segments value={taskForm.priority} options={['Basse', 'Normale', 'Haute']} onChange={v => setTaskForm(x => ({ ...x, priority: v }))} />
+    <Button title="＋ Ajouter la tâche" onPress={addTask} />
+    {tasks.length ? tasks.slice().sort((a,b) => Number(a.done)-Number(b.done) || String(a.dueDate).localeCompare(String(b.dueDate))).map(task => <View key={task.id} style={styles.itemCard}><Row title={task.title} detail={`${task.done ? 'Terminée' : (task.dueDate < today() ? 'En retard' : 'À faire')} · ${task.dueDate || 'Sans échéance'} · priorité ${task.priority || 'Normale'}`} color={task.done ? GREEN : task.dueDate < today() ? RED : GOLD} /><View style={styles.inlineButtons}><TouchableOpacity onPress={() => toggleTask(task.id)}><Text style={styles.actionText}>{task.done ? 'Réouvrir' : 'Terminer'}</Text></TouchableOpacity><TouchableOpacity onPress={() => deleteTask(task.id)}><Text style={styles.deleteText}>Supprimer</Text></TouchableOpacity></View></View>) : <Text style={styles.empty}>Ajoute tes tâches quotidiennes pour organiser ton activité.</Text>}
   </Panel>
   <Panel title="ACTIVITÉ RÉCENTE">
     {(db.sales || []).length
@@ -1859,6 +2053,28 @@ const salesGroups = useMemo(() => {
   </View>
 
   <View style={{ marginTop: 8 }}>
+  <Panel title="PILOTAGE DU STOCK" compact>
+    <Row title="Capital immobilisé" detail="Coût d’acquisition du stock encore disponible" amount={stockValue} onPress={() => setTab('Stock')} />
+    <Row title="Stock dormant · 30 jours et plus" detail="Articles encore disponibles sans écoulement" amount={dormantProducts.length} onPress={() => setTab('Stock')} color={dormantProducts.length ? RED : GREEN} />
+    <Row title="Articles à traiter / publier" detail="Articles qui ne sont pas encore en vente" amount={toPublishProducts.length} onPress={() => setTab('Stock')} />
+    <Row title="Prix moyen de vente" detail="Basé sur les ventes réellement enregistrées" amount={averageSalePrice} onPress={() => setTab('Ventes')} />
+    <Row title="Marge nette moyenne" detail="Après coûts d’achat et frais de vente enregistrés" amount={averageMarginRate.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} color={averageMarginRate >= 0 ? GREEN : RED} />
+    <Row title="Taux de rotation du stock" detail="Part des unités vendues parmi les unités vendues + disponibles" amount={stockRotation.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} />
+  </Panel>
+  </View>
+
+  <View style={{ marginTop: 8 }}>
+  <Panel title="ACTIONS PRIORITAIRES" compact>
+    {toPublishProducts.length ? toPublishProducts.slice(0, 5).map(product => (
+      <Row key={product.id} title={product.name || 'Article sans nom'} detail={product.status || 'Acheté'} amount="À traiter" onPress={() => startEditProduct(product)} />
+    )) : <Text style={styles.empty}>Aucun article en attente de préparation ou de publication.</Text>}
+    {dormantProducts.slice(0, 3).map(product => (
+      <Row key={'dormant-' + product.id} title={'Stock dormant : ' + (product.name || 'Article')} detail="En stock depuis au moins 30 jours" amount="À relancer" onPress={() => startEditProduct(product)} color={RED} />
+    ))}
+  </Panel>
+  </View>
+
+  <View style={{ marginTop: 8 }}>
   <Panel title="TOP 3 DES ARTICLES LES PLUS PERFORMANTS" compact>
     {topProducts.length ? topProducts.map((item, index) => (
       <View key={item.id} style={styles.itemCard}>
@@ -1912,9 +2128,10 @@ const salesGroups = useMemo(() => {
                 .toLowerCase().includes(search.toLowerCase())
             ).map(p => (
               <View key={p.id} style={styles.itemCard}>
+                {!!p.photos?.[0] && <Image source={{ uri: p.photos[0] }} style={{ width: '100%', height: 150, borderRadius: 12, marginBottom: 8, backgroundColor: '#080808' }} resizeMode="cover" />}
                 <Row
-                  title={`${p.name}${p.brand ? ' · ' + p.brand : ''}`}
-                  detail={`${p.category || 'Vêtement'} · Taille ${p.size || '—'} · ${p.color || '—'} · Stock : ${p.qty}`}
+                  title={`${p.name}${p.brand ? ' · ' + p.brand : ''}`
+                  detail={`${p.category || 'Vêtement'} · Taille ${p.size || '—'} · ${p.color || '—'} · Stock : ${p.qty} · ${p.status || 'Acheté'} · ${p.condition || 'État non précisé'}`}
                   amount={val(p.qty) * val(p.buy)}
                 />
                 <View style={styles.inlineButtons}>
@@ -1940,6 +2157,14 @@ const salesGroups = useMemo(() => {
             {editingProductId ? 'Modifier un article' : 'Nouvel article'}
           </Text>
           <Panel title="FICHE DU VÊTEMENT">
+            <Text style={styles.label}>Photos de l’article</Text>
+            <Button title="＋ Ajouter une photo" secondary onPress={addProductPhoto} />
+            {!!productForm.photos?.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 10 }}>
+              {productForm.photos.map((uri, index) => <View key={uri + index} style={{ width: 92 }}>
+                <Image source={{ uri }} style={{ width: 92, height: 92, borderRadius: 10, backgroundColor: '#080808' }} resizeMode="cover" />
+                <TouchableOpacity onPress={() => setPF('photos', productForm.photos.filter((_, i) => i !== index))}><Text style={styles.deleteText}>Retirer</Text></TouchableOpacity>
+              </View>)}
+            </View>}
             <Field label="Nom du vêtement" value={productForm.name} onChange={v => setPF('name', v)} />
             <Field label="Marque" value={productForm.brand} onChange={v => setPF('brand', v)} />
             <Field label="Catégorie" value={productForm.category} onChange={v => setPF('category', v)} />
@@ -1950,6 +2175,16 @@ const salesGroups = useMemo(() => {
             <Field label="Référence / SKU" value={productForm.ref} onChange={v => setPF('ref', v)} />
             <Field label="Saison" value={productForm.season} onChange={v => setPF('season', v)} />
             <Field label="Fournisseur" value={productForm.supplier} onChange={v => setPF('supplier', v)} />
+            <Field label="État" value={productForm.condition} onChange={v => setPF('condition', v)} />
+            <Field label="Prix minimum acceptable (€)" value={productForm.minSell} onChange={v => setPF('minSell', v)} keyboardType="decimal-pad" />
+            <Field label="Emplacement physique" value={productForm.location} onChange={v => setPF('location', v)} />
+            <Field label="Plateforme de publication" value={productForm.platform} onChange={v => setPF('platform', v)} />
+            <Field label="Lien de l’annonce" value={productForm.listingUrl} onChange={v => setPF('listingUrl', v)} />
+            <Button title="✦ Générer une description d’annonce" secondary onPress={generateListingDraft} />
+            <Field label="Description d’annonce (modifiable)" value={productForm.listingDescription} onChange={v => setPF('listingDescription', v)} />
+
+            <Field label="Statut" value={productForm.status} onChange={v => setPF('status', v)} placeholder="Acheté, À préparer, À photographier, À publier, En vente" />
+            <Field label="Date d’achat (AAAA-MM-JJ)" value={productForm.purchasedAt} onChange={v => setPF('purchasedAt', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Date d’ajout au stock (AAAA-MM-JJ)" value={productForm.created} onChange={v => setPF('created', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité en stock" value={productForm.qty} onChange={v => setPF('qty', v)} keyboardType="numeric" />
             <View style={styles.twoCols}>
@@ -2111,6 +2346,7 @@ const salesGroups = useMemo(() => {
           {purchaseMode === 'choice' && <Panel title="TYPE D’ACHAT">
             <Text style={styles.hint}>Choisis comment enregistrer ton achat.</Text>
             <Button title="＋ Acheter un nouvel article" onPress={() => { resetProductForm(); setPurchaseMode('new'); }} />
+            <Button title="＋ Enregistrer un achat groupé" secondary onPress={() => { setBulkPurchaseLines([emptyBulkLine()]); setPurchaseMode('bulk'); }} />
             <Button title="↻ Réapprovisionner un article existant" secondary onPress={() => setPurchaseMode('restock')} />
           </Panel>}
           {purchaseMode === 'new' && <Panel title="NOUVEL ARTICLE ET ACHAT">
@@ -2131,7 +2367,34 @@ const salesGroups = useMemo(() => {
               <Field label="Prix de vente prévu (€)" value={productForm.sell} onChange={v => setPF('sell', v)} keyboardType="decimal-pad" />
             </View>
             <Field label="Fournisseur" value={productForm.supplier} onChange={v => setPF('supplier', v)} />
+            <Field label="État" value={productForm.condition} onChange={v => setPF('condition', v)} />
+            <Field label="Prix minimum acceptable (€)" value={productForm.minSell} onChange={v => setPF('minSell', v)} keyboardType="decimal-pad" />
+            <Field label="Emplacement physique" value={productForm.location} onChange={v => setPF('location', v)} />
             <Button title="Enregistrer l’achat et ajouter au stock" onPress={addPurchaseNewProduct} />
+            <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
+          </Panel>}
+          {purchaseMode === 'bulk' && <Panel title="ACHAT GROUPÉ — CRÉER PLUSIEURS ARTICLES">
+            <Text style={styles.hint}>Chaque ligne crée automatiquement une fiche de stock et une ligne d’achat. Les coûts sont conservés par article.</Text>
+            <Field label="Date de l’achat (AAAA-MM-JJ)" value={purchaseForm.date} onChange={v => setPurchaseForm(x => ({ ...x, date: v }))} placeholder="AAAA-MM-JJ" />
+            {bulkPurchaseLines.map((line, index) => (
+              <View key={line.id} style={styles.itemCard}>
+                <Text style={styles.rowTitle}>ARTICLE {index + 1}</Text>
+                <Field label="Nom de l’article" value={line.name} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, name: v } : x))} />
+                <Field label="Marque" value={line.brand} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, brand: v } : x))} />
+                <View style={styles.twoCols}>
+                  <Field label="Taille" value={line.size} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, size: v } : x))} />
+                  <Field label="Quantité" value={line.qty} keyboardType="numeric" onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, qty: v } : x))} />
+                </View>
+                <View style={styles.twoCols}>
+                  <Field label="Coût unitaire (€)" value={line.cost} keyboardType="decimal-pad" onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, cost: v } : x))} />
+                  <Field label="Prix de vente conseillé (€)" value={line.sell} keyboardType="decimal-pad" onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, sell: v } : x))} />
+                </View>
+                <Field label="Fournisseur" value={line.supplier} onChange={v => setBulkPurchaseLines(rows => rows.map(x => x.id === line.id ? { ...x, supplier: v } : x))} />
+                {bulkPurchaseLines.length > 1 && <Button title="Retirer cet article" secondary danger onPress={() => setBulkPurchaseLines(rows => rows.filter(x => x.id !== line.id))} />}
+              </View>
+            ))}
+            <Button title="＋ Ajouter une ligne article" secondary onPress={() => setBulkPurchaseLines(rows => [...rows, emptyBulkLine()])} />
+            <Button title="Enregistrer tous les achats et créer le stock" onPress={addBulkPurchase} />
             <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
           </Panel>}
           {purchaseMode === 'restock' && <>
@@ -2168,6 +2431,15 @@ const salesGroups = useMemo(() => {
         
 {tab === 'Analyse' && <>
   <PageHeader type="Analyse" title="Analyse" />
+  <Panel title="OBJECTIF DE CHIFFRE D’AFFAIRES MENSUEL">
+    <Field label="Objectif mensuel (€)" value={String(monthlyRevenueGoal)} keyboardType="decimal-pad" onChange={v => setDb(d => ({ ...d, goals: { ...(d.goals || {}), monthlyRevenue: Math.max(0, val(v)) } }))} />
+    <Row title="Réalisé ce mois" amount={currentMonthRevenue} color={GREEN} />
+    <Row title="Objectif" amount={monthlyRevenueGoal} />
+    <View style={{ height: 10, borderRadius: 8, overflow: 'hidden', backgroundColor: '#393329', marginTop: 6 }}>
+      <View style={{ height: 10, width: monthlyGoalProgress + '%', backgroundColor: GREEN, borderRadius: 8 }} />
+    </View>
+    <Text style={styles.rowDetail}>{Math.round(monthlyGoalProgress)} % atteint · {euro(Math.max(0, monthlyRevenueGoal - currentMonthRevenue))} restant</Text>
+  </Panel>
   <Text style={styles.hint}>
     PILOTAGE ET PERFORMANCE DE TON ACTIVITÉ
   </Text>
@@ -2268,6 +2540,7 @@ const salesGroups = useMemo(() => {
             {(db.suppliers || []).length ? db.suppliers.map(x => (
               <View key={x.id}>
                 <Row title={x.name} detail={`${x.phone || ''} ${x.email || ''}`} />
+                {(() => { const stats = supplierPerformance.find(item => item.id === x.id); return stats?.transactions ? <Text style={styles.rowDetail}>{stats.transactions} achat(s) · {stats.units} article(s) · {euro(stats.total)} dépensés · moyenne {euro(stats.average)}/article{stats.lastPurchase ? ' · dernier achat ' + stats.lastPurchase : ''}</Text> : <Text style={styles.rowDetail}>Aucun achat associé pour le moment.</Text>; })()}
                 <View style={styles.inlineButtons}>
                   <TouchableOpacity onPress={() => startEditDirectoryEntry(x, 'Fournisseur')}><Text style={styles.actionText}>Modifier</Text></TouchableOpacity>
                   <TouchableOpacity onPress={() => deleteDirectoryEntry(x, 'suppliers')}><Text style={styles.deleteText}>Supprimer le contact</Text></TouchableOpacity>
