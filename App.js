@@ -30,7 +30,10 @@ const EMPTY = {
   customers: [],
   suppliers: [],
   tasks: [],
-  goals: { monthlyRevenue: 3000 }
+  goals: { monthlyRevenue: 3000 },
+  coachActive: [],
+  coachHistory: [],
+  coachWeekKey: ''
 };
 
 const uid = () =>
@@ -596,6 +599,7 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [opportunities, setOpportunities] = useState([]);
   const [opportunitiesStatus, setOpportunitiesStatus] = useState('Ouvre cet onglet pour charger les opportunités.');
+  const [coachStatus, setCoachStatus] = useState('Préparation du coach IA…');
   const [tab, setTab] = useState('Accueil');
   const [navVisible, setNavVisible] = useState(true);
 
@@ -694,7 +698,10 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             customers: parsed.customers || [],
             suppliers: parsed.suppliers || [],
             tasks: parsed.tasks || [],
-            goals: { monthlyRevenue: 3000, ...(parsed.goals || {}) }
+            goals: { monthlyRevenue: 3000, ...(parsed.goals || {}) },
+            coachActive: parsed.coachActive || [],
+            coachHistory: parsed.coachHistory || [],
+            coachWeekKey: parsed.coachWeekKey || ''
           };
         }
         setDb(localData);
@@ -873,6 +880,92 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     scheduleBusinessCoach();
     return () => { cancelled = true; };
   }, [loaded]);
+
+
+  const currentCoachWeekKey = (() => {
+    const d = new Date();
+    const day = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - day);
+    const jan4 = new Date(d.getFullYear(), 0, 4);
+    const week = Math.ceil((((d - jan4) / 86400000) + ((jan4.getDay() + 6) % 7) + 1) / 7);
+    return d.getFullYear() + '-W' + String(week).padStart(2, '0');
+  })();
+
+  useEffect(() => {
+    if (!loaded) return;
+    let cancelled = false;
+    const prepareWeeklyCoach = async () => {
+      if (db.coachWeekKey === currentCoachWeekKey && (db.coachActive || []).length) {
+        setCoachStatus('Conseils IA de la semaine');
+        return;
+      }
+      setCoachStatus('Génération des conseils business par l’IA…');
+      const fallback = BUSINESS_COACH_TIPS.map((tip, index) => ({
+        id: 'fallback-' + currentCoachWeekKey + '-' + index,
+        category: tip.category, title: tip.title, detail: tip.body,
+        action: tip.category === 'ACHAT' || tip.category === 'NICHE' ? 'Voir les achats' :
+          tip.category === 'FINANCE' || tip.category === 'CROISSANCE' ? 'Voir les analyses' :
+          tip.category === 'VENTE' ? 'Voir les ventes' : 'Ouvrir le stock',
+        createdAt: new Date().toISOString(), source: 'conseil de secours'
+      }));
+      try {
+        if (!supabase) throw new Error('Supabase indisponible');
+        const context = {
+          business: 'Achat-revente multi-catégories avec priorité vêtements et Vinted',
+          country: 'France',
+          monthlyRevenueGoal: val(db.goals?.monthlyRevenue ?? 3000),
+          monthlyBuyingBudget: 300,
+          products: (db.products || []).slice(0, 80).map(p => ({
+            name: p.name, brand: p.brand, category: p.category, size: p.size,
+            buy: val(p.buy), sell: val(p.sell), minSell: val(p.minSell),
+            qty: val(p.qty), status: p.status, purchasedAt: p.purchasedAt, listedAt: p.listedAt
+          })),
+          sales: (db.sales || []).slice(0, 80).map(s => ({
+            product: s.product, qty: val(s.qty), price: val(s.price), cost: val(s.cost), fees: val(s.fees), date: s.date, platform: s.platform
+          })),
+          purchases: (db.purchases || []).slice(0, 50).map(p => ({ qty: val(p.qty), cost: val(p.cost), total: val(p.total), supplier: p.supplier, date: p.date })),
+          expenses: (db.expenses || []).slice(0, 30).map(e => ({ label: e.label, amount: val(e.amount), date: e.date }))
+        };
+        const { data, error } = await supabase.functions.invoke('business-coach', { body: { context, count: 14, weekKey: currentCoachWeekKey } });
+        if (error) throw new Error(error.message || 'Service IA indisponible');
+        if (data?.error) throw new Error(data.error);
+        const tips = Array.isArray(data?.tips) ? data.tips : [];
+        if (tips.length < 7) throw new Error('Réponse IA incomplète');
+        const normalized = tips.slice(0, 14).map((tip, index) => ({
+          id: uid(), category: String(tip.category || 'BUSINESS').slice(0, 32),
+          title: String(tip.title || 'Conseil business').slice(0, 120),
+          detail: String(tip.detail || '').slice(0, 1000),
+          action: ['Voir les achats','Voir les analyses','Voir les ventes','Ouvrir le stock'].includes(tip.action) ? tip.action : 'Ouvrir le stock',
+          priority: Number(tip.priority) || index + 1,
+          createdAt: new Date().toISOString(), source: 'IA'
+        }));
+        if (cancelled) return;
+        setDb(old => ({ ...old, coachActive: normalized, coachWeekKey: currentCoachWeekKey }));
+        setCoachStatus('14 conseils générés par l’IA · semaine en cours');
+      } catch (error) {
+        if (cancelled) return;
+        setDb(old => ({ ...old, coachActive: fallback, coachWeekKey: currentCoachWeekKey }));
+        setCoachStatus('Conseils de secours affichés · IA non disponible : ' + String(error?.message || error).slice(0, 90));
+      }
+    };
+    prepareWeeklyCoach();
+    return () => { cancelled = true; };
+  }, [loaded, currentCoachWeekKey]);
+
+  const completeCoachAdvice = adviceId => {
+    setDb(old => {
+      const advice = (old.coachActive || []).find(item => item.id === adviceId);
+      if (!advice) return old;
+      return {
+        ...old,
+        coachActive: (old.coachActive || []).filter(item => item.id !== adviceId),
+        coachHistory: [{
+          ...advice, completedAt: new Date().toISOString(),
+          weekKey: old.coachWeekKey || currentCoachWeekKey
+        }, ...(old.coachHistory || [])].slice(0, 500)
+      };
+    });
+  };
 
   useEffect(() => {
     if (tab !== 'Bot') return;
@@ -1081,22 +1174,7 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
       productId: best.id, action: 'Voir les performances'
     });
   }
-  const dailyFallbackAdvice = BUSINESS_COACH_TIPS.map(tip => ({
-    title: tip.category + ' · ' + tip.title,
-    detail: tip.body,
-    action: tip.category === 'ACHAT' || tip.category === 'NICHE' ? 'Voir les achats' :
-      tip.category === 'FINANCE' || tip.category === 'CROISSANCE' ? 'Voir les analyses' :
-      tip.category === 'STOCK' || tip.category === 'QUALITÉ' ? 'Ouvrir le stock' :
-      tip.category === 'VENTE' ? 'Voir les ventes' : 'Ouvrir le stock'
-  }));
-  const dayNumberForAdvice = Math.floor(new Date(today() + 'T00:00:00').getTime() / 86400000);
-  const selectedAdvice = adviceCandidates.slice().sort((a,b) => a.priority-b.priority).slice(0, 1);
-  while (selectedAdvice.length < 2) {
-    const fallback = dailyFallbackAdvice[(dayNumberForAdvice + selectedAdvice.length) % dailyFallbackAdvice.length];
-    if (!selectedAdvice.some(item => item.title === fallback.title)) selectedAdvice.push(fallback);
-    else selectedAdvice.push(dailyFallbackAdvice[(dayNumberForAdvice + selectedAdvice.length + 1) % dailyFallbackAdvice.length]);
-  }
-  const dailySalesAdvice = selectedAdvice.slice(0, 2);
+  const dailySalesAdvice = (db.coachActive || []).slice(0, 14);
   const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
 
   const supplierPerformance = (db.suppliers || []).map(supplier => {
@@ -1975,6 +2053,7 @@ const salesGroups = useMemo(() => {
   <Text style={styles.rowDetail}>Retrouve ici les outils complémentaires de Resale Studio, rangés par usage.</Text>
 
   <Panel title="PILOTAGE DE L’ACTIVITÉ">
+    <Row title="Historique des conseils" detail={(db.coachHistory || []).length + ' conseil(s) terminés et archivés'} onPress={() => setTab('Historique conseils')} />
     <Row title="Analyse & statistiques" detail="Chiffre d’affaires, bénéfices, marges et évolution" onPress={() => setTab('Analyse')} />
     <Row title="Notifications & tâches" detail="Alertes de stock, articles à publier et rappels" onPress={() => setTab('Notifications')} />
   </Panel>
@@ -1988,6 +2067,22 @@ const salesGroups = useMemo(() => {
     <Row title="Contacts" detail="Fournisseurs, clients et historique" onPress={() => setTab('Contacts')} />
     <Row title="Paramètres" detail="Synchronisation cloud, sauvegarde et rappels" onPress={() => setTab('Paramètres')} />
   </Panel>
+</>}
+
+
+{tab === 'Historique conseils' && <>
+  <PageHeader type="Analyse" title="Historique des conseils" />
+  <Text style={styles.rowDetail}>Tous les conseils cochés comme réalisés sont conservés ici. Les conseils actifs non terminés sont renouvelés chaque semaine.</Text>
+  <Panel title={"CONSEILS TERMINÉS · " + (db.coachHistory || []).length}>
+    {(db.coachHistory || []).length ? (db.coachHistory || []).map((item, index) => (
+      <View key={item.id || index} style={{ paddingVertical: 10, borderBottomWidth: index === db.coachHistory.length - 1 ? 0 : 1, borderColor: '#49391F' }}>
+        <Text style={{ color: GREEN, fontSize: 9, fontWeight: '900' }}>✓ {item.category || 'BUSINESS'} · {item.completedAt ? new Date(item.completedAt).toLocaleDateString('fr-FR') : 'Terminé'}</Text>
+        <Text style={{ color: '#F5F0E7', fontSize: 12, fontWeight: '900', marginTop: 4 }}>{item.title}</Text>
+        <Text style={{ color: '#B9AD98', fontSize: 10, lineHeight: 16, marginTop: 4 }}>{item.detail}</Text>
+      </View>
+    )) : <Text style={styles.empty}>Aucun conseil terminé pour le moment. Coche un conseil sur l’accueil pour le retrouver ici.</Text>}
+  </Panel>
+  <Button title="Retour à l’accueil" secondary onPress={() => setTab('Accueil')} />
 </>}
 
 {tab === 'Niches' && <NicheFinder onCreateStockDraft={opportunity => {
@@ -2246,18 +2341,27 @@ const salesGroups = useMemo(() => {
 </View>
 
   <View style={{ marginTop: 7 }}>
-    <Panel title="COACH BUSINESS · 2 CONSEILS DU JOUR" compact tight>
-      <Text style={{ color: '#A99F8D', fontSize: 9, marginBottom: 7 }}>Achats, niches, Vinted, ventes, marges et développement : deux conseils quotidiens. Les recommandations ne garantissent pas une vente.</Text>
-      {dailySalesAdvice.map((advice, index) => (
-        <View key={String(index) + advice.title} style={{ paddingVertical: 8, paddingHorizontal: 9, marginBottom: index === 0 ? 6 : 0, borderRadius: 10, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: index === 0 ? GOLD : GREEN }}>
-          <Text style={{ color: GOLD_LIGHT, fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>CONSEIL {index + 1} · {index === 0 ? 'PRIORITÉ' : 'ACTION'}</Text>
+    <Panel title={"COACH BUSINESS · " + dailySalesAdvice.length + " CONSEIL(S) ACTIF(S)"} compact tight>
+      <Text style={{ color: '#A99F8D', fontSize: 9, marginBottom: 7 }}>Conseils IA sur l’achat-revente, Vinted, la vente et la rentabilité. Coche chaque conseil une fois réalisé : il sera archivé.</Text>
+      <Text style={{ color: GOLD, fontSize: 9, marginBottom: 7 }}>{coachStatus}</Text>
+      {dailySalesAdvice.length ? dailySalesAdvice.slice(0, 14).map((advice, index) => (
+        <View key={advice.id || String(index) + advice.title} style={{ paddingVertical: 9, paddingHorizontal: 9, marginBottom: 6, borderRadius: 10, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: index === 0 ? GOLD : GREEN }}>
+          <Text style={{ color: GOLD_LIGHT, fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>{advice.category || 'BUSINESS'} · CONSEIL {index + 1}</Text>
           <Text style={{ color: '#F5F0E7', fontSize: 11, fontWeight: '900', marginTop: 4 }}>{advice.title}</Text>
           <Text style={{ color: '#B9AD98', fontSize: 9, lineHeight: 14, marginTop: 4 }}>{advice.detail}</Text>
-          <TouchableOpacity onPress={() => setTab(advice.action === 'Voir les analyses' || advice.action === 'Voir les performances' ? 'Analyse' : advice.action === 'Voir les ventes' ? 'Ventes' : advice.action === 'Voir les achats' ? 'Achats' : 'Stock')} activeOpacity={0.8} style={{ alignSelf: 'flex-end', paddingTop: 5 }}>
-            <Text style={styles.actionText}>{advice.action} ›</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 7 }}>
+            <TouchableOpacity onPress={() => setTab(advice.action === 'Voir les analyses' ? 'Analyse' : advice.action === 'Voir les ventes' ? 'Ventes' : advice.action === 'Voir les achats' ? 'Achats' : 'Stock')} activeOpacity={0.8}>
+              <Text style={styles.actionText}>{advice.action || 'Ouvrir'} ›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => completeCoachAdvice(advice.id)} activeOpacity={0.8} style={{ backgroundColor: '#183A2B', borderColor: GREEN, borderWidth: 1, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 7 }}>
+              <Text style={{ color: '#A6F0C9', fontSize: 9, fontWeight: '900' }}>☐ CONSEIL RÉALISÉ</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      ))}
+      )) : <Text style={styles.empty}>Tous les conseils de la semaine sont terminés. Le prochain lot sera préparé automatiquement.</Text>}
+      <TouchableOpacity onPress={() => setTab('Historique conseils')} style={{ alignSelf: 'flex-end', paddingTop: 4 }}>
+        <Text style={styles.actionText}>Voir l’historique ({(db.coachHistory || []).length}) ›</Text>
+      </TouchableOpacity>
     </Panel>
   </View>
 
