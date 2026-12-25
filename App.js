@@ -2056,11 +2056,36 @@ const salesGroups = useMemo(() => {
 
 {tab === 'Bot' && <>
   <PageHeader type="Analyse" title="Resale Bot Pro" />
-  <Text style={styles.hint}>CENTRE DE CONTRÔLE DU BOT DISCORD</Text>
-  <Panel title="ÉTAT DE LA SYNCHRONISATION">
-    <Row title="Base de données partagée" detail={syncStatus} />
-    <Row title="Bot Discord" detail="État non vérifié depuis l'application. Utilise /ping sur Discord pour tester la connexion." />
-    {syncUserId ? <Text selectable style={styles.rowDetail}>Identifiant de synchronisation à renseigner dans Wispbyte (SUPABASE_USER_ID) : {syncUserId}</Text> : <Text style={styles.rowDetail}>L’identifiant apparaîtra ici après activation de Supabase dans la version de l’application.</Text>}
+  <View style={styles.botIntro}>
+    <Text style={styles.botEyebrow}>CENTRE DE CONTRÔLE DISCORD</Text>
+    <Text style={styles.botHeadline}>Ton assistant de pilotage.</Text>
+    <Text style={styles.botDescription}>Retrouve les opportunités détectées et consulte tes indicateurs Resale Studio depuis Discord.</Text>
+  </View>
+  <Panel title="ÉTAT DES SERVICES">
+    <View style={styles.botStatusRow}>
+      <View style={[styles.botStatusDot, { backgroundColor: isSupabaseConfigured ? GREEN : RED }]} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.botStatusTitle}>Données cloud</Text>
+        <Text style={styles.botStatusDetail}>{syncStatus}</Text>
+      </View>
+      <Text style={[styles.botStatusTag, { color: isSupabaseConfigured ? GREEN : RED }]}>{isSupabaseConfigured ? 'CONFIGURÉ' : 'À CONFIGURER'}</Text>
+    </View>
+    <View style={styles.botStatusRow}>
+      <View style={[styles.botStatusDot, { backgroundColor: '#D6B36A' }]} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.botStatusTitle}>Bot Discord</Text>
+        <Text style={styles.botStatusDetail}>Connexion à vérifier directement sur Discord avec /ping.</Text>
+      </View>
+      <Text style={styles.botStatusTag}>NON VÉRIFIÉ</Text>
+    </View>
+    <Text style={styles.botFootnote}>La connexion à la base cloud ne confirme pas à elle seule que le bot Discord est en ligne.</Text>
+  </Panel>
+  <Panel title="DÉMARRAGE RAPIDE">
+    <Row title="1. Ouvre ton serveur Discord" detail="Rejoins le serveur sur lequel Resale Bot Pro est installé." />
+    <Row title="2. Vérifie la connexion" detail="Lance /ping et vérifie que le bot répond." />
+    <Row title="3. Consulte tes chiffres" detail="Utilise /stats, /objectif ou /stock pour accéder aux données synchronisées." />
+  </Panel>
+    <Text style={styles.botFootnote}>L’identifiant de liaison et les clés techniques ne sont pas affichés ici. Configure-les uniquement dans les variables sécurisées de l’hébergeur.</Text>
   </Panel>
   <Panel title="OPPORTUNITÉS DÉTECTÉES">
     <Text style={styles.rowDetail}>{opportunitiesStatus}</Text>
@@ -2077,12 +2102,12 @@ const salesGroups = useMemo(() => {
       </View>
     ))}
   </Panel>
-  <Panel title="COMMANDES DISCORD">
-    <Row title="/ping" detail="Vérifie que le bot répond." />
-    <Row title="/marge" detail="Calcule le bénéfice et la marge estimés." />
-    <Row title="/objectif" detail="Affiche l'objectif mensuel de chiffre d'affaires." />
-    <Row title="/stock" detail="Consulte le stock synchronisé." />
-    <Row title="/stats" detail="Consulte le chiffre d'affaires et le bénéfice du mois." />
+  <Panel title="BIBLIOTHÈQUE DES COMMANDES">
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/ping</Text><Text style={styles.botCommandDetail}>Test de disponibilité du bot Discord.</Text></View>
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/marge</Text><Text style={styles.botCommandDetail}>Estimation du bénéfice et du taux de marge d’un article.</Text></View>
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/objectif</Text><Text style={styles.botCommandDetail}>Rappel de l’objectif mensuel de chiffre d’affaires.</Text></View>
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/stock</Text><Text style={styles.botCommandDetail}>Consultation du stock disponible dans les données partagées.</Text></View>
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/stats</Text><Text style={styles.botCommandDetail}>Résumé du chiffre d’affaires et du bénéfice enregistré.</Text></View>
   </Panel>
   <Panel title="DONNÉES PARTAGÉES">
     <Text style={styles.rowDetail}>Resale Studio reste propriétaire des achats, du stock et des ventes. Le Bot Pro lit les données partagées lorsque Supabase est configuré. Aucune synchronisation automatique avec Vinted n'est activée.</Text>
@@ -2927,7 +2952,7 @@ const salesGroups = useMemo(() => {
 
       </ScrollView>
 
-      {navVisible ? (
+      {APP_VARIANT !== 'bot' && (navVisible ? (
         <View style={styles.bottomNavFrame}>
           {nav.map(([name, icon]) => (
             <TouchableOpacity
@@ -2980,7 +3005,7 @@ const salesGroups = useMemo(() => {
           <Text style={styles.navToggleText}>⌃</Text>
           <Text style={styles.navHandleLabel}>ONGLETS</Text>
         </TouchableOpacity>
-      )}
+      ))}
     </SafeAreaView>
   );
 }
@@ -3550,6 +3575,19 @@ pageTitle: {
     fontSize: 10,
     fontWeight: '700'
   },
+  botIntro: { backgroundColor: '#171512', borderWidth: 1, borderColor: '#594727', borderRadius: 16, padding: 16, marginBottom: 10 },
+  botEyebrow: { color: '#D6B36A', fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
+  botHeadline: { color: '#FFF5DF', fontSize: 21, fontWeight: '900', marginTop: 8 },
+  botDescription: { color: '#B9B0A0', fontSize: 12, lineHeight: 18, marginTop: 6 },
+  botStatusRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderTopWidth: 1, borderColor: '#29251D', gap: 10 },
+  botStatusDot: { width: 9, height: 9, borderRadius: 5 },
+  botStatusTitle: { color: '#F5F0E7', fontSize: 12, fontWeight: '800' },
+  botStatusDetail: { color: '#AAA08E', fontSize: 10, lineHeight: 15, marginTop: 3 },
+  botStatusTag: { fontSize: 8, fontWeight: '900', letterSpacing: 0.5 },
+  botFootnote: { color: '#8F8779', fontSize: 9, lineHeight: 14, marginTop: 8 },
+  botCommand: { paddingVertical: 11, borderTopWidth: 1, borderColor: '#29251D' },
+  botCommandName: { color: '#F0CF83', fontSize: 13, fontWeight: '900' },
+  botCommandDetail: { color: '#AAA08E', fontSize: 11, lineHeight: 16, marginTop: 4 },
   
 bottomNavFrame: {
   minHeight: 68,
