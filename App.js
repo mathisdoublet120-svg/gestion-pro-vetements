@@ -2431,7 +2431,8 @@ const salesGroups = useMemo(() => {
             <Field label="Date de vente (AAAA-MM-JJ)" value={saleForm.date} onChange={v => setSF('date', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité vendue" value={saleForm.qty} onChange={v => setSF('qty', v)} keyboardType="numeric" />
             <Field label="Prix unitaire (€)" value={saleForm.price} onChange={v => setSF('price', v)} keyboardType="decimal-pad" />
-            <Field label="Frais de vente (€)" value={saleForm.fees} onChange={v => setSF('fees', v)} keyboardType="decimal-pad" />
+            <Field label="Frais de plateforme / vente (€)" value={saleForm.fees} onChange={v => setSF('fees', v)} keyboardType="decimal-pad" />
+            <Text style={styles.rowDetail}>Important : le prix d’achat est déjà récupéré automatiquement depuis le stock. Dans ce champ, saisis uniquement les frais réellement payés (plateforme ou autres), jamais le prix d’achat. Mets 0 € s’il n’y en a pas.</Text>
             <Field label="Client (facultatif)" value={saleForm.customer} onChange={v => setSF('customer', v)} />
             <Text style={styles.label}>Suivi de l’expédition</Text>
             <Segments value={saleForm.shippingStatus || 'À préparer'} options={['À préparer', 'Expédiée', 'Livrée']} onChange={v => setSF('shippingStatus', v)} />
