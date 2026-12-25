@@ -404,6 +404,7 @@ const [showPeriodMenu, setShowPeriodMenu] = useState(false);
   const [stockFilter, setStockFilter] = useState('Tous');
   const [period, setPeriod] = useState('Mensuel');
   const [selectedAnalysisMonth, setSelectedAnalysisMonth] = useState(today().slice(0, 7));
+  const [showAnalysisMonthList, setShowAnalysisMonthList] = useState(false);
   const [salesPlatform, setSalesPlatform] = useState('Toutes');
 const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const [productForm, setProductForm] = useState({
@@ -1180,7 +1181,8 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   }, [sales]);
 
   const filteredSales = sales.filter(s =>
-    salesPlatform === 'Toutes' || (s.platform || 'Vinted') === salesPlatform
+    (salesPlatform === 'Toutes' || (s.platform || 'Vinted') === salesPlatform) &&
+    (salesPeriod !== 'Par mois' || String(s.date || '').slice(0, 7) === selectedAnalysisMonth)
   );
 
 const salesGroups = useMemo(() => {
@@ -2662,35 +2664,53 @@ const salesGroups = useMemo(() => {
     onChange={setPeriod}
   />
 
-  {period === 'Mensuel' && <Panel title="CONSULTER UN MOIS PRÉCIS">
-    <Field
-      label="Mois à afficher (format AAAA-MM)"
-      value={selectedAnalysisMonth}
-      onChange={setSelectedAnalysisMonth}
-      placeholder="2026-01"
-    />
+  {period === 'Mensuel' && <Panel title="CHOISIR UN MOIS">
+    <TouchableOpacity
+      onPress={() => setShowAnalysisMonthList(value => !value)}
+      style={[styles.input, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}
+    >
+      <Text style={{ color: '#F0D9A2', fontSize: 14, fontWeight: '800', textTransform: 'capitalize' }}>
+        {new Date(Number(selectedAnalysisMonth.slice(0, 4)), Number(selectedAnalysisMonth.slice(5, 7)) - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+      </Text>
+      <Text style={styles.actionText}>{showAnalysisMonthList ? 'Fermer ▲' : 'Voir les mois ▼'}</Text>
+    </TouchableOpacity>
+    {showAnalysisMonthList && <View style={{ maxHeight: 250 }}>
+      <ScrollView nestedScrollEnabled>
+        {[...monthlyData].reverse().map(item => (
+          <TouchableOpacity
+            key={item.key}
+            onPress={() => { setSelectedAnalysisMonth(item.key); setShowAnalysisMonthList(false); }}
+            style={{ paddingVertical: 11, paddingHorizontal: 12, borderBottomWidth: 1, borderColor: '#393329', backgroundColor: selectedAnalysisMonth === item.key ? '#3A2D18' : 'transparent', borderRadius: 8 }}
+          >
+            <Text style={{ color: selectedAnalysisMonth === item.key ? '#F0D9A2' : '#FFFFFF', fontWeight: selectedAnalysisMonth === item.key ? '900' : '600', textTransform: 'capitalize' }}>
+              {item.label.replace('.', '')} {selectedAnalysisMonth === item.key ? ' ✓' : ''}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>}
     <View style={styles.inlineButtons}>
       <TouchableOpacity onPress={() => {
         const match = /^(\\d{4})-(\\d{2})$/.exec(selectedAnalysisMonth);
-        if (!match) return Alert.alert('Format invalide', 'Saisis un mois au format AAAA-MM.');
+        if (!match) return Alert.alert('Mois invalide');
         const d = new Date(Number(match[1]), Number(match[2]) - 2, 1);
         setSelectedAnalysisMonth(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
       }}>
-        <Text style={styles.actionText}>‹ Mois précédent</Text>
+        <Text style={styles.actionText}>‹ Précédent</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => setSelectedAnalysisMonth(today().slice(0, 7))}>
         <Text style={styles.actionText}>Mois actuel</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => {
         const match = /^(\\d{4})-(\\d{2})$/.exec(selectedAnalysisMonth);
-        if (!match) return Alert.alert('Format invalide', 'Saisis un mois au format AAAA-MM.');
+        if (!match) return Alert.alert('Mois invalide');
         const d = new Date(Number(match[1]), Number(match[2]), 1);
         setSelectedAnalysisMonth(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
       }}>
-        <Text style={styles.actionText}>Mois suivant ›</Text>
+        <Text style={styles.actionText}>Suivant ›</Text>
       </TouchableOpacity>
     </View>
-    <Text style={styles.rowDetail}>Tu peux consulter n’importe quel mois, même ancien ou sans vente. Les indicateurs ci-dessous se recalculent pour le mois choisi.</Text>
+    <Text style={styles.rowDetail}>Le mois choisi pilote les chiffres de l’analyse et la liste des ventes lorsque l’affichage est « Par mois ».</Text>
     <Button title="＋ Ajouter une vente à ce mois" onPress={() => {
       if (!/^(\\d{4})-(0[1-9]|1[0-2])$/.test(selectedAnalysisMonth)) {
         return Alert.alert('Format invalide', 'Saisis un mois au format AAAA-MM.');
