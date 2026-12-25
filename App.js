@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import * as Notifications from 'expo-notifications';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
 import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from './src/supabase';
@@ -48,6 +49,32 @@ const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+
+
+const BUSINESS_COACH_TIPS = [
+  { category: 'ACHAT', title: 'Calcule ta marge avant d’acheter', body: 'Additionne prix d’achat, frais, nettoyage et éventuels frais de plateforme. N’achète que si le bénéfice net reste intéressant.' },
+  { category: 'ACHAT', title: 'Négocie avec un prix plafond', body: 'Définis ton prix maximum avant de contacter le vendeur. Argumente avec l’état, les défauts et les prix réellement observés.' },
+  { category: 'ACHAT', title: 'Achète une demande prouvée', body: 'Repère les marques, modèles et tailles qui se vendent régulièrement. Les vues ou les annonces en ligne seules ne prouvent pas une vente.' },
+  { category: 'ACHAT', title: 'Évite le stock coup de cœur', body: 'Un vêtement intéressant n’est pas forcément rentable. Vérifie la demande, la saison, l’état, la taille et la marge avant de payer.' },
+  { category: 'NICHE', title: 'Valide une niche avec plusieurs ventes', body: 'Compare plusieurs articles similaires et, si possible, des ventes conclues. Vérifie que la marge reste bonne après négociation et frais.' },
+  { category: 'NICHE', title: 'Cherche les modèles précis', body: 'Dans une marque, certains modèles, coupes ou collaborations sont plus recherchés que d’autres. Identifie la référence exacte avant d’estimer le prix.' },
+  { category: 'VINTED', title: 'Construis un titre facile à trouver', body: 'Place marque, type de vêtement, modèle, taille et caractéristique utile. Garde un titre naturel et évite les mots-clés trompeurs.' },
+  { category: 'VINTED', title: 'Soigne les 2 premières photos', body: 'La couverture doit montrer clairement l’article entier. Ajoute ensuite étiquette, logo, matière, détails et défauts en lumière naturelle.' },
+  { category: 'VINTED', title: 'Rédige une description rassurante', body: 'Indique taille, mesures, état réel, matière et défauts éventuels. Une annonce précise réduit les hésitations et les questions répétitives.' },
+  { category: 'VINTED', title: 'Utilise des hashtags pertinents', body: 'Choisis des hashtags directement liés au vêtement, à sa coupe, sa matière et son style. Évite les tags populaires sans rapport.' },
+  { category: 'VENTE', title: 'Fixe un prix avec une marge de négociation', body: 'Détermine ton minimum net avant publication. Affiche un prix cohérent avec le marché et garde une marge raisonnable pour les offres.' },
+  { category: 'VENTE', title: 'Teste une baisse de prix contrôlée', body: 'Si une annonce stagne, améliore d’abord photo et titre. Ensuite, teste une petite baisse sans passer sous ton prix plancher.' },
+  { category: 'VENTE', title: 'Réponds vite et précisément', body: 'Réponds aux questions avec les mesures et les informations utiles. Un échange clair et rapide peut aider à convertir un acheteur hésitant.' },
+  { category: 'VENTE', title: 'Prépare les lots intelligemment', body: 'Propose un lot lorsque plusieurs articles peuvent intéresser le même acheteur. Vérifie que la remise ne détruit pas ta marge globale.' },
+  { category: 'STOCK', title: 'Publie avant de racheter', body: 'Avant une nouvelle session d’achat, traite les articles encore non publiés. Le capital immobilisé ne génère aucun chiffre d’affaires tant que le stock dort.' },
+  { category: 'STOCK', title: 'Fais tourner le stock dormant', body: 'Identifie les articles qui restent depuis longtemps. Reprends les photos, vérifie le prix et décide de relancer ou de sortir le stock.' },
+  { category: 'FINANCE', title: 'Sépare chiffre d’affaires et bénéfice', body: 'Le chiffre d’affaires n’est pas ton gain. Déduis coût d’achat, frais, expédition à ta charge et autres dépenses pour suivre le résultat réel.' },
+  { category: 'FINANCE', title: 'Protège ta trésorerie', body: 'Garde une réserve pour les frais et les imprévus. Ne réinvestis pas tout ton argent dans des articles dont la rotation est incertaine.' },
+  { category: 'CROISSANCE', title: 'Analyse tes meilleures ventes', body: 'Repère les catégories, marques et gammes de prix qui fonctionnent réellement chez toi. Réinvestis progressivement dans ce qui a déjà fait ses preuves.' },
+  { category: 'CROISSANCE', title: 'Travaille avec un objectif hebdomadaire', body: 'Fixe des objectifs mesurables : articles sourcés, achats rentables, annonces publiées, relances et ventes. Ajuste selon les résultats.' },
+  { category: 'QUALITÉ', title: 'Contrôle chaque article à réception', body: 'Vérifie authenticité, état, taille, coutures, fermetures et défauts. Photographier les défauts évite les litiges et protège ta réputation.' },
+  { category: 'STRATÉGIE', title: 'Compare les prix réellement pertinents', body: 'Ne copie pas seulement le prix le plus élevé affiché. Compare état, taille, modèle, qualité des photos et ancienneté des annonces.' }
+];
 
 const csv = x =>
   '"' + String(x ?? '').replace(/"/g, '""') + '"';
@@ -789,6 +816,64 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
       });
   }, [db, loaded, syncUserId]);
 
+
+  useEffect(() => {
+    if (!loaded || Platform.OS === 'web') return;
+    let cancelled = false;
+    const scheduleBusinessCoach = async () => {
+      try {
+        const permission = await Notifications.getPermissionsAsync();
+        let granted = permission.granted || permission.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+        if (!granted) {
+          const requested = await Notifications.requestPermissionsAsync();
+          granted = requested.granted || requested.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+        }
+        if (!granted || cancelled) return;
+        if (Platform.OS === 'android') {
+          await Notifications.setNotificationChannelAsync('business-coach', {
+            name: 'Conseils business',
+            importance: Notifications.AndroidImportance.HIGH,
+            vibrationPattern: [0, 250, 150, 250],
+            lightColor: '#D6B36A'
+          });
+        }
+        const storageKey = 'resale_coach_notification_ids_v1';
+        const previousIds = JSON.parse((await AsyncStorage.getItem(storageKey)) || '[]');
+        await Promise.all(previousIds.map(id => Notifications.cancelScheduledNotificationAsync(id).catch(() => null)));
+        const scheduledIds = [];
+        const now = new Date();
+        for (let day = 0; day < 14; day++) {
+          for (let slot = 0; slot < 2; slot++) {
+            const hour = slot === 0 ? 10 : 18;
+            const fireAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, hour, 0, 0, 0);
+            if (fireAt.getTime() <= Date.now() + 30000) continue;
+            const tipIndex = (Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000) + day * 2 + slot) % BUSINESS_COACH_TIPS.length;
+            const tip = BUSINESS_COACH_TIPS[tipIndex];
+            const id = await Notifications.scheduleNotificationAsync({
+              content: {
+                title: 'Resale Studio · ' + tip.category + ' · ' + tip.title,
+                body: tip.body,
+                sound: true,
+                data: { coach: true, category: tip.category, tipIndex }
+              },
+              trigger: {
+                type: Notifications.SchedulableTriggerInputTypes.DATE,
+                date: fireAt,
+                channelId: 'business-coach'
+              }
+            });
+            scheduledIds.push(id);
+          }
+        }
+        if (!cancelled) await AsyncStorage.setItem(storageKey, JSON.stringify(scheduledIds));
+      } catch (error) {
+        console.warn('Programmation des conseils business impossible :', error?.message || error);
+      }
+    };
+    scheduleBusinessCoach();
+    return () => { cancelled = true; };
+  }, [loaded]);
+
   useEffect(() => {
     if (tab !== 'Bot') return;
     if (!syncUserId || !supabase) {
@@ -996,14 +1081,16 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
       productId: best.id, action: 'Voir les performances'
     });
   }
-  const dailyFallbackAdvice = [
-    { title: 'Améliore la photo de couverture', detail: 'Privilégie une photo lumineuse, nette, cadrée sur le vêtement entier. Montre ensuite l’étiquette, les détails et les éventuels défauts.', action: 'Ouvrir le stock' },
-    { title: 'Vérifie tes prix avant de négocier', detail: 'Fixe un prix plancher après coût d’achat et frais. Garde une marge de négociation sans accepter une offre qui détruit ton bénéfice.', action: 'Voir les analyses' },
-    { title: 'Travaille les titres comme un vendeur', detail: 'Place marque, type de vêtement, modèle, taille et couleur utile. Évite les titres vagues et les mots-clés sans rapport.', action: 'Ouvrir le stock' },
-    { title: 'Réponds vite aux acheteurs intéressés', detail: 'Réponds clairement aux questions, donne les mesures utiles et prépare une proposition raisonnable sans brader immédiatement.', action: 'Voir les ventes' }
-  ];
+  const dailyFallbackAdvice = BUSINESS_COACH_TIPS.map(tip => ({
+    title: tip.category + ' · ' + tip.title,
+    detail: tip.body,
+    action: tip.category === 'ACHAT' || tip.category === 'NICHE' ? 'Voir les achats' :
+      tip.category === 'FINANCE' || tip.category === 'CROISSANCE' ? 'Voir les analyses' :
+      tip.category === 'STOCK' || tip.category === 'QUALITÉ' ? 'Ouvrir le stock' :
+      tip.category === 'VENTE' ? 'Voir les ventes' : 'Ouvrir le stock'
+  }));
   const dayNumberForAdvice = Math.floor(new Date(today() + 'T00:00:00').getTime() / 86400000);
-  const selectedAdvice = adviceCandidates.slice().sort((a,b) => a.priority-b.priority).slice(0, 2);
+  const selectedAdvice = adviceCandidates.slice().sort((a,b) => a.priority-b.priority).slice(0, 1);
   while (selectedAdvice.length < 2) {
     const fallback = dailyFallbackAdvice[(dayNumberForAdvice + selectedAdvice.length) % dailyFallbackAdvice.length];
     if (!selectedAdvice.some(item => item.title === fallback.title)) selectedAdvice.push(fallback);
@@ -2159,8 +2246,8 @@ const salesGroups = useMemo(() => {
 </View>
 
   <View style={{ marginTop: 7 }}>
-    <Panel title="COACH COMMERCIAL · 2 CONSEILS DU JOUR" compact tight>
-      <Text style={{ color: '#A99F8D', fontSize: 9, marginBottom: 7 }}>Conseils actualisés chaque jour selon ton stock et tes ventes. Une estimation de potentiel n’est jamais une garantie de vente.</Text>
+    <Panel title="COACH BUSINESS · 2 CONSEILS DU JOUR" compact tight>
+      <Text style={{ color: '#A99F8D', fontSize: 9, marginBottom: 7 }}>Achats, niches, Vinted, ventes, marges et développement : deux conseils quotidiens. Les recommandations ne garantissent pas une vente.</Text>
       {dailySalesAdvice.map((advice, index) => (
         <View key={String(index) + advice.title} style={{ paddingVertical: 8, paddingHorizontal: 9, marginBottom: index === 0 ? 6 : 0, borderRadius: 10, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: index === 0 ? GOLD : GREEN }}>
           <Text style={{ color: GOLD_LIGHT, fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>CONSEIL {index + 1} · {index === 0 ? 'PRIORITÉ' : 'ACTION'}</Text>
