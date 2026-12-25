@@ -6,12 +6,22 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
-      "package": "fr.resaleintelligent.app"
+      "package": "fr.resaleintelligent.app",
+      "adaptiveIcon": {
+        "foregroundImage": "../assets/foreground-intelligence.png",
+        "backgroundColor": "#070707"
+      }
     },
     "extra": {
       "eas": {
         "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
       }
+    },
+    "icon": "../assets/icon-intelligence.png",
+    "splash": {
+      "image": "../assets/icon-intelligence.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#070707"
     }
   }
 }
