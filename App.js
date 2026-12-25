@@ -585,7 +585,15 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     buy: '0',
     sell: '0',
     supplier: '',
-    created: today()
+    created: today(),
+    purchasedAt: today(),
+    condition: 'Bon état',
+    minSell: '0',
+    location: '',
+    platform: 'Vinted',
+    listingUrl: '',
+    status: 'Acheté',
+    photos: []
   });
 
   const [saleForm, setSaleForm] = useState({
@@ -1095,7 +1103,15 @@ const salesGroups = useMemo(() => {
       buy: '0',
       sell: '0',
       supplier: '',
-      created: today()
+      created: today(),
+      purchasedAt: today(),
+      condition: 'Bon état',
+      minSell: '0',
+      location: '',
+      platform: 'Vinted',
+      listingUrl: '',
+      status: 'Acheté',
+      photos: []
     });
   };
 
@@ -1112,7 +1128,23 @@ const salesGroups = useMemo(() => {
       qty: val(productForm.qty),
       buy: val(productForm.buy),
       sell: val(productForm.sell),
-      created: productForm.created || today()
+      minSell: val(productForm.minSell),
+      created: productForm.created || today(),
+      purchasedAt: productForm.purchasedAt || today(),
+      condition: productForm.condition || 'Bon état',
+      location: productForm.location || '',
+      platform: productForm.platform || 'Vinted',
+      listingUrl: productForm.listingUrl || '',
+      status: productForm.status || 'Acheté',
+      photos: Array.isArray(productForm.photos) ? productForm.photos : [],
+      purchasedAt: productForm.purchasedAt || today(),
+      condition: productForm.condition || 'Bon état',
+      minSell: val(productForm.minSell),
+      location: productForm.location || '',
+      platform: productForm.platform || 'Vinted',
+      listingUrl: productForm.listingUrl || '',
+      status: productForm.status || 'Acheté',
+      photos: Array.isArray(productForm.photos) ? productForm.photos : []
     };
 
     setDb(d => ({ ...d, products: [item, ...d.products] }));
@@ -1135,7 +1167,15 @@ const salesGroups = useMemo(() => {
       buy: String(p.buy ?? 0),
       sell: String(p.sell ?? 0),
       supplier: p.supplier || '',
-      created: p.created || today()
+      created: p.created || today(),
+      purchasedAt: p.purchasedAt || p.created || today(),
+      condition: p.condition || 'Bon état',
+      minSell: String(p.minSell ?? 0),
+      location: p.location || '',
+      platform: p.platform || 'Vinted',
+      listingUrl: p.listingUrl || '',
+      status: p.status || (val(p.qty) > 0 ? 'Acheté' : 'Vendu'),
+      photos: Array.isArray(p.photos) ? p.photos : []
     });
     setTab('Nouvel article');
   };
@@ -1221,7 +1261,7 @@ const salesGroups = useMemo(() => {
       ...d,
       sales: [sale, ...d.sales],
       products: d.products.map(x =>
-        x.id === p.id ? { ...x, qty: x.qty - qty } : x
+        x.id === p.id ? { ...x, qty: x.qty - qty, status: val(x.qty) - qty <= 0 ? 'Vendu' : x.status } : x
       )
     }));
 
@@ -1359,7 +1399,7 @@ const salesGroups = useMemo(() => {
       id: uid(), date: purchaseForm.date || today(), productId: product.id,
       product: product.name, brand: product.brand, size: product.size,
       color: product.color, qty, cost,
-      supplier: product.supplier || '', total: qty * cost
+      supplier: product.supplier || '', total: qty * cost, unitCost: cost
     };
     setDb(d => ({ ...d, products: [product, ...d.products], purchases: [purchase, ...d.purchases] }));
     resetProductForm();
@@ -1397,7 +1437,7 @@ const salesGroups = useMemo(() => {
       purchases: [item, ...d.purchases],
       products: d.products.map(x =>
         x.id === p.id
-          ? { ...x, qty: val(x.qty) + qty, buy: cost }
+          ? { ...x, qty: val(x.qty) + qty, buy: ((val(x.qty) * val(x.buy)) + (qty * cost)) / Math.max(1, val(x.qty) + qty), status: x.status === 'Vendu' ? 'Acheté' : x.status }
           : x
       )
     }));
@@ -1914,7 +1954,7 @@ const salesGroups = useMemo(() => {
               <View key={p.id} style={styles.itemCard}>
                 <Row
                   title={`${p.name}${p.brand ? ' · ' + p.brand : ''}`}
-                  detail={`${p.category || 'Vêtement'} · Taille ${p.size || '—'} · ${p.color || '—'} · Stock : ${p.qty}`}
+                  detail={`${p.category || 'Vêtement'} · Taille ${p.size || '—'} · ${p.color || '—'} · Stock : ${p.qty} · ${p.status || 'Acheté'} · ${p.condition || 'État non précisé'}`}
                   amount={val(p.qty) * val(p.buy)}
                 />
                 <View style={styles.inlineButtons}>
@@ -1950,6 +1990,13 @@ const salesGroups = useMemo(() => {
             <Field label="Référence / SKU" value={productForm.ref} onChange={v => setPF('ref', v)} />
             <Field label="Saison" value={productForm.season} onChange={v => setPF('season', v)} />
             <Field label="Fournisseur" value={productForm.supplier} onChange={v => setPF('supplier', v)} />
+            <Field label="État" value={productForm.condition} onChange={v => setPF('condition', v)} />
+            <Field label="Prix minimum acceptable (€)" value={productForm.minSell} onChange={v => setPF('minSell', v)} keyboardType="decimal-pad" />
+            <Field label="Emplacement physique" value={productForm.location} onChange={v => setPF('location', v)} />
+            <Field label="Plateforme de publication" value={productForm.platform} onChange={v => setPF('platform', v)} />
+            <Field label="Lien de l’annonce" value={productForm.listingUrl} onChange={v => setPF('listingUrl', v)} />
+            <Field label="Statut" value={productForm.status} onChange={v => setPF('status', v)} placeholder="Acheté, À préparer, À photographier, À publier, En vente" />
+            <Field label="Date d’achat (AAAA-MM-JJ)" value={productForm.purchasedAt} onChange={v => setPF('purchasedAt', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Date d’ajout au stock (AAAA-MM-JJ)" value={productForm.created} onChange={v => setPF('created', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Quantité en stock" value={productForm.qty} onChange={v => setPF('qty', v)} keyboardType="numeric" />
             <View style={styles.twoCols}>
@@ -2131,6 +2178,9 @@ const salesGroups = useMemo(() => {
               <Field label="Prix de vente prévu (€)" value={productForm.sell} onChange={v => setPF('sell', v)} keyboardType="decimal-pad" />
             </View>
             <Field label="Fournisseur" value={productForm.supplier} onChange={v => setPF('supplier', v)} />
+            <Field label="État" value={productForm.condition} onChange={v => setPF('condition', v)} />
+            <Field label="Prix minimum acceptable (€)" value={productForm.minSell} onChange={v => setPF('minSell', v)} keyboardType="decimal-pad" />
+            <Field label="Emplacement physique" value={productForm.location} onChange={v => setPF('location', v)} />
             <Button title="Enregistrer l’achat et ajouter au stock" onPress={addPurchaseNewProduct} />
             <Button title="Retour" secondary onPress={() => setPurchaseMode('choice')} />
           </Panel>}
