@@ -1057,11 +1057,24 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
 
   const chartData = period === 'Mensuel' ? monthlyData : yearlyData;
 
-  const analysisYear = String(new Date().getFullYear());
-  const analysisMonth = today().slice(0, 7);
-  const inAnalysisPeriod = date => period === 'Mensuel'
-    ? String(date || '').slice(0, 7) === analysisMonth
-    : String(date || '').slice(0, 4) === analysisYear;
+  // Les indicateurs utilisent exactement la même fenêtre que le graphique :
+  // 6 mois glissants en mode Mensuel et 5 années en mode Annuel.
+  const analysisNow = new Date();
+  const analysisCurrentMonth = new Date(analysisNow.getFullYear(), analysisNow.getMonth(), 1);
+  const analysisStartMonth = new Date(analysisNow.getFullYear(), analysisNow.getMonth() - 5, 1);
+  const analysisStartMonthKey = `${analysisStartMonth.getFullYear()}-${String(analysisStartMonth.getMonth() + 1).padStart(2, '0')}`;
+  const analysisCurrentMonthKey = `${analysisCurrentMonth.getFullYear()}-${String(analysisCurrentMonth.getMonth() + 1).padStart(2, '0')}`;
+  const analysisStartYear = String(analysisNow.getFullYear() - 4);
+  const analysisCurrentYear = String(analysisNow.getFullYear());
+  const inAnalysisPeriod = date => {
+    const value = String(date || '');
+    if (period === 'Mensuel') {
+      const monthKey = value.slice(0, 7);
+      return monthKey >= analysisStartMonthKey && monthKey <= analysisCurrentMonthKey;
+    }
+    const yearKey = value.slice(0, 4);
+    return yearKey >= analysisStartYear && yearKey <= analysisCurrentYear;
+  };
   const analysisSales = sales.filter(s => inAnalysisPeriod(s.date));
   const analysisPurchases = purchases.filter(p => inAnalysisPeriod(p.date));
   const analysisExpenses = expenses.filter(e => inAnalysisPeriod(e.date));
