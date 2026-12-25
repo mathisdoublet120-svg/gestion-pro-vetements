@@ -9,6 +9,7 @@ on:
     paths:
       - 'App.js'
       - 'app.json'
+      - 'app.config.js'
       - 'package.json'
       - 'package-lock.json'
       - 'src/**'
@@ -17,7 +18,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app_variant: [studio, intelligence, bot]
     env:
+      APP_VARIANT: ${{ matrix.app_variant }}
+      EXPO_PUBLIC_APP_VARIANT: ${{ matrix.app_variant }}
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
 
@@ -78,5 +85,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: gestion-pro-vetements-apk
+          name: resale-${{ matrix.app_variant }}-apk
           path: android/app/build/outputs/apk/release/app-release.apk
