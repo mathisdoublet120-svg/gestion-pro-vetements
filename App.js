@@ -100,6 +100,86 @@ const applyNovember2026SalesImport = data => {
   };
 };
 
+// Relie les 13 ventes historiques de novembre à leurs achats et fiches stock.
+const linkNovember2026SalesToPurchasesAndStock = data => {
+  const batch = 'historical-sales-november-2026-linkage-v1';
+  const imported = data.importedSalesBatches || [];
+  if (imported.includes(batch)) return data;
+
+  const products = [...(data.products || [])];
+  const purchases = [...(data.purchases || [])];
+  const sales = [...(data.sales || [])];
+
+  NOVEMBER_2026_HISTORICAL_SALES.forEach((item, index) => {
+    const suffix = String(index + 1).padStart(2, '0');
+    const productId = 'historical-nov2026-' + (index + 1);
+    const saleId = 'nov2026-historical-' + suffix;
+    const purchaseId = 'nov2026-purchase-' + suffix;
+
+    if (!products.some(product => product.id === productId)) {
+      products.push({
+        id: productId,
+        name: item.product,
+        brand: item.brand,
+        category: 'Vêtement',
+        size: '',
+        color: '',
+        qty: 0,
+        buy: item.cost,
+        sell: item.price,
+        minSell: 0,
+        supplier: '',
+        created: item.date,
+        purchasedAt: item.date,
+        condition: 'Bon état',
+        location: '',
+        platform: 'Vinted',
+        listingUrl: '',
+        listingDescription: '',
+        status: 'Vendu',
+        photos: []
+      });
+    }
+
+    if (!purchases.some(purchase => purchase.id === purchaseId)) {
+      purchases.push({
+        id: purchaseId,
+        date: item.date,
+        productId,
+        product: item.product,
+        brand: item.brand,
+        size: '',
+        color: '',
+        qty: 1,
+        cost: item.cost,
+        unitCost: item.cost,
+        supplier: '',
+        total: item.cost
+      });
+    }
+
+    const saleIndex = sales.findIndex(sale => sale.id === saleId);
+    if (saleIndex >= 0) {
+      sales[saleIndex] = {
+        ...sales[saleIndex],
+        productId,
+        product: item.product,
+        brand: item.brand,
+        cost: item.cost,
+        historical: true
+      };
+    }
+  });
+
+  return {
+    ...data,
+    products,
+    purchases,
+    sales,
+    importedSalesBatches: [...imported, batch]
+  };
+};
+
 const BUSINESS_COACH_TIPS = [
   { category: 'ACHAT', title: 'Calcule ta marge avant d’acheter', body: 'Additionne prix d’achat, frais, nettoyage et éventuels frais de plateforme. N’achète que si le bénéfice net reste intéressant.' },
   { category: 'ACHAT', title: 'Négocie avec un prix plafond', body: 'Définis ton prix maximum avant de contacter le vendeur. Argumente avec l’état, les défauts et les prix réellement observés.' },
@@ -500,7 +580,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             coachWeekKey: parsed.coachWeekKey || ''
           };
         }
-        localData = applyNovember2026SalesImport(localData);
+        localData = linkNovember2026SalesToPurchasesAndStock(applyNovember2026SalesImport(localData));
         setDb(localData);
       } catch (e) {
         Alert.alert('Erreur', 'Impossible de lire les données enregistrées.');
@@ -566,12 +646,12 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         if (cloudRow?.payload) {
           // Le cloud reste la source de vérité, mais on applique aussi les imports
           // historiques manquants au payload cloud (et pas seulement au stockage local).
-          const cloudData = applyNovember2026SalesImport({ ...EMPTY, ...cloudRow.payload });
+          const cloudData = linkNovember2026SalesToPurchasesAndStock(applyNovember2026SalesImport({ ...EMPTY, ...cloudRow.payload }));
           setDb(cloudData);
           await AsyncStorage.setItem(STORE, JSON.stringify(cloudData));
-          if ((cloudData.importedSalesBatches || []).includes('historical-sales-november-2026-v1') &&
-              !(cloudRow.payload.importedSalesBatches || []).includes('historical-sales-november-2026-v1')) {
-            syncStage = 'sauvegarde des ventes historiques de novembre 2026';
+          if ((cloudData.importedSalesBatches || []).includes('historical-sales-november-2026-linkage-v1') &&
+              !(cloudRow.payload.importedSalesBatches || []).includes('historical-sales-november-2026-linkage-v1')) {
+            syncStage = 'sauvegarde des achats, du stock et des ventes liés de novembre 2026';
             const { error: importWriteError } = await supabase
               .from('workspaces')
               .upsert({ id: user.id, payload: cloudData, updated_at: new Date().toISOString() });
