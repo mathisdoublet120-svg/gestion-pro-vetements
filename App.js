@@ -28,7 +28,8 @@ const EMPTY = {
   expenses: [],
   customers: [],
   suppliers: [],
-  tasks: []
+  tasks: [],
+  goals: { monthlyRevenue: 3000 }
 };
 
 const uid = () =>
@@ -658,7 +659,8 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             expenses: parsed.expenses || [],
             customers: parsed.customers || [],
             suppliers: parsed.suppliers || [],
-            tasks: parsed.tasks || []
+            tasks: parsed.tasks || [],
+            goals: { monthlyRevenue: 3000, ...(parsed.goals || {}) }
           };
         }
         setDb(localData);
@@ -816,6 +818,9 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const purchases = db.purchases || [];
   const expenses = db.expenses || [];
   const tasks = db.tasks || [];
+  const monthlyRevenueGoal = Math.max(0, val(db.goals?.monthlyRevenue ?? 3000));
+  const currentMonthRevenue = sales.filter(item => String(item.date || '').slice(0, 7) === today().slice(0, 7)).reduce((sum, item) => sum + val(item.qty) * val(item.price), 0);
+  const monthlyGoalProgress = monthlyRevenueGoal > 0 ? Math.min(100, currentMonthRevenue / monthlyRevenueGoal * 100) : 0;
 
   const topProducts = useMemo(() => {
     const grouped = {};
@@ -2426,6 +2431,15 @@ const salesGroups = useMemo(() => {
         
 {tab === 'Analyse' && <>
   <PageHeader type="Analyse" title="Analyse" />
+  <Panel title="OBJECTIF DE CHIFFRE D’AFFAIRES MENSUEL">
+    <Field label="Objectif mensuel (€)" value={String(monthlyRevenueGoal)} keyboardType="decimal-pad" onChange={v => setDb(d => ({ ...d, goals: { ...(d.goals || {}), monthlyRevenue: Math.max(0, val(v)) } }))} />
+    <Row title="Réalisé ce mois" amount={currentMonthRevenue} color={GREEN} />
+    <Row title="Objectif" amount={monthlyRevenueGoal} />
+    <View style={{ height: 10, borderRadius: 8, overflow: 'hidden', backgroundColor: '#393329', marginTop: 6 }}>
+      <View style={{ height: 10, width: monthlyGoalProgress + '%', backgroundColor: GREEN, borderRadius: 8 }} />
+    </View>
+    <Text style={styles.rowDetail}>{Math.round(monthlyGoalProgress)} % atteint · {euro(Math.max(0, monthlyRevenueGoal - currentMonthRevenue))} restant</Text>
+  </Panel>
   <Text style={styles.hint}>
     PILOTAGE ET PERFORMANCE DE TON ACTIVITÉ
   </Text>
