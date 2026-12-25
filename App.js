@@ -941,7 +941,7 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
 
   const supplierPerformance = (db.suppliers || []).map(supplier => {
-    const supplierPurchases = purchases.filter(item => (item.supplier || '').trim().toLowerCase() === supplier.name.trim().toLowerCase());
+    const supplierPurchases = purchases.filter(item => String(item.supplier || '').trim().toLowerCase() === String(supplier.name || '').trim().toLowerCase());
     const units = supplierPurchases.reduce((sum, item) => sum + val(item.qty), 0);
     const total = supplierPurchases.reduce((sum, item) => sum + val(item.total ?? (val(item.qty) * val(item.cost))), 0);
     return { ...supplier, transactions: supplierPurchases.length, units, total, average: units ? total / units : 0, lastPurchase: supplierPurchases.map(item => item.date).sort().slice(-1)[0] || '' };
@@ -2123,8 +2123,9 @@ const salesGroups = useMemo(() => {
                 .toLowerCase().includes(search.toLowerCase())
             ).map(p => (
               <View key={p.id} style={styles.itemCard}>
+                {!!p.photos?.[0] && <Image source={{ uri: p.photos[0] }} style={{ width: '100%', height: 150, borderRadius: 12, marginBottom: 8, backgroundColor: '#080808' }} resizeMode="cover" />}
                 <Row
-                  title={`${p.name}${p.brand ? ' · ' + p.brand : ''}`}
+                  title={`${p.name}${p.brand ? ' · ' + p.brand : ''}`
                   detail={`${p.category || 'Vêtement'} · Taille ${p.size || '—'} · ${p.color || '—'} · Stock : ${p.qty} · ${p.status || 'Acheté'} · ${p.condition || 'État non précisé'}`}
                   amount={val(p.qty) * val(p.buy)}
                 />
