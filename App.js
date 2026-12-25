@@ -608,7 +608,9 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     date: today(),
     listedAt: today(),
     platform: 'Vinted',
-    customer: ''
+    customer: '',
+    shippingStatus: 'À préparer',
+    trackingNumber: ''
   });
 
   const [purchaseForm, setPurchaseForm] = useState({
@@ -1328,7 +1330,9 @@ const salesGroups = useMemo(() => {
       cost: val(p.buy),
       fees,
       platform: saleForm.platform || 'Vinted',
-      customer: saleForm.customer || ''
+      customer: saleForm.customer || '',
+      shippingStatus: saleForm.shippingStatus || 'À préparer',
+      trackingNumber: saleForm.trackingNumber || ''
     };
 
     setDb(d => ({
@@ -1363,7 +1367,9 @@ const salesGroups = useMemo(() => {
       date: sale.date || today(),
       listedAt: sale.listedAt || products.find(p => p.id === sale.productId)?.created || today(),
       platform: sale.platform || 'Vinted',
-      customer: sale.customer || ''
+      customer: sale.customer || '',
+      shippingStatus: sale.shippingStatus || 'À préparer',
+      trackingNumber: sale.trackingNumber || ''
     });
     setTab('Nouvelle vente');
   };
@@ -1415,7 +1421,9 @@ const salesGroups = useMemo(() => {
       date: saleForm.date || today(),
       listedAt: saleForm.listedAt || old.listedAt || p.created || today(),
       platform: saleForm.platform,
-      customer: saleForm.customer
+      customer: saleForm.customer,
+      shippingStatus: saleForm.shippingStatus || 'À préparer',
+      trackingNumber: saleForm.trackingNumber || ''
     };
 
     setDb(d => ({
@@ -2261,6 +2269,8 @@ const salesGroups = useMemo(() => {
               val(s.qty) * (val(s.price) - val(s.cost)) - val(s.fees)
             )}
           </Text>
+          <Text style={styles.rowDetail}>Expédition : {s.shippingStatus || 'À préparer'}{s.trackingNumber ? ' · Suivi : ' + s.trackingNumber : ''}</Text>
+          <Segments value={s.shippingStatus || 'À préparer'} options={['À préparer', 'Expédiée', 'Livrée']} onChange={value => setDb(d => ({ ...d, sales: d.sales.map(item => item.id === s.id ? { ...item, shippingStatus: value, shippedAt: value === 'Expédiée' ? today() : item.shippedAt, deliveredAt: value === 'Livrée' ? today() : item.deliveredAt } : item) }))} />
           <View style={styles.inlineButtons}>
             <TouchableOpacity onPress={() => startEditSale(s)}>
               <Text style={styles.actionText}>Modifier</Text>
@@ -2313,6 +2323,9 @@ const salesGroups = useMemo(() => {
             <Field label="Prix unitaire (€)" value={saleForm.price} onChange={v => setSF('price', v)} keyboardType="decimal-pad" />
             <Field label="Frais de vente (€)" value={saleForm.fees} onChange={v => setSF('fees', v)} keyboardType="decimal-pad" />
             <Field label="Client (facultatif)" value={saleForm.customer} onChange={v => setSF('customer', v)} />
+            <Text style={styles.label}>Suivi de l’expédition</Text>
+            <Segments value={saleForm.shippingStatus || 'À préparer'} options={['À préparer', 'Expédiée', 'Livrée']} onChange={v => setSF('shippingStatus', v)} />
+            <Field label="Numéro de suivi (facultatif)" value={saleForm.trackingNumber || ''} onChange={v => setSF('trackingNumber', v)} />
             <Text style={styles.label}>Plateforme</Text>
             <Segments
               value={saleForm.platform}
