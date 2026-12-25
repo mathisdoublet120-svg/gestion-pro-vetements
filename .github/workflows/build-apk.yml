@@ -13,6 +13,8 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'src/**'
+      - 'assets/icons/**'
+      - 'scripts/**'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -45,6 +47,12 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Install icon renderer
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp
+
+      - name: Generate centered app icons
+        run: node scripts/generate-app-icons.js
 
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
