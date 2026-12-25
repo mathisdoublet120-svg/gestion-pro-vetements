@@ -953,6 +953,63 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   const belowMinimumPriceProducts = products.filter(product =>
     val(product.qty) > 0 && val(product.minSell) > 0 && val(product.sell) > 0 && val(product.sell) < val(product.minSell)
   );
+
+  // Conseiller commercial quotidien : recommandations fondées sur le stock réel.
+  // Sans vues/favoris ni données de marché, on ne prétend pas prédire une vente certaine.
+  const activeListings = products.filter(product =>
+    val(product.qty) > 0 && ['En vente', 'Publié'].includes(product.status)
+  );
+  const listingAge = product => {
+    const start = new Date((product.listedAt || product.created || product.purchasedAt || today()).slice(0, 10) + 'T00:00:00');
+    return isNaN(start.getTime()) ? 0 : Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
+  };
+  const adviceCandidates = [];
+  toPublishProducts.slice().sort((a,b) => listingAge(b)-listingAge(a)).forEach(product => adviceCandidates.push({
+    priority: 1, title: 'Publie cet article en priorité',
+    detail: product.name + (product.brand ? ' · ' + product.brand : '') + ' : prépare une photo de couverture nette, un titre précis avec marque/taille et une description complète. Un article non publié ne peut pas se vendre.',
+    productId: product.id, action: 'Ouvrir le stock'
+  }));
+  dormantProducts.slice().sort((a,b) => listingAge(b)-listingAge(a)).forEach(product => {
+    const floor = val(product.minSell);
+    const canReduce = val(product.sell) > 0 && floor > 0 && val(product.sell) > floor;
+    adviceCandidates.push({
+      priority: 2, title: 'Relance une annonce qui stagne',
+      detail: product.name + ' : article immobilisé depuis environ ' + listingAge(product) + ' jours. Change la première photo, enrichis le titre et compare les annonces similaires vendues. ' + (canReduce ? 'Tu peux tester une baisse progressive sans passer sous ' + euro(floor) + '.' : 'Définis un prix plancher avant toute baisse.'),
+      productId: product.id, action: 'Examiner l’article'
+    });
+  });
+  activeListings.filter(product => val(product.minSell) > 0 && val(product.sell) > 0 && val(product.sell) < val(product.minSell)).forEach(product => adviceCandidates.push({
+    priority: 3, title: 'Protège ta marge',
+    detail: product.name + ' est affiché sous ton prix minimum (' + euro(product.minSell) + '). Évite une baisse supplémentaire : retravaille la photo, les mots-clés et la présentation.',
+    productId: product.id, action: 'Vérifier le prix'
+  }));
+  activeListings.filter(product => listingAge(product) >= 14 && !(val(product.minSell) > 0 && val(product.sell) < val(product.minSell))).forEach(product => adviceCandidates.push({
+    priority: 4, title: 'Optimise une annonce ancienne',
+    detail: product.name + ' est en ligne depuis environ ' + listingAge(product) + ' jours. Renouvelle la photo principale et vérifie que le prix reste cohérent avec des articles comparables réellement vendus.',
+    productId: product.id, action: 'Voir le stock'
+  }));
+  if (topProducts.length) {
+    const best = topProducts[0];
+    adviceCandidates.push({
+      priority: 5, title: 'Réinvestis dans ce qui fonctionne',
+      detail: best.name + ' fait partie de tes meilleures ventes (' + best.units + ' unité(s) vendue(s)). Cherche un réassort seulement si le prix d’achat laisse une marge nette suffisante.',
+      productId: best.id, action: 'Voir les performances'
+    });
+  }
+  const dailyFallbackAdvice = [
+    { title: 'Améliore la photo de couverture', detail: 'Privilégie une photo lumineuse, nette, cadrée sur le vêtement entier. Montre ensuite l’étiquette, les détails et les éventuels défauts.', action: 'Ouvrir le stock' },
+    { title: 'Vérifie tes prix avant de négocier', detail: 'Fixe un prix plancher après coût d’achat et frais. Garde une marge de négociation sans accepter une offre qui détruit ton bénéfice.', action: 'Voir les analyses' },
+    { title: 'Travaille les titres comme un vendeur', detail: 'Place marque, type de vêtement, modèle, taille et couleur utile. Évite les titres vagues et les mots-clés sans rapport.', action: 'Ouvrir le stock' },
+    { title: 'Réponds vite aux acheteurs intéressés', detail: 'Réponds clairement aux questions, donne les mesures utiles et prépare une proposition raisonnable sans brader immédiatement.', action: 'Voir les ventes' }
+  ];
+  const dayNumberForAdvice = Math.floor(new Date(today() + 'T00:00:00').getTime() / 86400000);
+  const selectedAdvice = adviceCandidates.slice().sort((a,b) => a.priority-b.priority).slice(0, 2);
+  while (selectedAdvice.length < 2) {
+    const fallback = dailyFallbackAdvice[(dayNumberForAdvice + selectedAdvice.length) % dailyFallbackAdvice.length];
+    if (!selectedAdvice.some(item => item.title === fallback.title)) selectedAdvice.push(fallback);
+    else selectedAdvice.push(dailyFallbackAdvice[(dayNumberForAdvice + selectedAdvice.length + 1) % dailyFallbackAdvice.length]);
+  }
+  const dailySalesAdvice = selectedAdvice.slice(0, 2);
   const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
 
   const supplierPerformance = (db.suppliers || []).map(supplier => {
@@ -2100,6 +2157,22 @@ const salesGroups = useMemo(() => {
   <Stat label="Ventes" value={dashboardSales.length} compact />
   <Stat label="Bénéfices" value={euro(netProfit)} compact />
 </View>
+
+  <View style={{ marginTop: 7 }}>
+    <Panel title="COACH COMMERCIAL · 2 CONSEILS DU JOUR" compact tight>
+      <Text style={{ color: '#A99F8D', fontSize: 9, marginBottom: 7 }}>Conseils actualisés chaque jour selon ton stock et tes ventes. Une estimation de potentiel n’est jamais une garantie de vente.</Text>
+      {dailySalesAdvice.map((advice, index) => (
+        <View key={String(index) + advice.title} style={{ paddingVertical: 8, paddingHorizontal: 9, marginBottom: index === 0 ? 6 : 0, borderRadius: 10, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: index === 0 ? GOLD : GREEN }}>
+          <Text style={{ color: GOLD_LIGHT, fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>CONSEIL {index + 1} · {index === 0 ? 'PRIORITÉ' : 'ACTION'}</Text>
+          <Text style={{ color: '#F5F0E7', fontSize: 11, fontWeight: '900', marginTop: 4 }}>{advice.title}</Text>
+          <Text style={{ color: '#B9AD98', fontSize: 9, lineHeight: 14, marginTop: 4 }}>{advice.detail}</Text>
+          <TouchableOpacity onPress={() => setTab(advice.action === 'Voir les analyses' || advice.action === 'Voir les performances' ? 'Analyse' : advice.action === 'Voir les ventes' ? 'Ventes' : 'Stock')} activeOpacity={0.8} style={{ alignSelf: 'flex-end', paddingTop: 5 }}>
+            <Text style={styles.actionText}>{advice.action} ›</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+    </Panel>
+  </View>
 
   <View style={{ marginTop: 7 }}>
     <Panel title={`TÂCHES PRIORITAIRES · ${tasks.filter(t => (t.status || (t.done ? 'Fait' : 'À faire')) !== 'Fait').length} À FAIRE`} compact tight>
