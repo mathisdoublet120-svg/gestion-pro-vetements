@@ -9,8 +9,8 @@
 Les données opérationnelles ne doivent pas être recopiées dans trois bases indépendantes. Supabase est la source partagée, avec des identifiants stables, des dates d'événement et une clé utilisateur. Resale Studio reste l'interface d'écriture privilégiée des ventes et mouvements de stock. Resale Intelligent lit ces données pour analyser; il ne modifie pas une vente sans action explicite de l'utilisateur.
 
 ## Flux
-1. L'utilisateur s'authentifie avec Supabase Auth.
-2. Chaque application appelle le backend avec le jeton de session.
+1. L'utilisateur s'authentifie avec Supabase Auth dans chaque application. Resale Intelligent lit actuellement `public.workspaces.payload` en lecture seule avec le compte authentifié.
+2. Chaque application appelle le backend avec le jeton de session. Resale Studio reste l'unique interface d'écriture du document opérationnel ; Resale Intelligent n'effectue aucune écriture dans `workspaces`.
 3. Les politiques RLS limitent chaque ligne à son propriétaire.
 4. Les événements métier (achat, vente, modification de stock) alimentent les indicateurs.
 5. Le moteur IA côté serveur reçoit uniquement le contexte nécessaire et retourne une analyse structurée avec source, date et niveau de confiance.
