@@ -593,6 +593,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     location: '',
     platform: 'Vinted',
     listingUrl: '',
+    listingDescription: '',
     status: 'Acheté',
     photos: []
   });
@@ -1148,6 +1149,7 @@ const salesGroups = useMemo(() => {
       location: '',
       platform: 'Vinted',
       listingUrl: '',
+    listingDescription: '',
       status: 'Acheté',
       photos: []
     });
@@ -1170,6 +1172,14 @@ const salesGroups = useMemo(() => {
     } catch (error) {
       Alert.alert('Photo indisponible', error?.message || 'Impossible d’ajouter cette photo.');
     }
+  };
+
+  const generateListingDraft = () => {
+    const p = productForm;
+    const title = [p.brand, p.name, p.size && 'Taille ' + p.size].filter(Boolean).join(' ');
+    const details = [p.category, p.condition, p.color && 'Couleur ' + p.color, p.season].filter(Boolean);
+    const draft = [title || 'Article à vendre', '', 'Article en ' + (p.condition || 'bon état') + '.', details.join(' · ') + '.', '', 'Envoi soigné et rapide. N’hésite pas à me contacter pour toute question.', '', '#secondevie #mode #secondevemain'].join('\n');
+    setPF('listingDescription', draft);
   };
 
   const addProduct = () => {
@@ -1231,6 +1241,7 @@ const salesGroups = useMemo(() => {
       location: p.location || '',
       platform: p.platform || 'Vinted',
       listingUrl: p.listingUrl || '',
+      listingDescription: p.listingDescription || '',
       status: p.status || (val(p.qty) > 0 ? 'Acheté' : 'Vendu'),
       photos: Array.isArray(p.photos) ? p.photos : []
     });
@@ -1492,6 +1503,7 @@ const salesGroups = useMemo(() => {
       location: '',
       platform: 'Vinted',
       listingUrl: '',
+    listingDescription: '',
       status: 'Acheté',
       photos: []
     }));
@@ -2162,6 +2174,9 @@ const salesGroups = useMemo(() => {
             <Field label="Emplacement physique" value={productForm.location} onChange={v => setPF('location', v)} />
             <Field label="Plateforme de publication" value={productForm.platform} onChange={v => setPF('platform', v)} />
             <Field label="Lien de l’annonce" value={productForm.listingUrl} onChange={v => setPF('listingUrl', v)} />
+            <Button title="✦ Générer une description d’annonce" secondary onPress={generateListingDraft} />
+            <Field label="Description d’annonce (modifiable)" value={productForm.listingDescription} onChange={v => setPF('listingDescription', v)} />
+
             <Field label="Statut" value={productForm.status} onChange={v => setPF('status', v)} placeholder="Acheté, À préparer, À photographier, À publier, En vente" />
             <Field label="Date d’achat (AAAA-MM-JJ)" value={productForm.purchasedAt} onChange={v => setPF('purchasedAt', v)} placeholder="AAAA-MM-JJ" />
             <Field label="Date d’ajout au stock (AAAA-MM-JJ)" value={productForm.created} onChange={v => setPF('created', v)} placeholder="AAAA-MM-JJ" />
