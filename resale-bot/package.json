@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node src/index.js",
     "register": "node src/register-commands.js",
-    "check": "node --check src/index.js && node --check src/commands.js && node --check src/register-commands.js"
+    "check": "node --check src/index.js && node --check src/commands.js && node --check src/register-commands.js && node --input-type=module -e 'import { commands } from \"./src/commands.js\"; const names = commands.map(command => command.name); if (new Set(names).size !== names.length) throw new Error(\"Duplicate Discord slash command\"); console.log(`Validated ${names.length} unique Discord slash commands.`);'"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
