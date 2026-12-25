@@ -19,6 +19,7 @@ on:
 
 jobs:
   build:
+    name: Build ${{ matrix.app_variant }} APK
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
