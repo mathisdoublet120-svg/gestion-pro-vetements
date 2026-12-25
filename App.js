@@ -2101,6 +2101,7 @@ const salesGroups = useMemo(() => {
     ))}
   </Panel>
   <Panel title="BIBLIOTHÈQUE DES COMMANDES">
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/diagnostic</Text><Text style={styles.botCommandDetail}>Contrôle Discord, Supabase, alertes et réception des annonces.</Text></View>
     <View style={styles.botCommand}><Text style={styles.botCommandName}>/ping</Text><Text style={styles.botCommandDetail}>Test de disponibilité du bot Discord.</Text></View>
     <View style={styles.botCommand}><Text style={styles.botCommandName}>/marge</Text><Text style={styles.botCommandDetail}>Estimation du bénéfice et du taux de marge d’un article.</Text></View>
     <View style={styles.botCommand}><Text style={styles.botCommandName}>/objectif</Text><Text style={styles.botCommandDetail}>Rappel de l’objectif mensuel de chiffre d’affaires.</Text></View>
