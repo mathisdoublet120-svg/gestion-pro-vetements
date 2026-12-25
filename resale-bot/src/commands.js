@@ -33,8 +33,11 @@ export const commands = [
     .setName("test-webhook")
     .setDescription("Teste la réception sécurisée des annonces et la détection des doublons."),
   new SlashCommandBuilder()
+    .setName("diagnostic")
+    .setDescription("Vérifie Discord, Supabase et la passerelle d'annonces."),
+  new SlashCommandBuilder()
     .setName("ping")
-    .setDescription("Vérifie que Resale Bot Pro fonctionne."),
+    .setDescription("Vérifie que Resale Bot Pro fonctionne et mesure la latence."),
   new SlashCommandBuilder()
     .setName("marge")
     .setDescription("Calcule la marge estimée d'un article.")
