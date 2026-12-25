@@ -1,7 +1,18 @@
-
 name: Build Android APK
 
 on:
+  pull_request:
+    paths:
+      - 'App.js'
+      - 'app.json'
+      - 'app.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/**'
+      - 'assets/icons/**'
+      - 'scripts/**'
+      - 'resale-intelligent/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
   push:
     branches:
@@ -15,48 +26,49 @@ on:
       - 'src/**'
       - 'assets/icons/**'
       - 'scripts/**'
+      - 'resale-intelligent/**'
       - '.github/workflows/build-apk.yml'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: resale-apks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build:
+  build-studio-and-bot:
+    name: Build Resale ${{ matrix.app_variant }} APK
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        app_variant: [studio, intelligence, bot]
+        app_variant: [studio, bot]
     env:
       APP_VARIANT: ${{ matrix.app_variant }}
       EXPO_PUBLIC_APP_VARIANT: ${{ matrix.app_variant }}
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
       - name: Install icon renderer
         run: npm install --no-save --no-package-lock --no-audit --no-fund sharp
-
       - name: Generate centered app icons
         run: node scripts/generate-app-icons.js
-
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
-
       - name: Verify Supabase build secrets
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
@@ -64,8 +76,7 @@ jobs:
         run: |
           test -n "$EXPO_PUBLIC_SUPABASE_URL" || (echo "Missing EXPO_PUBLIC_SUPABASE_URL" && exit 1)
           test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" || (echo "Missing EXPO_PUBLIC_SUPABASE_ANON_KEY" && exit 1)
-
-      - name: Test Supabase Auth API from build runner
+      - name: Test Supabase Auth API
         env:
           SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
@@ -73,25 +84,55 @@ jobs:
           set -eu
           CLEAN_URL="$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]' | sed 's:/*$::')"
           CLEAN_KEY="$(printf '%s' "$SUPABASE_KEY" | tr -d '[:space:]')"
-          test -n "$CLEAN_URL" || (echo "Supabase URL is empty" && exit 1)
-          test -n "$CLEAN_KEY" || (echo "Supabase public key is empty" && exit 1)
-          echo "Supabase URL length: ${#CLEAN_URL}; public key length: ${#CLEAN_KEY}"
           code=$(curl --silent --show-error --output /tmp/supabase-auth-response.txt --write-out "%{http_code}" --header "apikey: $CLEAN_KEY" --header "Authorization: Bearer $CLEAN_KEY" "$CLEAN_URL/auth/v1/settings")
-          echo "Supabase Auth API HTTP status: $code"
-          if [ "$code" != "200" ]; then
-            echo "Supabase Auth API test failed; response body is intentionally not printed."
-            exit 1
-          fi
-          echo "Supabase Auth API reachable and public key accepted."
-
+          test "$code" = "200" || (echo "Supabase Auth API test failed (HTTP $code)." && exit 1)
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: resale-${{ matrix.app_variant }}-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+
+  build-intelligence:
+    name: Build standalone Resale Intelligence APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: resale-intelligent
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Intelligence dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate standalone Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Verify Supabase build secrets
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || (echo "Missing EXPO_PUBLIC_SUPABASE_URL" && exit 1)
+          test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" || (echo "Missing EXPO_PUBLIC_SUPABASE_ANON_KEY" && exit 1)
+      - name: Build Intelligence APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - name: Upload Intelligence APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: resale-intelligence-apk
+          path: resale-intelligent/android/app/build/outputs/apk/release/app-release.apk

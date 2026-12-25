@@ -12,11 +12,10 @@ import * as Notifications from 'expo-notifications';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
 import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from './src/supabase';
-import NicheFinder from './src/NicheFinder';
 
 // Build variant: studio (management), intelligence (niche research), bot (Discord/AI control).
 const APP_VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT || 'studio';
-const APP_TITLE = APP_VARIANT === 'intelligence' ? 'RESALE INTELLIGENCE' : APP_VARIANT === 'bot' ? 'RESALE BOT PRO' : 'RESALE STUDIO';
+const APP_TITLE = APP_VARIANT === 'bot' ? 'RESALE BOT PRO' : 'RESALE STUDIO';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -478,7 +477,7 @@ export default function App() {
   const [opportunities, setOpportunities] = useState([]);
   const [opportunitiesStatus, setOpportunitiesStatus] = useState('Ouvre cet onglet pour charger les opportunités.');
   const [coachStatus, setCoachStatus] = useState('Préparation du coach IA…');
-  const [tab, setTab] = useState(APP_VARIANT === 'intelligence' ? 'Niches' : APP_VARIANT === 'bot' ? 'Bot' : 'Accueil');
+  const [tab, setTab] = useState(APP_VARIANT === 'bot' ? 'Bot' : 'Accueil');
   const [navVisible, setNavVisible] = useState(true);
 
 const [selectedPeriod, setSelectedPeriod] = useState('Ce mois');
@@ -1937,11 +1936,9 @@ const salesGroups = useMemo(() => {
   };
 
   // Chaque APK expose uniquement son espace métier principal.
-  const nav = APP_VARIANT === 'intelligence'
-    ? [['Niches', '⌕']]
-    : APP_VARIANT === 'bot'
-      ? [['Bot', '◉']]
-      : [['Accueil', '⌂'], ['Stock', '📦'], ['Achats', '🧺'], ['Ventes', '🛒'], ['Plus', '•••']];
+  const nav = APP_VARIANT === 'bot'
+    ? [['Bot', '◉']]
+    : [['Accueil', '⌂'], ['Stock', '📦'], ['Achats', '🧺'], ['Ventes', '🛒'], ['Plus', '•••']];
 
   if (!loaded) {
     return (
@@ -1997,21 +1994,6 @@ const salesGroups = useMemo(() => {
   ])} />}
   <Button title="Retour à l’accueil" secondary onPress={() => setTab('Accueil')} />
 </>}
-
-{tab === 'Niches' && <NicheFinder onCreateStockDraft={opportunity => {
-  setProductForm(old => ({
-    ...old,
-    name: opportunity.product || opportunity.title || '',
-    brand: opportunity.brand || '',
-    category: opportunity.category || 'Vêtement',
-    buy: String(opportunity.buy_price_max ?? 0),
-    sell: String(opportunity.resale_price_low ?? 0),
-    minSell: String(opportunity.resale_price_low ?? 0),
-    status: 'À acheter'
-  }));
-  setEditingProductId(null);
-  setTab('Nouvel article');
-}} />}
 
 {tab === 'Notifications' && <>
   <PageHeader type="Analyse" title="Notifications" />
@@ -2077,7 +2059,7 @@ const salesGroups = useMemo(() => {
   <Text style={styles.hint}>CENTRE DE CONTRÔLE DU BOT DISCORD</Text>
   <Panel title="ÉTAT DE LA SYNCHRONISATION">
     <Row title="Base de données partagée" detail={syncStatus} />
-    <Row title="Bot Discord" detail="Hébergé sur Wispbyte — connexion confirmée" />
+    <Row title="Bot Discord" detail="État non vérifié depuis l'application. Utilise /ping sur Discord pour tester la connexion." />
     {syncUserId ? <Text selectable style={styles.rowDetail}>Identifiant de synchronisation à renseigner dans Wispbyte (SUPABASE_USER_ID) : {syncUserId}</Text> : <Text style={styles.rowDetail}>L’identifiant apparaîtra ici après activation de Supabase dans la version de l’application.</Text>}
   </Panel>
   <Panel title="OPPORTUNITÉS DÉTECTÉES">
@@ -2103,7 +2085,7 @@ const salesGroups = useMemo(() => {
     <Row title="/stats" detail="Consulte le chiffre d'affaires et le bénéfice du mois." />
   </Panel>
   <Panel title="DONNÉES PARTAGÉES">
-    <Text style={styles.rowDetail}>Les données restent enregistrées localement et sont copiées vers Supabase lorsque les clés et le projet sont configurés. Le bot lit ensuite la même fiche de données. La synchronisation cloud n’est active que lorsque le statut ci-dessus l’indique.</Text>
+    <Text style={styles.rowDetail}>Resale Studio reste propriétaire des achats, du stock et des ventes. Le Bot Pro lit les données partagées lorsque Supabase est configuré. Aucune synchronisation automatique avec Vinted n'est activée.</Text>
   </Panel>
 </>}
 
