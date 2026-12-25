@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { SafeAreaView, ScrollView, View, Text, Pressable, TextInput, StyleSheet, StatusBar } from "react-native";
+import { ScrollView, View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { cloudConfigured, signInAndLoadWorkspace, restoreCloudSession, summarizeWorkspace } from "./src/resaleData";
 
@@ -23,6 +24,11 @@ function Metric({ label, value, note }) {
 }
 
 export default function App() {
+  return <SafeAreaProvider><AppContent /></SafeAreaProvider>;
+}
+
+function AppContent() {
+  const insets = useSafeAreaInsets();
   const [active, setActive] = useState("home");
   const [buy, setBuy] = useState("30");
   const [sell, setSell] = useState("65");
@@ -128,12 +134,12 @@ export default function App() {
 
   const Generic = () => <><Heading>{current[1]}</Heading><Text style={s.sub}>{current[2]}</Text><Card><Text style={s.cardTitle}>Module prêt à être connecté</Text><Text style={s.body}>Cette section est créée dans la navigation. Les données réelles et automatisations seront ajoutées après la mise en place de l'API centrale.</Text></Card></>;
 
-  return <SafeAreaView style={s.safe}><ExpoStatusBar style="light"/><StatusBar barStyle="light-content"/><Header/>
+  return <View style={s.safe}><ExpoStatusBar style="light" backgroundColor="#0D0E10" /><Header style={{paddingTop:Math.max(insets.top,12)}}/>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       {active==="home"?<Dashboard/>:active==="scanner"?<Scanner/>:active==="radar"?<Niches/>:active==="assistant"?<Assistant/>:active==="settings"?<Settings/>:<Generic/>}
     </ScrollView>
-    <View style={s.bottom}>{modules.filter(m=>["home","radar","scanner","assistant","analytics"].includes(m[0])).map(m=><Pressable key={m[0]} onPress={()=>nav(m[0])} style={s.navItem}><Text style={[s.navIcon,{color:active===m[0]?GOLD:MUTED}]}>{({home:"⌂",radar:"◉",scanner:"⌕",assistant:"✧",analytics:"▥"})[m[0]]}</Text><Text style={[s.navText,{color:active===m[0]?GOLD:MUTED}]}>{({home:"Accueil",radar:"Niches",scanner:"Scanner",assistant:"IA",analytics:"Stats"})[m[0]]}</Text></Pressable>)}</View>
-  </SafeAreaView>;
+    <View style={[s.bottom,{height:66+insets.bottom,paddingBottom:insets.bottom}]}>{modules.filter(m=>["home","radar","scanner","assistant","analytics"].includes(m[0])).map(m=><Pressable key={m[0]} onPress={()=>nav(m[0])} style={s.navItem}><Text style={[s.navIcon,{color:active===m[0]?GOLD:MUTED}]}>{({home:"⌂",radar:"◉",scanner:"⌕",assistant:"✧",analytics:"▥"})[m[0]]}</Text><Text style={[s.navText,{color:active===m[0]?GOLD:MUTED}]}>{({home:"Accueil",radar:"Niches",scanner:"Scanner",assistant:"IA",analytics:"Stats"})[m[0]]}</Text></Pressable>)}</View>
+  </View>;
 }
 
 const s=StyleSheet.create({
