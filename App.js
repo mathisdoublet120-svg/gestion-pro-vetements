@@ -499,7 +499,8 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             coachWeekKey: parsed.coachWeekKey || ''
           };
         }
-        localData = applyNovember2026SalesImport(localData);\n        setDb(localData);
+        localData = applyNovember2026SalesImport(localData);
+        setDb(localData);
       } catch (e) {
         Alert.alert('Erreur', 'Impossible de lire les données enregistrées.');
       }
