@@ -1474,13 +1474,16 @@ const salesGroups = useMemo(() => {
       sales: d.sales.map(s => s.id === old.id ? updated : s),
       products: d.products.map(item => {
         if (item.id === old.productId && item.id === p.id) {
-          return { ...item, qty: item.qty + old.qty - qty };
+          const nextQty = Math.max(0, val(item.qty) + val(old.qty) - qty);
+          return { ...item, qty: nextQty, status: nextQty <= 0 ? 'Vendu' : (item.status === 'Vendu' ? 'En stock' : item.status) };
         }
         if (item.id === old.productId) {
-          return { ...item, qty: item.qty + old.qty };
+          const nextQty = val(item.qty) + val(old.qty);
+          return { ...item, qty: nextQty, status: nextQty > 0 && item.status === 'Vendu' ? 'En stock' : item.status };
         }
         if (item.id === p.id) {
-          return { ...item, qty: item.qty - qty };
+          const nextQty = Math.max(0, val(item.qty) - qty);
+          return { ...item, qty: nextQty, status: nextQty <= 0 ? 'Vendu' : item.status };
         }
         return item;
       })
@@ -1500,11 +1503,11 @@ const salesGroups = useMemo(() => {
         onPress: () => setDb(d => ({
           ...d,
           sales: d.sales.filter(s => s.id !== sale.id),
-          products: d.products.map(p =>
-            p.id === sale.productId
-              ? { ...p, qty: val(p.qty) + val(sale.qty) }
-              : p
-          )
+          products: d.products.map(p => {
+            if (p.id !== sale.productId) return p;
+            const nextQty = val(p.qty) + val(sale.qty);
+            return { ...p, qty: nextQty, status: nextQty > 0 && p.status === 'Vendu' ? 'En stock' : p.status };
+          })
         }))
       }
     ]);
