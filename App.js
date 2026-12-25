@@ -960,10 +960,11 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   });
   const addTask = () => {
     if (!taskForm.title.trim()) return Alert.alert('Tâche incomplète', 'Indique le nom de la tâche.');
-    setDb(d => ({ ...d, tasks: [{ id: uid(), title: taskForm.title.trim(), dueDate: taskForm.dueDate || today(), priority: taskForm.priority, productId: taskForm.productId || '', done: false, createdAt: today() }, ...(d.tasks || [])] }));
+    setDb(d => ({ ...d, tasks: [{ id: uid(), title: taskForm.title.trim(), dueDate: taskForm.dueDate || today(), priority: taskForm.priority, status: 'À faire', productId: taskForm.productId || '', done: false, createdAt: today() }, ...(d.tasks || [])] }));
     setTaskForm({ title: '', dueDate: today(), priority: 'Normale', productId: '' });
   };
-  const toggleTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).map(task => task.id === taskId ? { ...task, done: !task.done, completedAt: !task.done ? today() : '' } : task) }));
+  const toggleTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).map(task => task.id === taskId ? { ...task, status: (task.status || (task.done ? 'Fait' : 'À faire')) === 'Fait' ? 'À faire' : 'Fait', done: (task.status || (task.done ? 'Fait' : 'À faire')) !== 'Fait', completedAt: (task.status || (task.done ? 'Fait' : 'À faire')) !== 'Fait' ? today() : '' } : task) }));
+  const updateTaskStatus = (taskId, status) => setDb(d => ({ ...d, tasks: (d.tasks || []).map(task => task.id === taskId ? { ...task, status, done: status === 'Fait', completedAt: status === 'Fait' ? today() : '' } : task) }));
   const deleteTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).filter(task => task.id !== taskId) }));
 
   const linkCloudAccount = async () => {
@@ -1876,9 +1877,9 @@ const salesGroups = useMemo(() => {
   <Panel title="MES TÂCHES">
     <Field label="Nouvelle tâche" value={taskForm.title} onChange={v => setTaskForm(x => ({ ...x, title: v }))} placeholder="Ex. Photographier les polaires" />
     <Field label="Échéance (AAAA-MM-JJ)" value={taskForm.dueDate} onChange={v => setTaskForm(x => ({ ...x, dueDate: v }))} placeholder="AAAA-MM-JJ" />
-    <Segments value={taskForm.priority} options={['Basse', 'Normale', 'Haute']} onChange={v => setTaskForm(x => ({ ...x, priority: v }))} />
+    <Segments value={taskForm.priority} options={['Basse', 'Normale', 'Haute', 'Urgente']} onChange={v => setTaskForm(x => ({ ...x, priority: v }))} />
     <Button title="＋ Ajouter la tâche" onPress={addTask} />
-    {tasks.length ? tasks.slice().sort((a,b) => Number(a.done)-Number(b.done) || String(a.dueDate).localeCompare(String(b.dueDate))).map(task => <View key={task.id} style={styles.itemCard}><Row title={task.title} detail={`${task.done ? 'Terminée' : (task.dueDate < today() ? 'En retard' : 'À faire')} · ${task.dueDate || 'Sans échéance'} · priorité ${task.priority || 'Normale'}`} color={task.done ? GREEN : task.dueDate < today() ? RED : GOLD} /><View style={styles.inlineButtons}><TouchableOpacity onPress={() => toggleTask(task.id)}><Text style={styles.actionText}>{task.done ? 'Réouvrir' : 'Terminer'}</Text></TouchableOpacity><TouchableOpacity onPress={() => deleteTask(task.id)}><Text style={styles.deleteText}>Supprimer</Text></TouchableOpacity></View></View>) : <Text style={styles.empty}>Ajoute tes tâches quotidiennes pour organiser ton activité.</Text>}
+    {tasks.length ? tasks.slice().sort((a,b) => { const st = x => ({ 'À faire': 0, 'En cours': 1, 'Fait': 2 }[x.status || (x.done ? 'Fait' : 'À faire')] ?? 0); const pr = x => ({ Urgente: 0, Haute: 1, Normale: 2, Basse: 3 }[x.priority || 'Normale'] ?? 2); return st(a)-st(b) || pr(a)-pr(b) || String(a.dueDate || '').localeCompare(String(b.dueDate || '')); }).map(task => <View key={task.id} style={styles.itemCard}><Row title={task.title} detail={`${task.status || (task.done ? 'Fait' : (task.dueDate < today() ? 'En retard' : 'À faire'))} · ${task.dueDate || 'Sans échéance'} · priorité ${task.priority || 'Normale'}`} color={task.done ? GREEN : task.dueDate < today() ? RED : GOLD} /><View style={styles.inlineButtons}>{['À faire', 'En cours', 'Fait'].map(value => <TouchableOpacity key={value} onPress={() => updateTaskStatus(task.id, value)}><Text style={[styles.actionText, { color: (task.status || (task.done ? 'Fait' : 'À faire')) === value ? GREEN : GOLD }]}>{value === 'Fait' ? '✓ ' : ''}{value}</Text></TouchableOpacity>)}<TouchableOpacity onPress={() => deleteTask(task.id)}><Text style={styles.deleteText}>Supprimer</Text></TouchableOpacity></View></View>) : <Text style={styles.empty}>Ajoute tes tâches quotidiennes pour organiser ton activité.</Text>}
   </Panel>
   <Panel title="ACTIVITÉ RÉCENTE">
     {(db.sales || []).length
@@ -2096,6 +2097,38 @@ const salesGroups = useMemo(() => {
   <Stat label="Ventes" value={dashboardSales.length} compact />
   <Stat label="Bénéfices" value={euro(netProfit)} compact />
 </View>
+
+  <View style={{ marginTop: 10 }}>
+    <Panel title={`MES TÂCHES PRIORITAIRES · ${tasks.filter(t => (t.status || (t.done ? 'Fait' : 'À faire')) !== 'Fait').length} À FAIRE`} compact>
+      <Text style={styles.rowDetail}>Suis ton activité : À faire → En cours → Fait. Les urgences et priorités hautes remontent automatiquement.</Text>
+      <Field label="Nouvelle tâche" value={taskForm.title} onChange={v => setTaskForm(x => ({ ...x, title: v }))} placeholder="Ex. Photographier les nouveaux articles" />
+      <Field label="Échéance (AAAA-MM-JJ)" value={taskForm.dueDate} onChange={v => setTaskForm(x => ({ ...x, dueDate: v }))} placeholder="AAAA-MM-JJ" />
+      <Segments value={taskForm.priority} options={['Urgente', 'Haute', 'Normale', 'Basse']} onChange={v => setTaskForm(x => ({ ...x, priority: v }))} />
+      <Button title="＋ Ajouter une tâche" onPress={addTask} />
+      {tasks.length ? tasks.slice().sort((a,b) => {
+        const statusRank = x => ({ 'À faire': 0, 'En cours': 1, 'Fait': 2 }[x.status || (x.done ? 'Fait' : 'À faire')] ?? 0);
+        const priorityRank = x => ({ Urgente: 0, Haute: 1, Normale: 2, Basse: 3 }[x.priority || 'Normale'] ?? 2);
+        return statusRank(a)-statusRank(b) || priorityRank(a)-priorityRank(b) || String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
+      }).slice(0,5).map(task => {
+        const status = task.status || (task.done ? 'Fait' : 'À faire');
+        const priorityColor = task.priority === 'Urgente' ? RED : task.priority === 'Haute' ? '#F0B35B' : task.priority === 'Basse' ? '#9A9A9A' : GOLD;
+        return <View key={task.id} style={[styles.itemCard, { borderLeftWidth: 3, borderLeftColor: priorityColor }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <Text style={[styles.rowTitle, { flex: 1, textDecorationLine: status === 'Fait' ? 'line-through' : 'none', color: status === 'Fait' ? '#8EAA98' : '#F5F0E7' }]}>{task.title}</Text>
+            <Text style={{ color: priorityColor, fontSize: 9, fontWeight: '900' }}>{(task.priority || 'Normale').toUpperCase()}</Text>
+          </View>
+          <Text style={styles.rowDetail}>{task.dueDate ? 'Échéance : ' + task.dueDate : 'Sans échéance'}{task.dueDate && task.dueDate < today() && status !== 'Fait' ? ' · EN RETARD' : ''}</Text>
+          <View style={{ flexDirection: 'row', gap: 5, marginTop: 10 }}>
+            {['À faire', 'En cours', 'Fait'].map(value => <TouchableOpacity key={value} onPress={() => updateTaskStatus(task.id, value)} style={{ flex: 1, paddingVertical: 8, paddingHorizontal: 3, borderRadius: 9, alignItems: 'center', backgroundColor: status === value ? (value === 'Fait' ? '#153D2B' : value === 'En cours' ? '#3A2D13' : '#242018') : '#0B0B0B', borderWidth: 1, borderColor: status === value ? (value === 'Fait' ? GREEN : value === 'En cours' ? GOLD : '#8A744B') : '#393329' }}>
+              <Text style={{ color: status === value ? (value === 'Fait' ? GREEN : GOLD_LIGHT) : '#AAA08E', fontSize: 9, fontWeight: '800' }}>{value === 'Fait' ? '✓ ' : ''}{value}</Text>
+            </TouchableOpacity>)}
+          </View>
+        </View>;
+      }) : <Text style={styles.empty}>Aucune tâche. Ajoute ta première priorité ci-dessus.</Text>}
+      {tasks.length > 5 && <Button title={`Voir toutes les tâches (${tasks.length})`} secondary onPress={() => setTab('Notifications')} />}
+    </Panel>
+  </View>
+
 
   
 
