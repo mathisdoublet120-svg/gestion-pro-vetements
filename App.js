@@ -895,7 +895,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     if (!loaded) return;
     let cancelled = false;
     const prepareWeeklyCoach = async () => {
-      if (db.coachWeekKey === currentCoachWeekKey && (db.coachActive || []).length) {
+      if (db.coachWeekKey === currentCoachWeekKey) {
         setCoachStatus('Conseils IA de la semaine');
         return;
       }
