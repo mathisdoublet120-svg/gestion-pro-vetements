@@ -2098,34 +2098,33 @@ const salesGroups = useMemo(() => {
   <Stat label="Bénéfices" value={euro(netProfit)} compact />
 </View>
 
-  <View style={{ marginTop: 10 }}>
-    <Panel title={`MES TÂCHES PRIORITAIRES · ${tasks.filter(t => (t.status || (t.done ? 'Fait' : 'À faire')) !== 'Fait').length} À FAIRE`} compact>
-      <Text style={styles.rowDetail}>Suis ton activité : À faire → En cours → Fait. Les urgences et priorités hautes remontent automatiquement.</Text>
-      <Field label="Nouvelle tâche" value={taskForm.title} onChange={v => setTaskForm(x => ({ ...x, title: v }))} placeholder="Ex. Photographier les nouveaux articles" />
-      <Field label="Échéance (AAAA-MM-JJ)" value={taskForm.dueDate} onChange={v => setTaskForm(x => ({ ...x, dueDate: v }))} placeholder="AAAA-MM-JJ" />
-      <Segments value={taskForm.priority} options={['Urgente', 'Haute', 'Normale', 'Basse']} onChange={v => setTaskForm(x => ({ ...x, priority: v }))} />
-      <Button title="＋ Ajouter une tâche" onPress={addTask} />
+  <View style={{ marginTop: 7 }}>
+    <Panel title={`TÂCHES PRIORITAIRES · ${tasks.filter(t => (t.status || (t.done ? 'Fait' : 'À faire')) !== 'Fait').length} À FAIRE`} compact tight>
       {tasks.length ? tasks.slice().sort((a,b) => {
         const statusRank = x => ({ 'À faire': 0, 'En cours': 1, 'Fait': 2 }[x.status || (x.done ? 'Fait' : 'À faire')] ?? 0);
         const priorityRank = x => ({ Urgente: 0, Haute: 1, Normale: 2, Basse: 3 }[x.priority || 'Normale'] ?? 2);
         return statusRank(a)-statusRank(b) || priorityRank(a)-priorityRank(b) || String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
-      }).slice(0,5).map(task => {
+      }).slice(0,4).map(task => {
         const status = task.status || (task.done ? 'Fait' : 'À faire');
         const priorityColor = task.priority === 'Urgente' ? RED : task.priority === 'Haute' ? '#F0B35B' : task.priority === 'Basse' ? '#9A9A9A' : GOLD;
-        return <View key={task.id} style={[styles.itemCard, { borderLeftWidth: 3, borderLeftColor: priorityColor }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <Text style={[styles.rowTitle, { flex: 1, textDecorationLine: status === 'Fait' ? 'line-through' : 'none', color: status === 'Fait' ? '#8EAA98' : '#F5F0E7' }]}>{task.title}</Text>
-            <Text style={{ color: priorityColor, fontSize: 9, fontWeight: '900' }}>{(task.priority || 'Normale').toUpperCase()}</Text>
+        return <View key={task.id} style={{ paddingVertical: 7, paddingHorizontal: 9, marginBottom: 5, borderRadius: 11, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: priorityColor }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
+            <Text numberOfLines={1} style={{ flex: 1, color: status === 'Fait' ? '#8EAA98' : '#F5F0E7', fontSize: 11, fontWeight: '800', textDecorationLine: status === 'Fait' ? 'line-through' : 'none' }}>{task.title}</Text>
+            <Text style={{ color: priorityColor, fontSize: 8, fontWeight: '900' }}>{(task.priority || 'Normale').toUpperCase()}</Text>
           </View>
-          <Text style={styles.rowDetail}>{task.dueDate ? 'Échéance : ' + task.dueDate : 'Sans échéance'}{task.dueDate && task.dueDate < today() && status !== 'Fait' ? ' · EN RETARD' : ''}</Text>
-          <View style={{ flexDirection: 'row', gap: 5, marginTop: 10 }}>
-            {['À faire', 'En cours', 'Fait'].map(value => <TouchableOpacity key={value} onPress={() => updateTaskStatus(task.id, value)} style={{ flex: 1, paddingVertical: 8, paddingHorizontal: 3, borderRadius: 9, alignItems: 'center', backgroundColor: status === value ? (value === 'Fait' ? '#153D2B' : value === 'En cours' ? '#3A2D13' : '#242018') : '#0B0B0B', borderWidth: 1, borderColor: status === value ? (value === 'Fait' ? GREEN : value === 'En cours' ? GOLD : '#8A744B') : '#393329' }}>
-              <Text style={{ color: status === value ? (value === 'Fait' ? GREEN : GOLD_LIGHT) : '#AAA08E', fontSize: 9, fontWeight: '800' }}>{value === 'Fait' ? '✓ ' : ''}{value}</Text>
-            </TouchableOpacity>)}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 5 }}>
+            <Text style={{ color: task.dueDate && task.dueDate < today() && status !== 'Fait' ? RED : '#A99F8D', fontSize: 9 }}>{task.dueDate ? (task.dueDate < today() && status !== 'Fait' ? 'En retard · ' : 'Échéance · ') + task.dueDate : 'Sans échéance'}</Text>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {['À faire', 'En cours', 'Fait'].map(value => <TouchableOpacity key={value} onPress={() => updateTaskStatus(task.id, value)} style={{ paddingVertical: 4, paddingHorizontal: 6, borderRadius: 7, backgroundColor: status === value ? (value === 'Fait' ? '#153D2B' : '#3A2D13') : '#090909', borderWidth: 1, borderColor: status === value ? (value === 'Fait' ? GREEN : GOLD) : '#393329' }}>
+                <Text style={{ color: status === value ? (value === 'Fait' ? GREEN : GOLD_LIGHT) : '#9A9285', fontSize: 8, fontWeight: '800' }}>{value === 'Fait' ? '✓' : value}</Text>
+              </TouchableOpacity>)}
+            </View>
           </View>
         </View>;
-      }) : <Text style={styles.empty}>Aucune tâche. Ajoute ta première priorité ci-dessus.</Text>}
-      {tasks.length > 5 && <Button title={`Voir toutes les tâches (${tasks.length})`} secondary onPress={() => setTab('Notifications')} />}
+      }) : <Text style={styles.empty}>Aucune tâche à afficher.</Text>}
+      <TouchableOpacity onPress={() => setTab('Notifications')} activeOpacity={0.8} style={{ alignSelf: 'flex-end', paddingVertical: 5, paddingHorizontal: 3 }}>
+        <Text style={styles.actionText}>＋ Gérer toutes les tâches ›</Text>
+      </TouchableOpacity>
     </Panel>
   </View>
 
