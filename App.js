@@ -73,7 +73,7 @@ function Button({ title, onPress, secondary = false, danger = false }) {
   );
 }
 
-function Field({ label, value, onChange, keyboardType = 'default', placeholder }) {
+function Field({ label, value, onChange, keyboardType = 'default', placeholder, secureTextEntry = false }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -81,6 +81,7 @@ function Field({ label, value, onChange, keyboardType = 'default', placeholder }
         value={String(value ?? '')}
         onChangeText={onChange}
         keyboardType={keyboardType}
+        secureTextEntry={secureTextEntry}
         placeholder={placeholder || label}
         placeholderTextColor="#777"
         style={styles.input}
@@ -1874,7 +1875,7 @@ const salesGroups = useMemo(() => {
   <Panel title="SYNCHRONISATION ENTRE APPAREILS">
     <Text style={styles.rowDetail}>{syncStatus}</Text>
     <Field label="Adresse e-mail du compte" value={authEmail} onChange={setAuthEmail} placeholder="adresse@email.com" />
-    <Field label="Mot de passe (8 caractères minimum)" value={authPassword} onChange={setAuthPassword} placeholder="Mot de passe" />
+    <Field label="Mot de passe (8 caractères minimum)" value={authPassword} onChange={setAuthPassword} placeholder="Mot de passe" secureTextEntry />
     <Button title={authBusy ? 'Connexion…' : 'Lier cet espace à mon e-mail'} onPress={linkCloudAccount} />
     <Button title={authBusy ? 'Connexion…' : 'Connecter un autre appareil'} secondary onPress={signInCloudAccount} />
     <Text style={styles.hint}>Sur ton appareil principal, lie d’abord l’espace actuel à un e-mail et confirme-le si demandé. Sur un autre appareil, utilise ensuite le même e-mail et mot de passe pour charger la sauvegarde cloud.</Text>
