@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Resale Intelligent",
+    "slug": "resale-intelligent",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "fr.resaleintelligent.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
