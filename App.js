@@ -915,6 +915,24 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   const stockValue = products.reduce((s, p) => s + val(p.qty) * val(p.buy), 0);
   const soldQty = sales.reduce((s, x) => s + val(x.qty), 0);
 
+  const averageSalePrice = soldQty > 0
+    ? sales.reduce((sum, sale) => sum + val(sale.qty) * val(sale.price), 0) / soldQty
+    : 0;
+  const totalSoldRevenue = sales.reduce((sum, sale) => sum + val(sale.qty) * val(sale.price), 0);
+  const totalSoldCost = sales.reduce((sum, sale) => sum + val(sale.qty) * val(sale.cost), 0);
+  const averageMarginRate = totalSoldRevenue > 0
+    ? ((totalSoldRevenue - totalSoldCost - sales.reduce((sum, sale) => sum + val(sale.fees), 0)) / totalSoldRevenue) * 100
+    : 0;
+  const dormantProducts = products.filter(product => {
+    if (val(product.qty) <= 0 || product.status === 'Vendu' || product.status === 'Expédié / Terminé') return false;
+    const since = new Date((product.purchasedAt || product.created || today()) + 'T00:00:00');
+    return !isNaN(since.getTime()) && (Date.now() - since.getTime()) >= 30 * 86400000;
+  });
+  const toPublishProducts = products.filter(product =>
+    val(product.qty) > 0 && ['Acheté', 'À préparer', 'À photographier', 'À publier'].includes(product.status || 'Acheté')
+  );
+  const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
+
   const setPF = (key, value) =>
     setProductForm(old => ({ ...old, [key]: value }));
 
@@ -1895,6 +1913,28 @@ const salesGroups = useMemo(() => {
     <Row title="Articles vendus" amount={soldQty} />
     <Row title="Achats fournisseurs" amount={purchasesTotal} />
     <Row title="Dépenses supplémentaires" amount={otherExpenses} />
+  </Panel>
+  </View>
+
+  <View style={{ marginTop: 8 }}>
+  <Panel title="PILOTAGE DU STOCK" compact>
+    <Row title="Capital immobilisé" detail="Coût d’acquisition du stock encore disponible" amount={stockValue} onPress={() => setTab('Stock')} />
+    <Row title="Stock dormant · 30 jours et plus" detail="Articles encore disponibles sans écoulement" amount={dormantProducts.length} onPress={() => setTab('Stock')} color={dormantProducts.length ? RED : GREEN} />
+    <Row title="Articles à traiter / publier" detail="Articles qui ne sont pas encore en vente" amount={toPublishProducts.length} onPress={() => setTab('Stock')} />
+    <Row title="Prix moyen de vente" detail="Basé sur les ventes réellement enregistrées" amount={averageSalePrice} onPress={() => setTab('Ventes')} />
+    <Row title="Marge nette moyenne" detail="Après coûts d’achat et frais de vente enregistrés" amount={averageMarginRate.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} color={averageMarginRate >= 0 ? GREEN : RED} />
+    <Row title="Taux de rotation du stock" detail="Part des unités vendues parmi les unités vendues + disponibles" amount={stockRotation.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} />
+  </Panel>
+  </View>
+
+  <View style={{ marginTop: 8 }}>
+  <Panel title="ACTIONS PRIORITAIRES" compact>
+    {toPublishProducts.length ? toPublishProducts.slice(0, 5).map(product => (
+      <Row key={product.id} title={product.name || 'Article sans nom'} detail={product.status || 'Acheté'} amount="À traiter" onPress={() => startEditProduct(product)} />
+    )) : <Text style={styles.empty}>Aucun article en attente de préparation ou de publication.</Text>}
+    {dormantProducts.slice(0, 3).map(product => (
+      <Row key={'dormant-' + product.id} title={'Stock dormant : ' + (product.name || 'Article')} detail="En stock depuis au moins 30 jours" amount="À relancer" onPress={() => startEditProduct(product)} color={RED} />
+    ))}
   </Panel>
   </View>
 
