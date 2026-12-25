@@ -1716,7 +1716,20 @@ const salesGroups = useMemo(() => {
         showsVerticalScrollIndicator={false}
       >
         
-{tab === 'Niches' && <NicheFinder />}
+{tab === 'Niches' && <NicheFinder onCreateStockDraft={opportunity => {
+  setProductForm(old => ({
+    ...old,
+    name: opportunity.product || opportunity.title || '',
+    brand: opportunity.brand || '',
+    category: opportunity.category || 'Vêtement',
+    buy: String(opportunity.buy_price_max ?? 0),
+    sell: String(opportunity.resale_price_low ?? 0),
+    minSell: String(opportunity.resale_price_low ?? 0),
+    status: 'À acheter'
+  }));
+  setEditingProductId(null);
+  setTab('Nouvel article');
+}} />}
 
 {tab === 'Notifications' && <>
   <PageHeader type="Analyse" title="Notifications" />
