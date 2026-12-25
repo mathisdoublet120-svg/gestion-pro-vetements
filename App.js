@@ -1061,7 +1061,7 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
     const now = new Date();
     const recordedMonths = [...sales, ...purchases]
       .map(item => String(item.date || today()).slice(0, 7))
-      .filter(key => /^\\d{4}-\\d{2}$/.test(key))
+      .filter(key => /^\d{4}-\d{2}$/.test(key))
       .sort();
     const firstMonth = recordedMonths[0] || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const [firstYear, firstMonthNumber] = firstMonth.split('-').map(Number);
@@ -1128,10 +1128,10 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   const inAnalysisPeriod = date => {
     const value = String(date || '');
     if (period === 'Mensuel') {
-      return /^\\d{4}-\\d{2}/.test(selectedAnalysisMonth) && value.slice(0, 7) === selectedAnalysisMonth;
+      return /^\d{4}-\d{2}/.test(selectedAnalysisMonth) && value.slice(0, 7) === selectedAnalysisMonth;
     }
     const yearKey = value.slice(0, 4);
-    return /^\\d{4}$/.test(yearKey) && yearKey <= analysisCurrentYear;
+    return /^\d{4}$/.test(yearKey) && yearKey <= analysisCurrentYear;
   };
   const analysisSales = sales.filter(s => inAnalysisPeriod(s.date));
   const analysisPurchases = purchases.filter(p => inAnalysisPeriod(p.date));
@@ -2691,7 +2691,7 @@ const salesGroups = useMemo(() => {
     </View>}
     <View style={styles.inlineButtons}>
       <TouchableOpacity onPress={() => {
-        const match = /^(\\d{4})-(\\d{2})$/.exec(selectedAnalysisMonth);
+        const match = /^(\d{4})-(\d{2})$/.exec(selectedAnalysisMonth);
         if (!match) return Alert.alert('Mois invalide');
         const d = new Date(Number(match[1]), Number(match[2]) - 2, 1);
         setSelectedAnalysisMonth(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
@@ -2702,7 +2702,7 @@ const salesGroups = useMemo(() => {
         <Text style={styles.actionText}>Mois actuel</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => {
-        const match = /^(\\d{4})-(\\d{2})$/.exec(selectedAnalysisMonth);
+        const match = /^(\d{4})-(\d{2})$/.exec(selectedAnalysisMonth);
         if (!match) return Alert.alert('Mois invalide');
         const d = new Date(Number(match[1]), Number(match[2]), 1);
         setSelectedAnalysisMonth(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
@@ -2712,7 +2712,7 @@ const salesGroups = useMemo(() => {
     </View>
     <Text style={styles.rowDetail}>Le mois choisi pilote les chiffres de l’analyse et la liste des ventes lorsque l’affichage est « Par mois ».</Text>
     <Button title="＋ Ajouter une vente à ce mois" onPress={() => {
-      if (!/^(\\d{4})-(0[1-9]|1[0-2])$/.test(selectedAnalysisMonth)) {
+      if (!/^(\d{4})-(0[1-9]|1[0-2])$/.test(selectedAnalysisMonth)) {
         return Alert.alert('Format invalide', 'Saisis un mois au format AAAA-MM.');
       }
       const monthStart = selectedAnalysisMonth + '-01';
