@@ -1153,6 +1153,25 @@ const salesGroups = useMemo(() => {
     });
   };
 
+  const addProductPhoto = async () => {
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({ type: ['image/jpeg', 'image/png', 'image/webp'], copyToCacheDirectory: true });
+      if (picked.canceled || !picked.assets?.[0]?.uri) return;
+      const asset = picked.assets[0];
+      if (asset.size && asset.size > 8 * 1024 * 1024) return Alert.alert('Photo trop volumineuse', 'Choisis une image de 8 Mo maximum.');
+      let photoUri = asset.uri;
+      if (FileSystem.documentDirectory && FileSystem.copyAsync) {
+        const extension = (asset.name || 'photo.jpg').split('.').pop().replace(/[^a-z0-9]/gi, '') || 'jpg';
+        const destination = FileSystem.documentDirectory + 'resale-' + uid() + '.' + extension;
+        await FileSystem.copyAsync({ from: asset.uri, to: destination });
+        photoUri = destination;
+      }
+      setProductForm(old => ({ ...old, photos: [...(Array.isArray(old.photos) ? old.photos : []), photoUri] }));
+    } catch (error) {
+      Alert.alert('Photo indisponible', error?.message || 'Impossible d’ajouter cette photo.');
+    }
+  };
+
   const addProduct = () => {
     if (!productForm.name.trim() || val(productForm.qty) <= 0 ||
         val(productForm.buy) < 0 || val(productForm.sell) < 0) {
@@ -2120,6 +2139,14 @@ const salesGroups = useMemo(() => {
             {editingProductId ? 'Modifier un article' : 'Nouvel article'}
           </Text>
           <Panel title="FICHE DU VÊTEMENT">
+            <Text style={styles.label}>Photos de l’article</Text>
+            <Button title="＋ Ajouter une photo" secondary onPress={addProductPhoto} />
+            {!!productForm.photos?.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 10 }}>
+              {productForm.photos.map((uri, index) => <View key={uri + index} style={{ width: 92 }}>
+                <Image source={{ uri }} style={{ width: 92, height: 92, borderRadius: 10, backgroundColor: '#080808' }} resizeMode="cover" />
+                <TouchableOpacity onPress={() => setPF('photos', productForm.photos.filter((_, i) => i !== index))}><Text style={styles.deleteText}>Retirer</Text></TouchableOpacity>
+              </View>)}
+            </View>}
             <Field label="Nom du vêtement" value={productForm.name} onChange={v => setPF('name', v)} />
             <Field label="Marque" value={productForm.brand} onChange={v => setPF('brand', v)} />
             <Field label="Catégorie" value={productForm.category} onChange={v => setPF('category', v)} />
