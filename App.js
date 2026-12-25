@@ -2201,88 +2201,23 @@ const salesGroups = useMemo(() => {
     </Panel>
   </View>
 
-  <Panel title="DÉPENSES" compact tight>
-    <Row
-      title="Dépenses (Achats)"
-      amount={purchasesTotal}
-      onPress={() => setTab('Achats')}
-      compact
-    />
-  </Panel>
-
   <View style={{ marginTop: 8 }}>
-  <Panel title="ÉVOLUTION DU CHIFFRE D’AFFAIRES" compact>
-    <DashboardLineChart items={monthlyData} />
-    <View style={styles.chartLegendLine}>
-      <Text style={styles.chartLegendDot}>●</Text>
-      <Text style={styles.legendText}>Chiffre d’affaires</Text>
-    </View>
-  </Panel>
-  </View>
-
-  <View style={{ marginTop: 8 }}>
-  <Panel title="PATRIMOINE COMMERCIAL" compact>
-    <Row
-      title="Valeur du stock restant"
-      detail={`${products.length} références`}
-      amount={stockValue}
-    />
-    <Row title="Articles en stock" amount={stockQty} />
-    <Row title="Articles vendus" amount={soldQty} />
-    <Row title="Achats fournisseurs" amount={purchasesTotal} />
-    <Row title="Dépenses supplémentaires" amount={otherExpenses} />
-  </Panel>
-  </View>
-
-  <View style={{ marginTop: 8 }}>
-  <Panel title="PILOTAGE DU STOCK" compact>
-    <Row title="Capital immobilisé" detail="Coût d’acquisition du stock encore disponible" amount={stockValue} onPress={() => setTab('Stock')} />
-    <Row title="Stock dormant · 30 jours et plus" detail="Articles encore disponibles sans écoulement" amount={dormantProducts.length} onPress={() => { setStockFilter('Dormant'); setTab('Stock'); }} color={dormantProducts.length ? RED : GREEN} />
-    <Row title="Articles à traiter / publier" detail="Articles qui ne sont pas encore en vente" amount={toPublishProducts.length} onPress={() => { setStockFilter('À publier'); setTab('Stock'); }} />
-    <Row title="Prix moyen de vente" detail="Basé sur les ventes réellement enregistrées" amount={averageSalePrice} onPress={() => setTab('Ventes')} />
-    <Row title="Marge nette moyenne" detail="Après coûts d’achat et frais de vente enregistrés" amount={averageMarginRate.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} color={averageMarginRate >= 0 ? GREEN : RED} />
-    <Row title="Taux de rotation du stock" detail="Part des unités vendues parmi les unités vendues + disponibles" amount={stockRotation.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} />
-  </Panel>
-  </View>
-
-  <View style={{ marginTop: 8 }}>
-  <Panel title="ACTIONS PRIORITAIRES" compact>
-    {toPublishProducts.length ? toPublishProducts.slice(0, 5).map(product => (
-      <Row key={product.id} title={product.name || 'Article sans nom'} detail={product.status || 'Acheté'} amount="À traiter" onPress={() => startEditProduct(product)} />
-    )) : <Text style={styles.empty}>Aucun article en attente de préparation ou de publication.</Text>}
-    {dormantProducts.slice(0, 3).map(product => (
-      <Row key={'dormant-' + product.id} title={'Stock dormant : ' + (product.name || 'Article')} detail="En stock depuis au moins 30 jours" amount="À relancer" onPress={() => startEditProduct(product)} color={RED} />
-    ))}
-  </Panel>
-  </View>
-
-  <View style={{ marginTop: 8 }}>
-  <Panel title="TOP 3 DES ARTICLES LES PLUS PERFORMANTS" compact>
-    {topProducts.length ? topProducts.map((item, index) => (
-      <View key={item.id} style={styles.itemCard}>
-        <Row title={`${index + 1}. ${item.name}`}
-          detail={`${item.units} article(s) vendu(s) · Marge ${euro(item.margin)}`}
-          amount={euro(item.averagePrice)} />
-        <Text style={styles.hint}>
-          Prix moyen vendu · En ligne en moyenne : {item.averageDays === null ? 'indisponible' : `${item.averageDays} jour(s)`}
-        </Text>
+    <Panel title="ACCÈS RAPIDES" compact tight>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 7 }}>
+        {[
+          ['Stock', '📦'],
+          ['Achats', '＋'],
+          ['Ventes', '↗'],
+          ['Analyse', '▥']
+        ].map(([label, symbol]) => (
+          <TouchableOpacity key={label} onPress={() => setTab(label)} activeOpacity={0.8}
+            style={{ flex: 1, minHeight: 62, borderRadius: 11, borderWidth: 1, borderColor: '#594727', backgroundColor: '#100F0D', alignItems: 'center', justifyContent: 'center', paddingVertical: 8 }}>
+            <Text style={{ color: GOLD, fontSize: 18, fontWeight: '900' }}>{symbol}</Text>
+            <Text style={{ color: '#E8DDC7', fontSize: 10, fontWeight: '800', marginTop: 4 }}>{label}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
-    )) : <Text style={styles.empty}>Les trois meilleurs articles apparaîtront après tes premières ventes.</Text>}
-  </Panel>
-  </View>
-
-  <View style={{ marginTop: 8 }}>
-  <Panel title="MEILLEURE PLATEFORME" compact>
-    {platformStats.length
-      ? <Row
-          title={platformStats[0].name}
-          detail={`${platformStats[0].transactions} transaction(s)`}
-          amount={platformStats[0].revenue}
-        />
-      : <Text style={styles.empty}>
-          Aucune vente enregistrée.
-        </Text>}
-  </Panel>
+    </Panel>
   </View>
 </>}
 
