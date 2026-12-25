@@ -123,7 +123,7 @@ function Field({ label, value, onChange, keyboardType = 'default', placeholder, 
 function Panel({ title, children, compact = false, tight = false }) {
   return (
     <View style={[styles.panel, compact && styles.dashboardPanel, tight && styles.expensesPanel]}>
-      <Text style={styles.panelTitle}>{title}</Text>
+      <Text style={[styles.panelTitle, compact && styles.dashboardPanelTitle]}>{title}</Text>
       {children}
     </View>
   );
@@ -2355,10 +2355,10 @@ const salesGroups = useMemo(() => {
       <Text style={{ color: '#A99F8D', fontSize: 9, marginBottom: 7 }}>Conseils IA sur l’achat-revente, Vinted, la vente et la rentabilité. Coche chaque conseil une fois réalisé : il sera archivé.</Text>
       <Text style={{ color: GOLD, fontSize: 9, marginBottom: 7 }}>{coachStatus}</Text>
       {dailySalesAdvice.length ? dailySalesAdvice.slice(0, 14).map((advice, index) => (
-        <View key={advice.id || String(index) + advice.title} style={{ paddingVertical: 9, paddingHorizontal: 9, marginBottom: 6, borderRadius: 10, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: index === 0 ? GOLD : GREEN }}>
+        <View key={advice.id || String(index) + advice.title} style={{ paddingVertical: 5, paddingHorizontal: 8, marginBottom: 4, borderRadius: 10, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: index === 0 ? GOLD : GREEN }}>
           <Text style={{ color: GOLD_LIGHT, fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>{advice.category || 'BUSINESS'} · CONSEIL {index + 1}</Text>
-          <Text style={{ color: '#F5F0E7', fontSize: 11, fontWeight: '900', marginTop: 4 }}>{advice.title}</Text>
-          <Text style={{ color: '#B9AD98', fontSize: 9, lineHeight: 14, marginTop: 4 }}>{advice.detail}</Text>
+          <Text style={{ color: '#F5F0E7', fontSize: 10, fontWeight: '900', marginTop: 2 }}>{advice.title}</Text>
+          <Text numberOfLines={2} style={{ color: '#B9AD98', fontSize: 8, lineHeight: 11, marginTop: 2 }}>{advice.detail}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 7 }}>
             <TouchableOpacity onPress={() => setTab(advice.action === 'Voir les analyses' ? 'Analyse' : advice.action === 'Voir les ventes' ? 'Ventes' : advice.action === 'Voir les achats' ? 'Achats' : 'Stock')} activeOpacity={0.8}>
               <Text style={styles.actionText}>{advice.action || 'Ouvrir'} ›</Text>
@@ -2381,7 +2381,7 @@ const salesGroups = useMemo(() => {
         const statusRank = x => ({ 'À faire': 0, 'En cours': 1, 'Fait': 2 }[x.status || (x.done ? 'Fait' : 'À faire')] ?? 0);
         const priorityRank = x => ({ Urgente: 0, Haute: 1, Normale: 2, Basse: 3 }[x.priority || 'Normale'] ?? 2);
         return statusRank(a)-statusRank(b) || priorityRank(a)-priorityRank(b) || String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
-      }).slice(0,4).map(task => {
+      }).slice(0,2).map(task => {
         const status = task.status || (task.done ? 'Fait' : 'À faire');
         const priorityColor = task.priority === 'Urgente' ? RED : task.priority === 'Haute' ? '#F0B35B' : task.priority === 'Basse' ? '#9A9A9A' : GOLD;
         return <View key={task.id} style={{ paddingVertical: 7, paddingHorizontal: 9, marginBottom: 5, borderRadius: 11, backgroundColor: '#12110E', borderWidth: 1, borderColor: '#514127', borderLeftWidth: 3, borderLeftColor: priorityColor }}>
@@ -3344,6 +3344,9 @@ pageTitle: {
   dashboardPanel: {
   padding: 13,
   marginBottom: 8,
+},
+  dashboardPanelTitle: {
+  marginBottom: 7,
 },
   expensesPanel: {
   paddingVertical: 4,
