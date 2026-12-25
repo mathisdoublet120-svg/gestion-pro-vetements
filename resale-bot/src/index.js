@@ -6,7 +6,8 @@ const {
   DISCORD_TOKEN,
   SUPABASE_URL,
   SUPABASE_SERVICE_ROLE_KEY,
-  SUPABASE_USER_ID
+  SUPABASE_USER_ID,
+  DISCORD_ALERT_CHANNEL_ID
 } = process.env;
 
 if (!DISCORD_TOKEN) throw new Error("DISCORD_TOKEN est manquant.");
@@ -14,6 +15,9 @@ if (!DISCORD_TOKEN) throw new Error("DISCORD_TOKEN est manquant.");
 const supabaseUrl = String(SUPABASE_URL || "").trim().replace(/\/+$/, "");
 const supabaseKey = String(SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const supabaseConfigured = Boolean(supabaseUrl && supabaseKey && SUPABASE_USER_ID);
+const alertChannelId = String(DISCORD_ALERT_CHANNEL_ID || "").trim();
+const ingestSecret = String(process.env.INGEST_SECRET || "").trim();
+const ingestPort = Number(process.env.INGEST_PORT || process.env.PORT || 3000);
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
@@ -109,6 +113,11 @@ function currentParisMonth() {
 
 function cleanLabel(value) {
   return String(value || "").trim().replace(/\s+/g, " ");
+}
+
+function quantity(item) {
+  const value = Number(item?.qty);
+  return Number.isFinite(value) && value > 0 ? value : 1;
 }
 
 function summarizeLearning(payload) {
@@ -246,6 +255,36 @@ async function saveOpportunity(opportunity) {
     throw new Error(`Supabase HTTP ${response.status}: ${details.slice(0, 250)}`);
   }
   return { duplicate: false };
+}
+
+async function notifyOpportunity(opportunity) {
+  if (!alertChannelId || !client.isReady()) return { sent: false, reason: "Canal d'alerte non configuré ou bot indisponible." };
+  try {
+    const channel = await client.channels.fetch(alertChannelId);
+    if (!channel || !channel.isTextBased() || typeof channel.send !== "function") {
+      return { sent: false, reason: "Canal Discord introuvable ou non textuel." };
+    }
+    const embed = new EmbedBuilder()
+      .setColor(opportunity.profit >= 15 ? 0x42c98a : 0xd6b36a)
+      .setTitle("Nouvelle opportunité détectée")
+      .setDescription(`**${String(opportunity.title || "Article").slice(0, 180)}**`)
+      .addFields(
+        { name: "Plateforme", value: String(opportunity.platform || "Non précisée"), inline: true },
+        { name: "Prix d'achat", value: money(opportunity.purchase_price), inline: true },
+        { name: "Bénéfice estimé", value: money(opportunity.profit), inline: true },
+        { name: "Score", value: `${Number(opportunity.score || 0)}/100`, inline: true },
+        { name: "Décision", value: String(opportunity.recommendation || "À analyser").slice(0, 80), inline: true }
+      )
+      .setTimestamp(new Date());
+    if (opportunity.listing_url && /^https?:\/\//i.test(opportunity.listing_url)) {
+      embed.addFields({ name: "Annonce", value: `[Ouvrir l'annonce](<${opportunity.listing_url}>)` });
+    }
+    await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+    return { sent: true };
+  } catch (error) {
+    console.error("Notification Discord impossible :", error);
+    return { sent: false, reason: String(error.message || "Erreur Discord").slice(0, 180) };
+  }
 }
 
 client.once(Events.ClientReady, readyClient => {
@@ -419,8 +458,32 @@ client.on(Events.InteractionCreate, async interaction => {
       );
     }
 
+    if (interaction.commandName === "diagnostic") {
+      await interaction.deferReply({ ephemeral: true });
+      let databaseStatus = "🔴 Non configurée";
+      if (supabaseConfigured) {
+        try {
+          await readWorkspace();
+          databaseStatus = "🟢 Connectée — espace utilisateur accessible";
+        } catch (error) {
+          databaseStatus = `🔴 Échec de lecture — ${String(error.message || "Erreur").slice(0, 140)}`;
+        }
+      }
+      const embed = new EmbedBuilder()
+        .setColor(databaseStatus.startsWith("🟢") ? 0x42c98a : 0xe47777)
+        .setTitle("Diagnostic Resale Bot Pro")
+        .addFields(
+          { name: "Passerelle Discord", value: client.isReady() ? `🟢 En ligne · ${client.ws.ping} ms` : "🔴 Hors ligne", inline: true },
+          { name: "Base Resale Studio", value: databaseStatus, inline: false },
+          { name: "Alertes Discord", value: alertChannelId ? "🟢 Canal configuré" : "🟠 DISCORD_ALERT_CHANNEL_ID manquant", inline: false },
+          { name: "Réception d'annonces", value: ingestSecret.length >= 24 ? "🟢 Webhook authentifié activable" : "🟠 INGEST_SECRET à configurer (24 caractères minimum)", inline: false }
+        )
+        .setFooter({ text: "Ce diagnostic vérifie les accès techniques ; il ne collecte pas automatiquement les annonces." });
+      return interaction.editReply({ embeds: [embed] });
+    }
+
     if (interaction.commandName === "ping") {
-      return interaction.reply({ content: "🟢 Resale Bot Pro est opérationnel.", ephemeral: true });
+      return interaction.reply({ content: `🟢 Resale Bot Pro répond. Latence Discord : ${client.ws.ping} ms.`, ephemeral: true });
     }
 
     if (interaction.commandName === "marge") {
@@ -468,7 +531,7 @@ client.on(Events.InteractionCreate, async interaction => {
       const monthSales = sales.filter(item => String(item.date || "").slice(0, 7) === currentMonth);
       const monthPurchases = purchases.filter(item => String(item.date || "").slice(0, 7) === currentMonth);
       const revenue = monthSales.reduce((sum, item) =>
-        sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+        sum + Number(item.price || 0) * quantity(item), 0);
       const spent = monthPurchases.reduce((sum, item) =>
         sum + Number(item.total ?? (Number(item.cost || 0) * Number(item.qty || 0))), 0);
       const remainingRevenue = Math.max(0, montant - revenue);
@@ -597,11 +660,11 @@ client.on(Events.InteractionCreate, async interaction => {
         return interaction.editReply({ embeds: [embed] });
       }
 
-      const month = new Date().toISOString().slice(0, 7);
+      const month = currentParisMonth();
       const monthSales = sales.filter(item => String(item.date || "").slice(0, 7) === month);
-      const revenue = monthSales.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+      const revenue = monthSales.reduce((sum, item) => sum + Number(item.price || 0) * quantity(item), 0);
       const profit = monthSales.reduce((sum, item) =>
-        sum + ((Number(item.price || 0) - Number(item.cost || 0)) * Number(item.qty || 0)) - Number(item.fees || 0), 0);
+        sum + ((Number(item.price || 0) - Number(item.cost || 0)) * quantity(item)) - Number(item.fees || 0), 0);
       const expenses = (payload.expenses || [])
         .filter(item => String(item.date || "").slice(0, 7) === month)
         .reduce((sum, item) => sum + Number(item.amount || 0), 0);
@@ -639,8 +702,6 @@ else console.log("Supabase non configuré : le bot reste disponible en mode comm
 // Le fournisseur doit envoyer ce secret dans l'en-tête x-ingest-secret.
 import { createServer } from "node:http";
 
-const INGEST_SECRET = String(process.env.INGEST_SECRET || "").trim();
-const INGEST_PORT = Number(process.env.INGEST_PORT || process.env.PORT || 3000);
 const MAX_WEBHOOK_BYTES = 256 * 1024;
 
 function normalizeIncomingListing(input, remainingBudget = 300) {
@@ -663,15 +724,26 @@ function normalizeIncomingListing(input, remainingBudget = 300) {
 }
 
 function startIngestionServer() {
-  if (!INGEST_SECRET || INGEST_SECRET.length < 24) { console.warn("Passerelle annonces désactivée : configure INGEST_SECRET (24 caractères minimum)."); return; }
   const server = createServer(async (req, res) => {
     const send = (status, data) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(JSON.stringify(data)); };
-    if (req.method === "GET" && req.url === "/health") return send(200, { ok: true, service: "Resale Bot Pro ingestion", ready: true });
+    if (req.method === "GET" && req.url === "/health") {
+      const ready = client.isReady();
+      return send(ready ? 200 : 503, {
+        ok: ready,
+        service: "Resale Bot Pro",
+        discord: ready ? "online" : "offline",
+        supabaseConfigured,
+        alertChannelConfigured: Boolean(alertChannelId),
+        webhookConfigured: ingestSecret.length >= 24
+      });
+    }
     if (req.method !== "POST" || req.url !== "/webhook/announcements") return send(404, { ok: false, error: "Route introuvable." });
-    if (req.headers["x-ingest-secret"] !== INGEST_SECRET) return send(401, { ok: false, error: "Authentification invalide." });
+    if (ingestSecret.length < 24) return send(503, { ok: false, error: "Passerelle non configurée." });
+    if (req.headers["x-ingest-secret"] !== ingestSecret) return send(401, { ok: false, error: "Authentification invalide." });
     try {
       let raw = ""; let bytes = 0;
       for await (const chunk of req) { bytes += chunk.length; if (bytes > MAX_WEBHOOK_BYTES) { send(413, { ok: false, error: "Charge utile trop volumineuse." }); req.destroy(); return; } raw += chunk.toString("utf8"); }
+      if (!supabaseConfigured) throw new Error("Synchronisation Supabase non configurée.");
       const remainingBudget = await getMonthlyBudgetRemaining();
       const listing = normalizeIncomingListing(JSON.parse(raw), remainingBudget);
       const profiles = await listSearchProfiles();
@@ -681,18 +753,25 @@ function startIngestionServer() {
         listing.recommendation = `${listing.recommendation} · ${labels}`.slice(0, 80);
       }
       const result = await saveOpportunity(listing);
-      return send(result.duplicate ? 200 : 201, { ok: true, duplicate: result.duplicate, message: result.duplicate ? "Annonce déjà enregistrée." : "Annonce ajoutée aux opportunités." });
+      const alert = result.duplicate ? { sent: false, reason: "Doublon ignoré." } : await notifyOpportunity(listing);
+      return send(result.duplicate ? 200 : 201, {
+        ok: true,
+        duplicate: result.duplicate,
+        alertSent: alert.sent,
+        message: result.duplicate ? "Annonce déjà enregistrée." : "Annonce ajoutée aux opportunités."
+      });
     } catch (error) { console.error("Réception annonce impossible :", error); return send(400, { ok: false, error: String(error.message || "Données invalides").slice(0, 250) }); }
   });
-  server.listen(INGEST_PORT, "0.0.0.0", async () => {
-    console.log("Passerelle annonces prête sur le port " + INGEST_PORT + " (/webhook/announcements).");
+  server.listen(ingestPort, "0.0.0.0", async () => {
+    console.log("Serveur HTTP Resale Bot Pro prêt sur le port " + ingestPort + " (/health).");
+    if (ingestSecret.length < 24) console.warn("Réception d'annonces désactivée : configure INGEST_SECRET (24 caractères minimum).");
     if (!process.env.NGROK_AUTHTOKEN) {
       console.warn("Tunnel HTTPS non démarré : configure NGROK_AUTHTOKEN dans les variables Wispbyte.");
       return;
     }
     try {
       const tunnel = await ngrok.forward({
-        addr: "127.0.0.1:" + INGEST_PORT,
+        addr: "127.0.0.1:" + ingestPort,
         authtoken_from_env: true
       });
       console.log("Passerelle HTTPS sécurisée : " + tunnel.url() + "/webhook/announcements");
