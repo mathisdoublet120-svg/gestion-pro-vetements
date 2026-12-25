@@ -2056,8 +2056,8 @@ const salesGroups = useMemo(() => {
   <View style={{ marginTop: 8 }}>
   <Panel title="PILOTAGE DU STOCK" compact>
     <Row title="Capital immobilisé" detail="Coût d’acquisition du stock encore disponible" amount={stockValue} onPress={() => setTab('Stock')} />
-    <Row title="Stock dormant · 30 jours et plus" detail="Articles encore disponibles sans écoulement" amount={dormantProducts.length} onPress={() => setTab('Stock')} color={dormantProducts.length ? RED : GREEN} />
-    <Row title="Articles à traiter / publier" detail="Articles qui ne sont pas encore en vente" amount={toPublishProducts.length} onPress={() => setTab('Stock')} />
+    <Row title="Stock dormant · 30 jours et plus" detail="Articles encore disponibles sans écoulement" amount={dormantProducts.length} onPress={() => { setStockFilter('Dormant'); setTab('Stock'); }} color={dormantProducts.length ? RED : GREEN} />
+    <Row title="Articles à traiter / publier" detail="Articles qui ne sont pas encore en vente" amount={toPublishProducts.length} onPress={() => { setStockFilter('À publier'); setTab('Stock'); }} />
     <Row title="Prix moyen de vente" detail="Basé sur les ventes réellement enregistrées" amount={averageSalePrice} onPress={() => setTab('Ventes')} />
     <Row title="Marge nette moyenne" detail="Après coûts d’achat et frais de vente enregistrés" amount={averageMarginRate.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} color={averageMarginRate >= 0 ? GREEN : RED} />
     <Row title="Taux de rotation du stock" detail="Part des unités vendues parmi les unités vendues + disponibles" amount={stockRotation.toFixed(1) + ' %'} onPress={() => setTab('Analyse')} />
