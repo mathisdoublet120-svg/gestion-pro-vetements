@@ -357,6 +357,7 @@ const [showPeriodMenu, setShowPeriodMenu] = useState(false);
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState('Tous');
   const [period, setPeriod] = useState('Mensuel');
+  const [selectedAnalysisMonth, setSelectedAnalysisMonth] = useState(today().slice(0, 7));
   const [salesPlatform, setSalesPlatform] = useState('Toutes');
 const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const [productForm, setProductForm] = useState({
@@ -1072,15 +1073,14 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
 
   const chartData = period === 'Mensuel' ? monthlyData : yearlyData;
 
-  // L'analyse couvre tout l'historique enregistré jusqu'au mois / à l'année en cours.
+  // En mode Mensuel, les indicateurs détaillent le mois choisi.
+  // Le graphique conserve tout l'historique mensuel ; en Annuel, les indicateurs couvrent toutes les années.
   const analysisNow = new Date();
-  const analysisCurrentMonthKey = `${analysisNow.getFullYear()}-${String(analysisNow.getMonth() + 1).padStart(2, '0')}`;
   const analysisCurrentYear = String(analysisNow.getFullYear());
   const inAnalysisPeriod = date => {
     const value = String(date || '');
     if (period === 'Mensuel') {
-      const monthKey = value.slice(0, 7);
-      return /^\\d{4}-\\d{2}$/.test(monthKey) && monthKey <= analysisCurrentMonthKey;
+      return /^\\d{4}-\\d{2}/.test(selectedAnalysisMonth) && value.slice(0, 7) === selectedAnalysisMonth;
     }
     const yearKey = value.slice(0, 4);
     return /^\\d{4}$/.test(yearKey) && yearKey <= analysisCurrentYear;
@@ -2604,6 +2604,16 @@ const salesGroups = useMemo(() => {
     options={['Mensuel', 'Annuel']}
     onChange={setPeriod}
   />
+
+  {period === 'Mensuel' && <Panel title="CONSULTER UN MOIS PRÉCIS">
+    <Field
+      label="Mois à afficher (format AAAA-MM)"
+      value={selectedAnalysisMonth}
+      onChange={setSelectedAnalysisMonth}
+      placeholder="2026-01"
+    />
+    <Text style={styles.rowDetail}>Exemple : 2026-03 pour consulter mars 2026. Les indicateurs ci-dessous se recalculent pour ce mois uniquement.</Text>
+  </Panel>}
 
   <View style={styles.statGrid}>
     <Stat label="Chiffre d'affaires" value={euro(analysisRevenue)} />
