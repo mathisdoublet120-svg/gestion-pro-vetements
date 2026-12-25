@@ -1351,7 +1351,9 @@ const salesGroups = useMemo(() => {
       date: today(),
       listedAt: today(),
       platform: 'Vinted',
-      customer: ''
+      customer: '',
+      shippingStatus: 'À préparer',
+      trackingNumber: ''
     });
     setTab('Ventes');
     Alert.alert('Vente enregistrée', 'Le stock a été actualisé.');
@@ -2245,7 +2247,8 @@ const salesGroups = useMemo(() => {
     setEditingSaleId(null);
     setSaleForm({
       productId: '', qty: '1', price: '', fees: '0',
-      date: today(), listedAt: today(), platform: 'Vinted', customer: ''
+      date: today(), listedAt: today(), platform: 'Vinted', customer: '',
+      shippingStatus: 'À préparer', trackingNumber: ''
     });
     setTab('Nouvelle vente');
   }} />
