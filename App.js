@@ -2617,6 +2617,24 @@ const salesGroups = useMemo(() => {
     )) : <Text style={styles.empty}>Aucune vente enregistrée.</Text>}
   </Panel>
 
+  <Panel title="PATRIMOINE COMMERCIAL & STOCK">
+    <Row title="Valeur d’achat du stock disponible" amount={stockValue} color={GREEN} />
+    <Row title="Articles en stock" amount={stockQty} />
+    <Row title="Articles à publier" amount={toPublishProducts.length} />
+    <Row title="Articles en stock dormant (30 jours et +)" amount={dormantProducts.length} color={dormantProducts.length ? GOLD : GREEN} />
+    <Row title="Rotation du stock" amount={stockRotation.toFixed(1) + ' %'} />
+    <Text style={styles.rowDetail}>La valeur du stock correspond au coût d’achat des quantités encore disponibles. La rotation compare les quantités vendues aux quantités vendues et encore en stock.</Text>
+  </Panel>
+
+  <Panel title="TOP 3 DES ARTICLES LES PLUS PERFORMANTS">
+    {topProducts.length ? topProducts.map((item, index) => (
+      <View key={item.id} style={styles.itemCard}>
+        <Row title={(index + 1) + '. ' + item.name} detail={item.units + ' vendu(s) · prix moyen ' + euro(item.averagePrice) + (item.averageDays !== null ? ' · délai moyen ' + item.averageDays + ' j' : '')} amount={euro(item.margin)} color={GREEN} />
+        <Text style={styles.rowDetail}>Marge estimée cumulée : {euro(item.margin)} · Chiffre d’affaires : {euro(item.revenue)}</Text>
+      </View>
+    )) : <Text style={styles.empty}>Le classement apparaîtra après tes premières ventes enregistrées.</Text>}
+  </Panel>
+
   <Panel title="FRAIS SUPPLÉMENTAIRES">
     <Field
       label="Libellé"
