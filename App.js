@@ -2197,7 +2197,7 @@ const salesGroups = useMemo(() => {
               <View key={p.id} style={styles.itemCard}>
                 {!!p.photos?.[0] && <Image source={{ uri: p.photos[0] }} style={{ width: '100%', height: 150, borderRadius: 12, marginBottom: 8, backgroundColor: '#080808' }} resizeMode="cover" />}
                 <Row
-                  title={`${p.name}${p.brand ? ' · ' + p.brand : ''}`
+                  title={`${p.name}${p.brand ? ' · ' + p.brand : ''}`}
                   detail={`${p.category || 'Vêtement'} · Taille ${p.size || '—'} · ${p.color || '—'} · Stock : ${p.qty} · ${p.status || 'Acheté'} · ${p.condition || 'État non précisé'}`}
                   amount={val(p.qty) * val(p.buy)}
                 />
