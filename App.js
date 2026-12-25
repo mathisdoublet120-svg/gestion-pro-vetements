@@ -13,6 +13,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgGradient, Stop, G, Circle } from 'react-native-svg';
 import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from './src/supabase';
 import NicheFinder from './src/NicheFinder';
+
+// Build variant: studio (management), intelligence (niche research), bot (Discord/AI control).
+const APP_VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT || 'studio';
+const APP_TITLE = APP_VARIANT === 'intelligence' ? 'RESALE INTELLIGENCE' : APP_VARIANT === 'bot' ? 'RESALE BOT PRO' : 'RESALE STUDIO';
 const STORE = 'gestion-pro-vetements-v4';
 const GOLD = '#D6B36A';
 const GOLD_LIGHT = '#F0D9A2';
@@ -474,7 +478,7 @@ export default function App() {
   const [opportunities, setOpportunities] = useState([]);
   const [opportunitiesStatus, setOpportunitiesStatus] = useState('Ouvre cet onglet pour charger les opportunités.');
   const [coachStatus, setCoachStatus] = useState('Préparation du coach IA…');
-  const [tab, setTab] = useState('Accueil');
+  const [tab, setTab] = useState(APP_VARIANT === 'intelligence' ? 'Niches' : APP_VARIANT === 'bot' ? 'Bot' : 'Accueil');
   const [navVisible, setNavVisible] = useState(true);
 
 const [selectedPeriod, setSelectedPeriod] = useState('Ce mois');
@@ -1932,20 +1936,17 @@ const salesGroups = useMemo(() => {
     }
   };
 
-  // Navigation principale volontairement limitée aux 5 espaces essentiels.
-  // Les outils secondaires sont regroupés dans l'écran Plus.
-  const nav = [
-    ['Accueil', '⌂'],
-    ['Stock', '📦'],
-    ['Achats', '🧺'],
-    ['Ventes', '🛒'],
-    ['Plus', '•••']
-  ];
+  // Chaque APK expose uniquement son espace métier principal.
+  const nav = APP_VARIANT === 'intelligence'
+    ? [['Niches', '⌕']]
+    : APP_VARIANT === 'bot'
+      ? [['Bot', '◉']]
+      : [['Accueil', '⌂'], ['Stock', '📦'], ['Achats', '🧺'], ['Ventes', '🛒'], ['Plus', '•••']];
 
   if (!loaded) {
     return (
       <SafeAreaView style={styles.root}>
-        <Text style={styles.loading}>GESTION PRO</Text>
+        <Text style={styles.loading}>{APP_TITLE}</Text>
       </SafeAreaView>
     );
   }
@@ -1969,11 +1970,6 @@ const salesGroups = useMemo(() => {
     <Row title="Historique des conseils" detail={(db.coachHistory || []).length + ' conseil(s) terminés et archivés'} onPress={() => setTab('Historique conseils')} />
     <Row title="Analyse & statistiques" detail="Chiffre d’affaires, bénéfices, marges et évolution" onPress={() => setTab('Analyse')} />
     <Row title="Notifications & tâches" detail="Alertes de stock, articles à publier et rappels" onPress={() => setTab('Notifications')} />
-  </Panel>
-
-  <Panel title="DÉVELOPPER MES ACHATS">
-    <Row title="Niche Finder" detail="Étudier une niche et repérer les opportunités" onPress={() => setTab('Niches')} />
-    <Row title="Resale Bot Pro" detail="Opportunités détectées et commandes Discord" onPress={() => setTab('Bot')} />
   </Panel>
 
   <Panel title="GESTION & OUTILS">
