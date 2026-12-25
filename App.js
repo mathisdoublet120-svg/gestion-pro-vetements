@@ -56,18 +56,18 @@ const today = () => {
 
 const NOVEMBER_2026_HISTORICAL_SALES = [
   { product: 'Carhartt blanche', brand: 'Carhartt', cost: 33.38, price: 35, date: '2026-11-01' },
-  { product: 'Manteau noir Tommy', brand: 'Tommy Hilfiger', cost: 25, price: 32, date: '2026-11-03' },
-  { product: 'Manteau beige Columbia', brand: 'Columbia', cost: 35.98, price: 50, date: '2026-11-06' },
-  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 24.89, price: 60, date: '2026-11-08' },
-  { product: 'Polaire blanche Tommy', brand: 'Tommy Hilfiger', cost: 34.65, price: 56, date: '2026-11-11' },
-  { product: 'Polaire bleu Tommy', brand: 'Tommy Hilfiger', cost: 17.65, price: 33, date: '2026-11-13' },
-  { product: 'Polaire blanche Tommy', brand: 'Tommy Hilfiger', cost: 32.55, price: 50, date: '2026-11-16' },
-  { product: 'Pull blanc Maje', brand: 'Maje', cost: 24.58, price: 62, date: '2026-11-18' },
-  { product: 'Manteau fausse fourrure The Kooples', brand: 'The Kooples', cost: 44.38, price: 49, date: '2026-11-21' },
-  { product: 'Manteau fausse fourrure Maje rouge', brand: 'Maje', cost: 35.98, price: 48, date: '2026-11-23' },
-  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 40.28, price: 70, date: '2026-11-26' },
-  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 30.23, price: 80, date: '2026-11-28' },
-  { product: 'Pull blanc col roulé Maje', brand: 'Maje', cost: 22.88, price: 50, date: '2026-11-30' }
+  { product: 'Manteau noir Tommy', brand: 'Tommy Hilfiger', cost: 25, price: 32, date: '2026-11-01' },
+  { product: 'Manteau beige Columbia', brand: 'Columbia', cost: 35.98, price: 50, date: '2026-11-01' },
+  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 24.89, price: 60, date: '2026-11-01' },
+  { product: 'Polaire blanche Tommy', brand: 'Tommy Hilfiger', cost: 34.65, price: 56, date: '2026-11-01' },
+  { product: 'Polaire bleu Tommy', brand: 'Tommy Hilfiger', cost: 17.65, price: 33, date: '2026-11-01' },
+  { product: 'Polaire blanche Tommy', brand: 'Tommy Hilfiger', cost: 32.55, price: 50, date: '2026-11-01' },
+  { product: 'Pull blanc Maje', brand: 'Maje', cost: 24.58, price: 62, date: '2026-11-01' },
+  { product: 'Manteau fausse fourrure The Kooples', brand: 'The Kooples', cost: 44.38, price: 49, date: '2026-11-01' },
+  { product: 'Manteau fausse fourrure Maje rouge', brand: 'Maje', cost: 35.98, price: 48, date: '2026-11-01' },
+  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 40.28, price: 70, date: '2026-11-01' },
+  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 30.23, price: 80, date: '2026-11-01' },
+  { product: 'Pull blanc col roulé Maje', brand: 'Maje', cost: 22.88, price: 50, date: '2026-11-01' }
 ];
 
 const applyNovember2026SalesImport = data => {
@@ -564,9 +564,19 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
         if (readError) throw readError;
 
         if (cloudRow?.payload) {
-          const cloudData = { ...EMPTY, ...cloudRow.payload };
+          // Le cloud reste la source de vérité, mais on applique aussi les imports
+          // historiques manquants au payload cloud (et pas seulement au stockage local).
+          const cloudData = applyNovember2026SalesImport({ ...EMPTY, ...cloudRow.payload });
           setDb(cloudData);
           await AsyncStorage.setItem(STORE, JSON.stringify(cloudData));
+          if ((cloudData.importedSalesBatches || []).includes('historical-sales-november-2026-v1') &&
+              !(cloudRow.payload.importedSalesBatches || []).includes('historical-sales-november-2026-v1')) {
+            syncStage = 'sauvegarde des ventes historiques de novembre 2026';
+            const { error: importWriteError } = await supabase
+              .from('workspaces')
+              .upsert({ id: user.id, payload: cloudData, updated_at: new Date().toISOString() });
+            if (importWriteError) throw importWriteError;
+          }
         } else {
           syncStage = 'écriture initiale dans workspaces';
           const { error: writeError } = await supabase
