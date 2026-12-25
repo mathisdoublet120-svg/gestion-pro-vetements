@@ -249,7 +249,8 @@ function Chart({
 
   return (
     <View style={styles.chart}>
-      <View style={styles.chartBars}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={items.length > 6} contentContainerStyle={{ minWidth: '100%' }}>
+      <View style={[styles.chartBars, { width: Math.max(items.length * 48, 280) }]}>
         {items.map((item, index) => (
           <View key={item.key || index} style={styles.chartColumn}>
             <View style={styles.chartBarArea}>
@@ -271,6 +272,7 @@ function Chart({
           </View>
         ))}
       </View>
+      </ScrollView>
       <View style={styles.legend}>
         {labels.map((label, i) => (
           <Text key={label} style={styles.legendText}>
@@ -1008,14 +1010,22 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
     });
 
     const now = new Date();
+    const recordedMonths = [...sales, ...purchases]
+      .map(item => String(item.date || today()).slice(0, 7))
+      .filter(key => /^\\d{4}-\\d{2}$/.test(key))
+      .sort();
+    const firstMonth = recordedMonths[0] || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const [firstYear, firstMonthNumber] = firstMonth.split('-').map(Number);
+    const start = new Date(firstYear, firstMonthNumber - 1, 1);
+    const count = Math.max(1, (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth() + 1);
 
-    return Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+    return Array.from({ length: count }, (_, i) => {
+      const d = new Date(start.getFullYear(), start.getMonth() + i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
       return {
         key,
-        label: d.toLocaleDateString('fr-FR', { month: 'short' }),
+        label: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }),
         ca: map[key]?.ca || 0,
         benef: map[key]?.benef || 0,
         achats: map[key]?.achats || 0
@@ -1040,9 +1050,14 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
     });
 
     const currentYear = new Date().getFullYear();
+    const recordedYears = [...sales, ...purchases]
+      .map(item => Number(String(item.date || today()).slice(0, 4)))
+      .filter(year => Number.isFinite(year) && year > 1900)
+      .sort((a, b) => a - b);
+    const firstYear = recordedYears[0] || currentYear;
 
-    return Array.from({ length: 5 }, (_, i) => {
-      const year = String(currentYear - 4 + i);
+    return Array.from({ length: Math.max(1, currentYear - firstYear + 1) }, (_, i) => {
+      const year = String(firstYear + i);
 
       return {
         key: year,
@@ -1057,23 +1072,18 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
 
   const chartData = period === 'Mensuel' ? monthlyData : yearlyData;
 
-  // Les indicateurs utilisent exactement la même fenêtre que le graphique :
-  // 6 mois glissants en mode Mensuel et 5 années en mode Annuel.
+  // L'analyse couvre tout l'historique enregistré jusqu'au mois / à l'année en cours.
   const analysisNow = new Date();
-  const analysisCurrentMonth = new Date(analysisNow.getFullYear(), analysisNow.getMonth(), 1);
-  const analysisStartMonth = new Date(analysisNow.getFullYear(), analysisNow.getMonth() - 5, 1);
-  const analysisStartMonthKey = `${analysisStartMonth.getFullYear()}-${String(analysisStartMonth.getMonth() + 1).padStart(2, '0')}`;
-  const analysisCurrentMonthKey = `${analysisCurrentMonth.getFullYear()}-${String(analysisCurrentMonth.getMonth() + 1).padStart(2, '0')}`;
-  const analysisStartYear = String(analysisNow.getFullYear() - 4);
+  const analysisCurrentMonthKey = `${analysisNow.getFullYear()}-${String(analysisNow.getMonth() + 1).padStart(2, '0')}`;
   const analysisCurrentYear = String(analysisNow.getFullYear());
   const inAnalysisPeriod = date => {
     const value = String(date || '');
     if (period === 'Mensuel') {
       const monthKey = value.slice(0, 7);
-      return monthKey >= analysisStartMonthKey && monthKey <= analysisCurrentMonthKey;
+      return /^\\d{4}-\\d{2}$/.test(monthKey) && monthKey <= analysisCurrentMonthKey;
     }
     const yearKey = value.slice(0, 4);
-    return yearKey >= analysisStartYear && yearKey <= analysisCurrentYear;
+    return /^\\d{4}$/.test(yearKey) && yearKey <= analysisCurrentYear;
   };
   const analysisSales = sales.filter(s => inAnalysisPeriod(s.date));
   const analysisPurchases = purchases.filter(p => inAnalysisPeriod(p.date));
