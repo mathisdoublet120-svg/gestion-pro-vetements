@@ -1347,10 +1347,11 @@ const salesGroups = useMemo(() => {
     const qty = val(saleForm.qty);
     const price = val(saleForm.price || p?.sell);
     const fees = val(saleForm.fees);
+    const historical = !!saleForm.historical;
 
-    if (!p || qty <= 0 || qty > p.qty) {
+    if (!p || qty <= 0 || (!historical && qty > p.qty)) {
       return Alert.alert('Stock insuffisant',
-        'Choisis un article disponible et une quantité valide.');
+        'Pour une vente actuelle, choisis un article disponible et une quantité valide.');
     }
     if (price <= 0 || fees < 0) {
       return Alert.alert('Erreur', 'Vérifie le prix et les frais.');
@@ -1369,6 +1370,7 @@ const salesGroups = useMemo(() => {
       price,
       cost: val(p.buy),
       fees,
+      historical,
       platform: saleForm.platform || 'Vinted',
       customer: saleForm.customer || '',
       shippingStatus: saleForm.shippingStatus || 'À préparer',
@@ -1378,7 +1380,7 @@ const salesGroups = useMemo(() => {
     setDb(d => ({
       ...d,
       sales: [sale, ...d.sales],
-      products: d.products.map(x =>
+      products: historical ? d.products : d.products.map(x =>
         x.id === p.id ? { ...x, qty: x.qty - qty, status: val(x.qty) - qty <= 0 ? 'Vendu' : x.status } : x
       )
     }));
@@ -1393,10 +1395,11 @@ const salesGroups = useMemo(() => {
       platform: 'Vinted',
       customer: '',
       shippingStatus: 'À préparer',
-      trackingNumber: ''
+      trackingNumber: '',
+      historical: false
     });
     setTab('Ventes');
-    Alert.alert('Vente enregistrée', 'Le stock a été actualisé.');
+    Alert.alert('Vente enregistrée', historical ? 'Vente passée ajoutée à l’historique. Le stock n’a pas été modifié.' : 'Le stock a été actualisé.');
   };
 
   const startEditSale = sale => {
@@ -1411,7 +1414,8 @@ const salesGroups = useMemo(() => {
       platform: sale.platform || 'Vinted',
       customer: sale.customer || '',
       shippingStatus: sale.shippingStatus || 'À préparer',
-      trackingNumber: sale.trackingNumber || ''
+      trackingNumber: sale.trackingNumber || '',
+      historical: !!sale.historical
     });
     setTab('Nouvelle vente');
   };
@@ -1426,7 +1430,8 @@ const salesGroups = useMemo(() => {
       date: today(),
       listedAt: today(),
       platform: 'Vinted',
-      customer: ''
+      customer: '',
+      historical: false
     });
     setTab('Ventes');
   };
@@ -1437,8 +1442,9 @@ const salesGroups = useMemo(() => {
     const qty = val(saleForm.qty);
     const price = val(saleForm.price);
     const fees = val(saleForm.fees);
+    const historical = !!saleForm.historical;
 
-    if (!old || !p || qty <= 0 || price <= 0 || fees < 0) {
+    if (!old || !p || qty <= 0 || (!historical && qty > val(p.qty) + (p.id === old.productId && !old.historical ? val(old.qty) : 0)) || price <= 0 || fees < 0) {
       return Alert.alert('Erreur', 'Vérifie les informations de la vente.');
     }
 
@@ -1460,6 +1466,7 @@ const salesGroups = useMemo(() => {
       price,
       cost: val(p.buy),
       fees,
+      historical,
       date: saleForm.date || today(),
       listedAt: saleForm.listedAt || old.listedAt || p.created || today(),
       platform: saleForm.platform,
@@ -1472,19 +1479,11 @@ const salesGroups = useMemo(() => {
       ...d,
       sales: d.sales.map(s => s.id === old.id ? updated : s),
       products: d.products.map(item => {
-        if (item.id === old.productId && item.id === p.id) {
-          const nextQty = Math.max(0, val(item.qty) + val(old.qty) - qty);
-          return { ...item, qty: nextQty, status: nextQty <= 0 ? 'Vendu' : (item.status === 'Vendu' ? 'En stock' : item.status) };
-        }
-        if (item.id === old.productId) {
-          const nextQty = val(item.qty) + val(old.qty);
-          return { ...item, qty: nextQty, status: nextQty > 0 && item.status === 'Vendu' ? 'En stock' : item.status };
-        }
-        if (item.id === p.id) {
-          const nextQty = Math.max(0, val(item.qty) - qty);
-          return { ...item, qty: nextQty, status: nextQty <= 0 ? 'Vendu' : item.status };
-        }
-        return item;
+        const restored = item.id === old.productId && !old.historical ? val(old.qty) : 0;
+        const deducted = item.id === p.id && !historical ? qty : 0;
+        if (!restored && !deducted) return item;
+        const nextQty = Math.max(0, val(item.qty) + restored - deducted);
+        return { ...item, qty: nextQty, status: nextQty <= 0 ? 'Vendu' : (item.status === 'Vendu' ? 'En stock' : item.status) };
       })
     }));
 
@@ -1503,7 +1502,7 @@ const salesGroups = useMemo(() => {
           ...d,
           sales: d.sales.filter(s => s.id !== sale.id),
           products: d.products.map(p => {
-            if (p.id !== sale.productId) return p;
+            if (p.id !== sale.productId || sale.historical) return p;
             const nextQty = val(p.qty) + val(sale.qty);
             return { ...p, qty: nextQty, status: nextQty > 0 && p.status === 'Vendu' ? 'En stock' : p.status };
           })
@@ -2378,7 +2377,7 @@ const salesGroups = useMemo(() => {
     setSaleForm({
       productId: '', qty: '1', price: '', fees: '0',
       date: today(), listedAt: today(), platform: 'Vinted', customer: '',
-      shippingStatus: 'À préparer', trackingNumber: ''
+      shippingStatus: 'À préparer', trackingNumber: '', historical: false
     });
     setTab('Nouvelle vente');
   }} />
@@ -2428,9 +2427,20 @@ const salesGroups = useMemo(() => {
             {editingSaleId ? 'Modifier une vente' : 'Nouvelle vente'}
           </Text>
           <Panel title="DÉTAILS DE LA VENTE">
+            <Text style={styles.label}>Type d’enregistrement</Text>
+            <Segments
+              value={saleForm.historical ? 'Vente déjà réalisée' : 'Vente à enregistrer'}
+              options={['Vente à enregistrer', 'Vente déjà réalisée']}
+              onChange={v => setSF('historical', v === 'Vente déjà réalisée')}
+            />
+            <Text style={styles.rowDetail}>
+              {saleForm.historical
+                ? 'Mode historique : tu peux choisir un article déjà vendu. La vente sera ajoutée aux statistiques sans modifier le stock.'
+                : 'Mode normal : la vente sera ajoutée et la quantité sera retirée du stock.'}
+            </Text>
             <Text style={styles.label}>Article</Text>
             <ScrollView horizontal>
-              {products.filter(p => p.qty > 0 || p.id === saleForm.productId).map(p => (
+              {products.filter(p => saleForm.historical || p.qty > 0 || p.id === saleForm.productId).map(p => (
                 <TouchableOpacity
                   key={p.id}
                   style={[
