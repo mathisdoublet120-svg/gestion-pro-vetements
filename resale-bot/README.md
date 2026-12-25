@@ -17,6 +17,16 @@ Bot Discord modulaire pour l'achat-revente de vêtements, conçu pour être reli
 7. Enregistrer les commandes : `npm run register`
 8. Démarrer le bot : `npm start`
 
+## Préparation de Supabase
+
+Dans le SQL Editor du même projet Supabase que Resale Studio, exécuter dans cet ordre si ces tables ne sont pas déjà installées :
+
+1. `supabase/schema.sql` — espace de données partagé.
+2. `supabase/create_resale_search_profiles.sql` — profils de recherche.
+3. `supabase/resale_opportunities.sql` — opportunités enregistrées par le bot.
+
+Le script des opportunités ajoute aussi la colonne photo pour les installations existantes. Les commandes de lecture utilisent l'espace Resale Studio ; le bot écrit les opportunités et les alertes via sa clé serveur privée.
+
 ## Variables Supabase nécessaires pour /stock et /stats
 - `SUPABASE_URL` : URL du projet Supabase.
 - `SUPABASE_SERVICE_ROLE_KEY` : clé serveur **secret/service_role**, à conserver uniquement dans les variables privées de Wispbyte.
