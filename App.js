@@ -563,6 +563,9 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [syncUserId, setSyncUserId] = useState(null);
   const [syncStatus, setSyncStatus] = useState('Configuration Supabase requise');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
   const [opportunities, setOpportunities] = useState([]);
   const [opportunitiesStatus, setOpportunitiesStatus] = useState('Ouvre cet onglet pour charger les opportunités.');
   const [tab, setTab] = useState('Accueil');
@@ -961,6 +964,43 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
   };
   const toggleTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).map(task => task.id === taskId ? { ...task, done: !task.done, completedAt: !task.done ? today() : '' } : task) }));
   const deleteTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).filter(task => task.id !== taskId) }));
+
+  const linkCloudAccount = async () => {
+    if (!supabase || !syncUserId) return Alert.alert('Synchronisation indisponible', 'Attends que la synchronisation Supabase soit active.');
+    if (!authEmail.trim() || authPassword.length < 8) return Alert.alert('Informations manquantes', 'Saisis un e-mail valide et un mot de passe de 8 caractères minimum.');
+    setAuthBusy(true);
+    try {
+      const { data, error } = await supabase.auth.updateUser({ email: authEmail.trim(), password: authPassword });
+      if (error) throw error;
+      setSyncUserId(data.user?.id || syncUserId);
+      setSyncStatus('Compte associé — vérifie ton e-mail si Supabase le demande');
+      Alert.alert('Compte associé', 'Ton espace actuel est lié à cet e-mail. Confirme l’adresse si tu reçois un message de Supabase, puis utilise le même e-mail et mot de passe sur tes autres appareils.');
+    } catch (error) {
+      Alert.alert('Association impossible', error?.message || 'Réessaie plus tard.');
+    } finally { setAuthBusy(false); }
+  };
+
+  const signInCloudAccount = async () => {
+    if (!supabase) return Alert.alert('Synchronisation indisponible', 'Supabase n’est pas configuré.');
+    if (!authEmail.trim() || !authPassword) return Alert.alert('Informations manquantes', 'Saisis ton e-mail et ton mot de passe.');
+    setAuthBusy(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+      if (error) throw error;
+      if (!data.user?.id) throw new Error('Identifiant du compte introuvable.');
+      const { data: cloudRow, error: readError } = await supabase.from('workspaces').select('payload').eq('id', data.user.id).maybeSingle();
+      if (readError) throw readError;
+      if (!cloudRow?.payload) throw new Error('Aucune sauvegarde cloud trouvée pour ce compte.');
+      const cloudData = { ...EMPTY, ...cloudRow.payload };
+      setDb(cloudData);
+      await AsyncStorage.setItem(STORE, JSON.stringify(cloudData));
+      setSyncUserId(data.user.id);
+      setSyncStatus('Compte connecté — synchronisation cloud active');
+      Alert.alert('Connexion réussie', 'La sauvegarde cloud de ce compte a été chargée sur cet appareil.');
+    } catch (error) {
+      Alert.alert('Connexion impossible', error?.message || 'Vérifie tes identifiants.');
+    } finally { setAuthBusy(false); }
+  };
 
   const setPF = (key, value) =>
     setProductForm(old => ({ ...old, [key]: value }));
@@ -1831,8 +1871,16 @@ const salesGroups = useMemo(() => {
 
 {tab === 'Paramètres' && <>
   <PageHeader type="Analyse" title="Paramètres" />
+  <Panel title="SYNCHRONISATION ENTRE APPAREILS">
+    <Text style={styles.rowDetail}>{syncStatus}</Text>
+    <Field label="Adresse e-mail du compte" value={authEmail} onChange={setAuthEmail} placeholder="adresse@email.com" />
+    <Field label="Mot de passe (8 caractères minimum)" value={authPassword} onChange={setAuthPassword} placeholder="Mot de passe" />
+    <Button title={authBusy ? 'Connexion…' : 'Lier cet espace à mon e-mail'} onPress={linkCloudAccount} />
+    <Button title={authBusy ? 'Connexion…' : 'Connecter un autre appareil'} secondary onPress={signInCloudAccount} />
+    <Text style={styles.hint}>Sur ton appareil principal, lie d’abord l’espace actuel à un e-mail et confirme-le si demandé. Sur un autre appareil, utilise ensuite le même e-mail et mot de passe pour charger la sauvegarde cloud.</Text>
+  </Panel>
   <Panel title="GESTION DES DONNÉES">
-    <Text style={styles.rowDetail}>Vos données sont enregistrées localement sur cet appareil.</Text>
+    <Text style={styles.rowDetail}>Une copie locale reste enregistrée sur cet appareil.</Text>
     <Button title="Exporter la sauvegarde complète" onPress={exportJSON} />
     <Button title="Importer une sauvegarde JSON" secondary onPress={importJSON} />
   </Panel>
