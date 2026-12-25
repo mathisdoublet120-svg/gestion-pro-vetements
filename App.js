@@ -316,276 +316,22 @@ function DashboardLineChart({ items }) {
 }
 
 function PageHeader({ type, title }) {
-  const GOLD = '#FFD34F';
-
-  const glow = {
-    shadowColor: '#FFC400',
-    shadowOpacity: 1,
-    shadowRadius: 18,
-    elevation: 15,
+  const subtitles = {
+    Stock: 'Tous tes articles, leur état et leur disponibilité.',
+    Achats: 'Enregistre tes achats et suis tes dépenses.',
+    Ventes: 'Enregistre tes ventes et consulte tes résultats.',
+    Analyse: 'Comprends tes chiffres et la rentabilité de ton activité.',
+    Contacts: 'Centralise tes clients et tes fournisseurs.',
+    Plus: 'Retrouve les outils complémentaires de ton activité.'
   };
-
-  const line = {
-    position: 'absolute',
-    borderColor: GOLD,
-    borderWidth: 3,
-    ...glow,
-  };
-
-  // Tous les en-têtes reprennent une identité or, avec des nuances coordonnées.
-  const goldPalette = {
-    gradient: ['#171106', '#5B4218', '#D6B36A', '#A47A32', '#171106'],
-    wave: '#FFE5A0',
-    glow: '#D6A53D',
-  };
-  const palette = goldPalette;
-  // Stock : bannière horizontale lumineuse, avec une dominante or et très peu de noir.
-  const stockPalette = {
-    // Répartition inspirée du modèle : or chaud à gauche et au centre,
-    // avec des zones noir profond visibles sur les deux extrémités, surtout à droite.
-    gradient: ['#020201', '#100900', '#241400', '#090603', '#020201', '#010101'],
-    wave: '#FFE58A',
-    glow: '#FFC21A',
-  };
-  const headerPalette = palette.gradient;
-
   return (
-    <LinearGradient
-      colors={headerPalette}
-      start={{ x: 0, y: 0.1 }}
-      end={{ x: 1, y: 0.9 }}
-      locations={[0, 0.18, 0.42, 0.58, 0.82]}
-      style={{
-        position: 'relative',
-        overflow: 'hidden',
-        borderRadius: 23,
-        borderWidth: 0,
-        borderColor: 'transparent',
-        padding: 7,
-        marginTop: 18,
-        marginBottom: 8,
-        shadowColor: '#FFB800',
-        shadowOpacity: 0.58,
-        shadowRadius: 18,
-        elevation: 10,
-      }}
-    >
-    <Svg
-      pointerEvents="none"
-      viewBox="0 0 360 150"
-      preserveAspectRatio="none"
-      style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
-    >
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.glow} strokeWidth="18" opacity="0.13" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="7" opacity="0.28" />
-      <Path d="M-20 112 C55 18 105 22 164 82 S270 145 380 30" fill="none" stroke={palette.wave} strokeWidth="2" opacity="0.88" />
-      <Path d="M-20 132 C60 62 112 56 174 104 S285 153 380 58" fill="none" stroke={palette.glow} strokeWidth="10" opacity="0.18" />
-    </Svg>
-    <View style={{
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'transparent',
-      borderRadius: 18,
-      borderWidth: 0,
-      borderColor: 'transparent',
-      paddingVertical: 11,
-      paddingHorizontal: 10,
-    }}>
-      <View style={{
-        width: 90,
-        height: 76,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 9,
-        marginRight: 0,
-      }}>
-                {type === 'Ventes' && <>
-          {/* Poignée du caddie */}
-          <View style={[line, {
-            width: 17,
-            height: 3,
-            left: 9,
-            top: 20,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-          }]} />
-
-          {/* Barre reliant la poignée au panier */}
-          <View style={[line, {
-            width: 3,
-            height: 10,
-            left: 23,
-            top: 20,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-          }]} />
-
-          {/* Bord supérieur du panier */}
-          <View style={[line, {
-            width: 49,
-            height: 3,
-            left: 25,
-            top: 27,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-          }]} />
-
-          {/* Côté gauche du panier */}
-          <View style={[line, {
-            width: 3,
-            height: 27,
-            left: 27,
-            top: 28,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-            transform: [{ rotate: '-13deg' }],
-          }]} />
-
-          {/* Côté droit du panier */}
-          <View style={[line, {
-            width: 3,
-            height: 27,
-            left: 70,
-            top: 28,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-            transform: [{ rotate: '13deg' }],
-          }]} />
-
-          {/* Fond du panier */}
-          <View style={[line, {
-            width: 38,
-            height: 3,
-            left: 31,
-            top: 53,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-          }]} />
-
-          {/* Structure basse du caddie */}
-          <View style={[line, {
-            width: 3,
-            height: 12,
-            left: 66,
-            top: 52,
-            borderWidth: 0,
-            backgroundColor: GOLD,
-            transform: [{ rotate: '-25deg' }],
-          }]} />
-
-          {/* Roue gauche vide */}
-          <View style={[line, {
-            width: 11,
-            height: 11,
-            left: 35,
-            top: 65,
-            borderRadius: 10,
-            borderWidth: 3,
-            backgroundColor: 'transparent',
-          }]} />
-
-          {/* Roue droite vide */}
-          <View style={[line, {
-            width: 11,
-            height: 11,
-            left: 65,
-            top: 65,
-            borderRadius: 10,
-            borderWidth: 3,
-            backgroundColor: 'transparent',
-          }]} />
-        </>}
-
-               {type === 'Analyse' && <>
-          {/* Barre verticale gauche */}
-          <View style={[line, {
-            width: 5,
-            height: 25,
-            left: 25,
-            top: 39,
-            borderRadius: 3,
-          }]} />
-
-          {/* Barre verticale centrale */}
-          <View style={[line, {
-            width: 5,
-            height: 39,
-            left: 38,
-            top: 25,
-            borderRadius: 3,
-          }]} />
-
-          {/* Barre verticale droite */}
-          <View style={[line, {
-            width: 5,
-            height: 31,
-            left: 51,
-            top: 33,
-            borderRadius: 3,
-          }]} />
-        </>}
-
-               {type === 'Stock' && (
-          <Svg width="104" height="88" viewBox="0 0 104 88">
-            {/* Carton ouvert en perspective, placé à gauche du séparateur */}
-            <Path d="M14 30 L48 10 L91 29 L55 49 Z" fill="#FFE08A" stroke="#FFF0B0" strokeWidth="2.4" strokeLinejoin="round" />
-            {/* Rabat arrière */}
-            <Path d="M48 10 L48 1 L91 20 L91 29 Z" fill="#F5C85D" stroke="#FFE7A0" strokeWidth="2" strokeLinejoin="round" />
-            {/* Rabat gauche ouvert */}
-            <Path d="M14 30 L3 15 L38 0 L48 10 L48 20 L25 39 Z" fill="#E7B342" stroke="#FFE7A0" strokeWidth="2" strokeLinejoin="round" />
-            {/* Rabat droit ouvert */}
-            <Path d="M48 10 L65 0 L103 17 L91 29 L55 49 Z" fill="#F8D77C" stroke="#FFF0B0" strokeWidth="2" strokeLinejoin="round" />
-            {/* Corps du carton */}
-            <Path d="M14 30 L55 49 L55 84 L14 64 Z" fill="#E8AE2D" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
-            <Path d="M55 49 L91 29 L91 64 L55 84 Z" fill="#B97817" stroke="#FFE7A0" strokeWidth="2.5" strokeLinejoin="round" />
-            {/* Intérieur et arêtes lumineuses */}
-            <Path d="M14 30 L48 20 L91 29 L55 49 Z" fill="#F7CB69" opacity="0.72" />
-            <Path d="M55 49 L55 84" fill="none" stroke="#FFF0B0" strokeWidth="2" opacity="0.9" />
-            {/* Marquage discret sur la face droite */}
-            <Path d="M67 64 L67 55 M62 60 L67 55 L72 60 M79 58 L79 49 M74 54 L79 49 L84 54" fill="none" stroke="#57350A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-          </Svg>
-        )}
-
-        {type === 'Achats' && <>
-          <View style={[line, {
-            width: 48, height: 43, left: 21, top: 25,
-            borderRadius: 5,
-          }]} />
-          <View style={[line, {
-            width: 25, height: 22, left: 32, top: 10,
-            borderBottomWidth: 0,
-            borderTopLeftRadius: 15,
-            borderTopRightRadius: 15,
-          }]} />
-        </>}
-
-        {type === 'Contacts' && <>
-          <View style={[line, {
-            width: 23, height: 23, left: 34, top: 7,
-            borderRadius: 20,
-          }]} />
-          <View style={[line, {
-            width: 55, height: 31, left: 18, top: 39,
-            borderTopLeftRadius: 30,
-            borderTopRightRadius: 30,
-            borderBottomWidth: 0,
-          }]} />
-        </>}
+    <View style={styles.simplePageHeader}>
+      <View style={styles.simplePageHeaderMark} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.simplePageHeaderTitle}>{title}</Text>
+        {!!subtitles[type] && <Text style={styles.simplePageHeaderSubtitle}>{subtitles[type]}</Text>}
       </View>
-
-      <Text style={{
-        color: '#FFFFFF',
-        fontSize: 21,
-        fontWeight: '900',
-        letterSpacing: 3,
-        textShadowColor: '#FFF0B0',
-        textShadowRadius: 8,
-      }}>
-        {title.toUpperCase()}
-      </Text>
     </View>
-    </LinearGradient>
   );
 }
 export default function App() {
@@ -3121,13 +2867,23 @@ root: {
     textShadowRadius: 12
   },
   content: {
-    padding: 15,
-    paddingBottom: 35
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 24
   },
+  simplePageHeader: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    marginTop: 10, marginBottom: 18, paddingVertical: 13,
+    paddingHorizontal: 14, backgroundColor: '#171512',
+    borderRadius: 16, borderWidth: 1, borderColor: '#4B3A20'
+  },
+  simplePageHeaderMark: { width: 4, height: 34, borderRadius: 4, backgroundColor: '#D6B36A' },
+  simplePageHeaderTitle: { color: '#F6E7C5', fontSize: 20, fontWeight: '800', letterSpacing: 0.2 },
+  simplePageHeaderSubtitle: { color: '#AFA48F', fontSize: 11, lineHeight: 16, marginTop: 3 }, 
   spacedTabContent: {
-    paddingTop: 30,
-    gap: 18
-  },
+    paddingTop: 8,
+    gap: 10
+  }, 
   hero: {
   alignItems: 'center',
   paddingTop: 0,
@@ -3355,25 +3111,14 @@ pageTitle: {
   paddingVertical: 6,
 },
   panel: {
-  backgroundColor: '#15130F',
-  borderRadius: 20,
-  borderWidth: 1,
-  borderColor: '#806334',
-  padding: 17,
-  marginBottom: 8,
-  elevation: 6,
-  shadowColor: '#D6AD60',
-  shadowOffset: { width: 0, height: 0 },
-  shadowOpacity: 0.18,
-  shadowRadius: 10
-},
+  backgroundColor: '#171614', borderRadius: 15,
+  borderWidth: 1, borderColor: '#403522',
+  padding: 14, marginBottom: 10, elevation: 1
+}, 
   panelTitle: {
-    color: '#EBC779',
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1.1,
-    marginBottom: 12
-  },
+    color: '#E7C783', fontSize: 11, fontWeight: '800',
+    letterSpacing: 0.7, marginBottom: 10
+  }, 
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -3402,18 +3147,10 @@ pageTitle: {
     fontSize: 20
   },
   button: {
-  backgroundColor: '#C9A45E',
-  borderRadius: 28,
-  paddingVertical: 16,
-  paddingHorizontal: 18,
-  alignItems: 'center',
-  marginVertical: 8,
-  elevation: 5,
-  shadowColor: '#D6AD60',
-  shadowOffset: { width: 0, height: 0 },
-  shadowOpacity: 0.25,
-  shadowRadius: 9
-},
+  backgroundColor: '#D6B36A', borderRadius: 12,
+  paddingVertical: 13, paddingHorizontal: 16,
+  alignItems: 'center', marginVertical: 6, elevation: 1
+}, 
   buttonText: {
     color: '#17120A',
     fontSize: 12,
@@ -3442,16 +3179,11 @@ pageTitle: {
     marginBottom: 7
   },
   input: {
-    backgroundColor: '#0A0A0A',
-    borderWidth: 1,
-    borderColor: '#69532F',
-    borderRadius: 12,
-    color: '#FFFFFF',
-    paddingHorizontal: 13,
-    paddingVertical: 13,
-    fontSize: 13,
-    marginBottom: 10
-  },
+    backgroundColor: '#0D0D0D', borderWidth: 1,
+    borderColor: '#51452F', borderRadius: 10,
+    color: '#FFFFFF', paddingHorizontal: 12,
+    paddingVertical: 12, fontSize: 13, marginBottom: 8
+  }, 
   twoCols: {
     flexDirection: 'row',
     gap: 10
@@ -3653,23 +3385,20 @@ pageTitle: {
   },
   
 bottomNavFrame: {
-  minHeight: 76,
+  minHeight: 68,
   flexDirection: 'row',
   backgroundColor: '#080807',
-  borderWidth: 1.5,
-  borderColor: '#D6AD60',
-  borderRadius: 22,
+  borderWidth: 1,
+  borderColor: '#594727',
+  borderRadius: 18,
   marginHorizontal: 10,
-  marginBottom: 46,
-  paddingVertical: 8,
+  marginBottom: 12,
+  paddingVertical: 6,
   paddingHorizontal: 2,
   justifyContent: 'space-around',
   alignItems: 'center',
-  elevation: 16,
-  shadowColor: '#FFD45E',
-  shadowOffset: { width: 0, height: 0 },
-  shadowOpacity: 0.5,
-  shadowRadius: 12,
+  elevation: 8,
+  shadowColor: '#000000', shadowOpacity: 0.2, shadowRadius: 5,
 },
 navHideButton: {
   width: 24,
@@ -3718,7 +3447,7 @@ navItemBase: {
   minWidth: 0,
   alignItems: 'center',
   justifyContent: 'center',
-  paddingVertical: 8,
+  paddingVertical: 6,
   marginHorizontal: 2,
   borderRadius: 15,
 },
@@ -3736,8 +3465,8 @@ navItemActiveBox: {
 navLabelBase: {
   color: '#FFFFFF',
   fontSize: 9,
-  marginTop: 5,
-  fontWeight: '500',
+  marginTop: 4,
+  fontWeight: '600',
 },
 
 navLabelActive: {
