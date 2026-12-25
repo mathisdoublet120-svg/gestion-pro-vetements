@@ -27,7 +27,8 @@ const EMPTY = {
   purchases: [],
   expenses: [],
   customers: [],
-  suppliers: []
+  suppliers: [],
+  tasks: []
 };
 
 const uid = () =>
@@ -618,6 +619,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const emptyBulkLine = () => ({ id: uid(), name: '', brand: '', category: 'Vêtement', size: 'M', qty: '1', cost: '', sell: '', supplier: '' });
   const [bulkPurchaseLines, setBulkPurchaseLines] = useState([emptyBulkLine()]);
 
+  const [taskForm, setTaskForm] = useState({ title: '', dueDate: today(), priority: 'Normale', productId: '' });
   const [expenseForm, setExpenseForm] = useState({
     label: '',
     amount: '0',
@@ -654,7 +656,8 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             purchases: parsed.purchases || [],
             expenses: parsed.expenses || [],
             customers: parsed.customers || [],
-            suppliers: parsed.suppliers || []
+            suppliers: parsed.suppliers || [],
+            tasks: parsed.tasks || []
           };
         }
         setDb(localData);
@@ -811,6 +814,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
   const sales = db.sales || [];
   const purchases = db.purchases || [];
   const expenses = db.expenses || [];
+  const tasks = db.tasks || [];
 
   const topProducts = useMemo(() => {
     const grouped = {};
@@ -934,6 +938,20 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
     val(product.qty) > 0 && ['Acheté', 'À préparer', 'À photographier', 'À publier'].includes(product.status || 'Acheté')
   );
   const stockRotation = (soldQty + stockQty) > 0 ? soldQty / (soldQty + stockQty) * 100 : 0;
+
+  const supplierPerformance = (db.suppliers || []).map(supplier => {
+    const supplierPurchases = purchases.filter(item => (item.supplier || '').trim().toLowerCase() === supplier.name.trim().toLowerCase());
+    const units = supplierPurchases.reduce((sum, item) => sum + val(item.qty), 0);
+    const total = supplierPurchases.reduce((sum, item) => sum + val(item.total ?? (val(item.qty) * val(item.cost))), 0);
+    return { ...supplier, transactions: supplierPurchases.length, units, total, average: units ? total / units : 0, lastPurchase: supplierPurchases.map(item => item.date).sort().slice(-1)[0] || '' };
+  });
+  const addTask = () => {
+    if (!taskForm.title.trim()) return Alert.alert('Tâche incomplète', 'Indique le nom de la tâche.');
+    setDb(d => ({ ...d, tasks: [{ id: uid(), title: taskForm.title.trim(), dueDate: taskForm.dueDate || today(), priority: taskForm.priority, productId: taskForm.productId || '', done: false, createdAt: today() }, ...(d.tasks || [])] }));
+    setTaskForm({ title: '', dueDate: today(), priority: 'Normale', productId: '' });
+  };
+  const toggleTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).map(task => task.id === taskId ? { ...task, done: !task.done, completedAt: !task.done ? today() : '' } : task) }));
+  const deleteTask = taskId => setDb(d => ({ ...d, tasks: (d.tasks || []).filter(task => task.id !== taskId) }));
 
   const setPF = (key, value) =>
     setProductForm(old => ({ ...old, [key]: value }));
@@ -1743,6 +1761,17 @@ const salesGroups = useMemo(() => {
       ))
       : <Text style={styles.empty}>Aucune alerte de stock pour le moment.</Text>}
   </Panel>
+  <Panel title="RAPPELS DE PRÉPARATION ET DE PUBLICATION">
+    {toPublishProducts.length ? toPublishProducts.map(p => <View key={p.id} style={styles.itemCard}><Row title={p.name || 'Article sans nom'} detail={`${p.status || 'Acheté'} · acheté le ${p.purchasedAt || p.created || 'date inconnue'}`} amount={val(p.qty) + ' en stock'} /><TouchableOpacity onPress={() => startEditProduct(p)}><Text style={styles.actionText}>Mettre à jour la fiche ›</Text></TouchableOpacity></View>) : <Text style={styles.empty}>Aucun article en attente de publication.</Text>}
+    {dormantProducts.length ? dormantProducts.map(p => <View key={'dormant-'+p.id} style={styles.itemCard}><Row title={p.name || 'Article sans nom'} detail="Stock dormant · 30 jours ou plus" amount={euro(val(p.qty) * val(p.buy))} color={RED} /><TouchableOpacity onPress={() => startEditProduct(p)}><Text style={styles.actionText}>Réviser le prix / statut ›</Text></TouchableOpacity></View>) : <Text style={styles.empty}>Aucun stock dormant détecté.</Text>}
+  </Panel>
+  <Panel title="MES TÂCHES">
+    <Field label="Nouvelle tâche" value={taskForm.title} onChange={v => setTaskForm(x => ({ ...x, title: v }))} placeholder="Ex. Photographier les polaires" />
+    <Field label="Échéance (AAAA-MM-JJ)" value={taskForm.dueDate} onChange={v => setTaskForm(x => ({ ...x, dueDate: v }))} placeholder="AAAA-MM-JJ" />
+    <Segments value={taskForm.priority} options={['Basse', 'Normale', 'Haute']} onChange={v => setTaskForm(x => ({ ...x, priority: v }))} />
+    <Button title="＋ Ajouter la tâche" onPress={addTask} />
+    {tasks.length ? tasks.slice().sort((a,b) => Number(a.done)-Number(b.done) || String(a.dueDate).localeCompare(String(b.dueDate))).map(task => <View key={task.id} style={styles.itemCard}><Row title={task.title} detail={`${task.done ? 'Terminée' : (task.dueDate < today() ? 'En retard' : 'À faire')} · ${task.dueDate || 'Sans échéance'} · priorité ${task.priority || 'Normale'}`} color={task.done ? GREEN : task.dueDate < today() ? RED : GOLD} /><View style={styles.inlineButtons}><TouchableOpacity onPress={() => toggleTask(task.id)}><Text style={styles.actionText}>{task.done ? 'Réouvrir' : 'Terminer'}</Text></TouchableOpacity><TouchableOpacity onPress={() => deleteTask(task.id)}><Text style={styles.deleteText}>Supprimer</Text></TouchableOpacity></View></View>) : <Text style={styles.empty}>Ajoute tes tâches quotidiennes pour organiser ton activité.</Text>}
+  </Panel>
   <Panel title="ACTIVITÉ RÉCENTE">
     {(db.sales || []).length
       ? (db.sales || []).slice(0, 5).map(s => {
@@ -2454,6 +2483,7 @@ const salesGroups = useMemo(() => {
             {(db.suppliers || []).length ? db.suppliers.map(x => (
               <View key={x.id}>
                 <Row title={x.name} detail={`${x.phone || ''} ${x.email || ''}`} />
+                {(() => { const stats = supplierPerformance.find(item => item.id === x.id); return stats?.transactions ? <Text style={styles.rowDetail}>{stats.transactions} achat(s) · {stats.units} article(s) · {euro(stats.total)} dépensés · moyenne {euro(stats.average)}/article{stats.lastPurchase ? ' · dernier achat ' + stats.lastPurchase : ''}</Text> : <Text style={styles.rowDetail}>Aucun achat associé pour le moment.</Text>; })()}
                 <View style={styles.inlineButtons}>
                   <TouchableOpacity onPress={() => startEditDirectoryEntry(x, 'Fournisseur')}><Text style={styles.actionText}>Modifier</Text></TouchableOpacity>
                   <TouchableOpacity onPress={() => deleteDirectoryEntry(x, 'suppliers')}><Text style={styles.deleteText}>Supprimer le contact</Text></TouchableOpacity>
