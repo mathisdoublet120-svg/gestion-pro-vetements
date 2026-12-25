@@ -14,7 +14,7 @@ Aucune synchronisation automatique avec Vinted n'est prévue. Les données de ma
 
 Il est normal d'avoir deux workflows pour trois applications :
 
-- `.github/workflows/build-apk.yml` : un workflow de compilation Android avec une matrice de trois variantes (`studio`, `intelligence`, `bot`). La matrice crée trois jobs et trois APK distincts.
+- `.github/workflows/build-apk.yml` : un workflow Android avec deux jobs pour le projet Expo racine (Studio et l'interface mobile Bot Pro) et un job séparé qui compile le projet Expo autonome `resale-intelligent/`. Il produit trois APK distincts.
 - `.github/workflows/resale-bot.yml` : contrôle séparé du service Discord Node.js et enregistrement optionnel des commandes Discord.
 
 Le nombre de workflows décrit les pipelines d'automatisation, pas le nombre d'applications.
@@ -25,8 +25,8 @@ Les trois sources SVG sont dans `assets/icons/`. Le script `scripts/generate-app
 
 ## État technique à ne pas confondre
 
-- La matrice Android produit trois artefacts à partir du projet Expo racine et de ses variantes d'environnement.
-- Le dossier `resale-intelligent/` contient aussi un projet Expo distinct ; il ne faut pas supposer qu'il est compilé par la matrice racine sans étape dédiée.
+- Le workflow Android produit trois artefacts distincts : Studio et l'interface mobile Bot Pro depuis le projet racine, Intelligence depuis son propre projet Expo dans `resale-intelligent/`.
+- Les identifiants Android des trois produits sont distincts.
 - `resale-bot/` contient le service Discord, tandis que la variante mobile `bot` est une application Android distincte.
 - La lecture Supabase d'Intelligence est en lecture seule. La connexion doit utiliser le même projet et le même compte que Studio.
 - La présence de tables SQL ou de modules d'interface ne signifie pas que les migrations ont été déployées, que l'IA est connectée ou que les sources de marché sont actives.
