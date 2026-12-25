@@ -13,7 +13,7 @@ Les trois produits partagent le même espace Supabase. Il n'y a pas de synchroni
 ## Automatisations GitHub
 
 Deux workflows pour trois applications est normal :
-- `.github/workflows/build-apk.yml` compile les trois variantes Android (`studio`, `intelligence`, `bot`) dans une matrice : trois jobs et trois APK.
+- `.github/workflows/build-apk.yml` compile Studio et l'interface mobile Bot Pro depuis le projet racine, puis Resale Intelligence depuis son projet Expo autonome : trois jobs et trois APK.
 - `.github/workflows/resale-bot.yml` vérifie séparément le service Discord et permet l'enregistrement des commandes.
 
 Voir [docs/APP_ARCHITECTURE.md](docs/APP_ARCHITECTURE.md) pour le périmètre, les responsabilités et les limites techniques actuelles.
@@ -48,6 +48,6 @@ Le workflow `Build Android APK` génère un artefact par variante. Le nom de l'a
 ## Limites à garder visibles
 
 - La génération des APK ne prouve pas qu'une fonctionnalité métier est terminée.
-- Le projet Expo `resale-intelligent/` est distinct du projet Expo racine ; vérifier explicitement son intégration au pipeline avant de considérer son APK autonome comme publié.
+- Resale Intelligence est maintenant compilé depuis son projet Expo autonome `resale-intelligent/`, et non depuis l'écran de démonstration de la variante racine.
 - La reconnaissance IA, les données de marché en temps réel et les alertes automatiques nécessitent des services et sources autorisés réellement configurés.
 - Les calculs de résultat sont indicatifs et ne remplacent pas une comptabilité.
