@@ -2,8 +2,8 @@ import "react-native-url-polyfill/auto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
 
-const clean = value => String(value || "").replace(/\\s+/g, "");
-const url = clean(process.env.EXPO_PUBLIC_SUPABASE_URL).replace(/\\/+$/, "");
+const clean = value => String(value || "").replace(/\s+/g, "");
+const url = clean(process.env.EXPO_PUBLIC_SUPABASE_URL).replace(/\/+$/, "");
 const key = clean(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
 export const cloudConfigured = Boolean(url && key);
 
@@ -37,23 +37,32 @@ export async function restoreCloudSession() {
 
 export function summarizeWorkspace(workspace = {}) {
   const sales = Array.isArray(workspace.sales) ? workspace.sales : [];
-  const purchases = Array.isArray(workspace.purchases) ? workspace.purchases : [];
   const products = Array.isArray(workspace.products) ? workspace.products : [];
   const expenses = Array.isArray(workspace.expenses) ? workspace.expenses : [];
   const sum = (items, getter) => items.reduce((total, item) => total + (Number(getter(item)) || 0), 0);
-  const revenue = sum(sales, x => Number(x.price) * (Number(x.qty) || 1));
-  const cost = sum(sales, x => Number(x.cost) * (Number(x.qty) || 1));
-  const fees = sum(sales, x => x.fees);
+  const quantity = item => Number(item.qty) || 1;
+  const revenueOf = item => Number(item.price) * quantity(item);
+  const costOf = item => Number(item.cost) * quantity(item);
+  const feesOf = item => Number(item.fees) || 0;
+  const revenue = sum(sales, revenueOf);
+  const cost = sum(sales, costOf);
+  const fees = sum(sales, feesOf);
   const expenseTotal = sum(expenses, x => x.amount ?? x.price);
-  const monthKey = new Date().toISOString().slice(0, 7);
+  const now = new Date();
+  const monthKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
   const monthSales = sales.filter(x => String(x.date || "").slice(0, 7) === monthKey);
-  const monthRevenue = sum(monthSales, x => Number(x.price) * (Number(x.qty) || 1));
-  const monthCost = sum(monthSales, x => Number(x.cost) * (Number(x.qty) || 1));
-  const monthFees = sum(monthSales, x => x.fees);
+  const monthExpenses = expenses.filter(x => String(x.date || "").slice(0, 7) === monthKey);
+  const monthRevenue = sum(monthSales, revenueOf);
+  const monthCost = sum(monthSales, costOf);
+  const monthFees = sum(monthSales, feesOf);
+  const monthExpenseTotal = sum(monthExpenses, x => x.amount ?? x.price);
   return {
-    salesCount: sales.length, productsCount: products.length, purchasesCount: purchases.length,
-    revenue, profit: revenue - cost - fees - expenseTotal,
-    monthRevenue, monthProfit: monthRevenue - monthCost - monthFees,
+    salesCount: sales.length,
+    productsCount: products.length,
+    revenue,
+    profit: revenue - cost - fees - expenseTotal,
+    monthRevenue,
+    monthProfit: monthRevenue - monthCost - monthFees - monthExpenseTotal,
     stockCount: products.filter(x => Number(x.qty) > 0).length
   };
 }
