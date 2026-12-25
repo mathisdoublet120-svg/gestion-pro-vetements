@@ -2162,6 +2162,25 @@ const salesGroups = useMemo(() => {
     </Panel>
   </View>
 
+  <View style={{ marginTop: 7 }}>
+    <Panel title="OBJECTIF DU MOIS" compact tight>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Text style={{ color: '#F5F0E7', fontSize: 13, fontWeight: '900' }}>{euro(currentMonthRevenue)}</Text>
+        <Text style={{ color: '#B9AD98', fontSize: 9 }}>sur {euro(monthlyRevenueGoal)}</Text>
+      </View>
+      <View style={{ height: 8, borderRadius: 8, overflow: 'hidden', backgroundColor: '#393329', marginTop: 7 }}>
+        <View style={{ height: 8, width: monthlyGoalProgress + '%', backgroundColor: GREEN, borderRadius: 8 }} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 5 }}>
+        <Text style={{ color: GREEN, fontSize: 9, fontWeight: '800' }}>{monthlyRevenueGoal > 0 ? Math.round(currentMonthRevenue / monthlyRevenueGoal * 100) + ' % atteint' : 'Objectif non défini'}</Text>
+        <Text style={{ color: '#B9AD98', fontSize: 9 }}>{monthlyRevenueGoal > 0 ? (currentMonthRevenue >= monthlyRevenueGoal ? 'Objectif atteint 🎉' : euro(monthlyRevenueGoal - currentMonthRevenue) + ' restant') : 'À définir dans Analyse'}</Text>
+      </View>
+      <TouchableOpacity onPress={() => setTab('Analyse')} activeOpacity={0.8} style={{ alignSelf: 'flex-end', paddingTop: 6 }}>
+        <Text style={styles.actionText}>Voir les objectifs ›</Text>
+      </TouchableOpacity>
+    </Panel>
+  </View>
+
   <Panel title="DÉPENSES" compact tight>
     <Row
       title="Dépenses (Achats)"
