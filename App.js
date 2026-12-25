@@ -144,9 +144,9 @@ function Stat({ label, value, color = GOLD, hint, compact = false }) {
         borderColor: mainColor,
         borderWidth: 1.5,
         shadowColor: mainColor,
-        shadowOpacity: 0.75,
-        shadowRadius: 12,
-        elevation: 8,
+        shadowOpacity: 0.22,
+        shadowRadius: 5,
+        elevation: 2,
       }]}
     >
       <Svg width={compact ? 28 : 34} height={compact ? 28 : 34} viewBox="0 0 32 32" style={{ marginBottom: compact ? 3 : 7 }}>
@@ -1955,7 +1955,7 @@ const salesGroups = useMemo(() => {
 
 <Svg
   width="100%"
-  height="205"
+  height="132"
   viewBox="0 0 360 205"
   style={{ position: 'absolute', top: 0, left: 0 }}
 >
@@ -2887,8 +2887,8 @@ root: {
   hero: {
   alignItems: 'center',
   paddingTop: 0,
-  paddingBottom: 16,
-  marginBottom: 4,
+  paddingBottom: 8,
+  marginBottom: 6,
   backgroundColor: 'transparent',
   borderWidth: 0,
   borderRadius: 0,
@@ -3067,9 +3067,9 @@ pageTitle: {
   flex: 1,
   minWidth: 0,
   borderWidth: 1.5,
-  borderRadius: 20,
-  padding: 14,
-  minHeight: 125,
+  borderRadius: 14,
+  padding: 12,
+  minHeight: 112,
   justifyContent: 'center',
   alignItems: 'center',
   elevation: 10,
