@@ -983,7 +983,7 @@ const netProfit = revenue - cogs - saleFees - otherExpenses;
     detail: product.name + ' est affiché sous ton prix minimum (' + euro(product.minSell) + '). Évite une baisse supplémentaire : retravaille la photo, les mots-clés et la présentation.',
     productId: product.id, action: 'Vérifier le prix'
   }));
-  activeListings.filter(product => listingAge(product) >= 14 && !(val(product.minSell) > 0 && val(product.sell) < val(product.minSell))).forEach(product => adviceCandidates.push({
+  activeListings.filter(product => product.listedAt && listingAge(product) >= 14 && !(val(product.minSell) > 0 && val(product.sell) < val(product.minSell))).forEach(product => adviceCandidates.push({
     priority: 4, title: 'Optimise une annonce ancienne',
     detail: product.name + ' est en ligne depuis environ ' + listingAge(product) + ' jours. Renouvelle la photo principale et vérifie que le prix reste cohérent avec des articles comparables réellement vendus.',
     productId: product.id, action: 'Voir le stock'
