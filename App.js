@@ -1792,16 +1792,15 @@ const salesGroups = useMemo(() => {
     }
   };
 
+  // Navigation principale volontairement limitée aux 5 espaces essentiels.
+  // Les outils secondaires sont regroupés dans l'écran Plus.
   const nav = [
-  ['Accueil', '⌂'],
-  ['Ventes', '🛒'],
-  ['Stock', '📦'],
-  ['Achats', '🧺'],
-  ['Contacts', '♙'],
-  ['Analyse', '▂▄▆'],
-  ['Niches', '✦'],
-  ['Bot', '🤖']
-];
+    ['Accueil', '⌂'],
+    ['Stock', '📦'],
+    ['Achats', '🧺'],
+    ['Ventes', '🛒'],
+    ['Plus', '•••']
+  ];
 
   if (!loaded) {
     return (
@@ -1822,6 +1821,26 @@ const salesGroups = useMemo(() => {
         showsVerticalScrollIndicator={false}
       >
         
+{tab === 'Plus' && <>
+  <PageHeader type="Analyse" title="Plus" />
+  <Text style={styles.rowDetail}>Retrouve ici les outils complémentaires de Resale Studio, rangés par usage.</Text>
+
+  <Panel title="PILOTAGE DE L’ACTIVITÉ">
+    <Row title="Analyse & statistiques" detail="Chiffre d’affaires, bénéfices, marges et évolution" onPress={() => setTab('Analyse')} />
+    <Row title="Notifications & tâches" detail="Alertes de stock, articles à publier et rappels" onPress={() => setTab('Notifications')} />
+  </Panel>
+
+  <Panel title="DÉVELOPPER MES ACHATS">
+    <Row title="Niche Finder" detail="Étudier une niche et repérer les opportunités" onPress={() => setTab('Niches')} />
+    <Row title="Resale Bot Pro" detail="Opportunités détectées et commandes Discord" onPress={() => setTab('Bot')} />
+  </Panel>
+
+  <Panel title="GESTION & OUTILS">
+    <Row title="Contacts" detail="Fournisseurs, clients et historique" onPress={() => setTab('Contacts')} />
+    <Row title="Paramètres" detail="Synchronisation cloud, sauvegarde et rappels" onPress={() => setTab('Paramètres')} />
+  </Panel>
+</>}
+
 {tab === 'Niches' && <NicheFinder onCreateStockDraft={opportunity => {
   setProductForm(old => ({
     ...old,
