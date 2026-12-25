@@ -54,6 +54,52 @@ const today = () => {
 };
 
 
+const NOVEMBER_2026_HISTORICAL_SALES = [
+  { product: 'Carhartt blanche', brand: 'Carhartt', cost: 33.38, price: 35, date: '2026-11-01' },
+  { product: 'Manteau noir Tommy', brand: 'Tommy Hilfiger', cost: 25, price: 32, date: '2026-11-03' },
+  { product: 'Manteau beige Columbia', brand: 'Columbia', cost: 35.98, price: 50, date: '2026-11-06' },
+  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 24.89, price: 60, date: '2026-11-08' },
+  { product: 'Polaire blanche Tommy', brand: 'Tommy Hilfiger', cost: 34.65, price: 56, date: '2026-11-11' },
+  { product: 'Polaire bleu Tommy', brand: 'Tommy Hilfiger', cost: 17.65, price: 33, date: '2026-11-13' },
+  { product: 'Polaire blanche Tommy', brand: 'Tommy Hilfiger', cost: 32.55, price: 50, date: '2026-11-16' },
+  { product: 'Pull blanc Maje', brand: 'Maje', cost: 24.58, price: 62, date: '2026-11-18' },
+  { product: 'Manteau fausse fourrure The Kooples', brand: 'The Kooples', cost: 44.38, price: 49, date: '2026-11-21' },
+  { product: 'Manteau fausse fourrure Maje rouge', brand: 'Maje', cost: 35.98, price: 48, date: '2026-11-23' },
+  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 40.28, price: 70, date: '2026-11-26' },
+  { product: 'Pull col roulé orange Maje', brand: 'Maje', cost: 30.23, price: 80, date: '2026-11-28' },
+  { product: 'Pull blanc col roulé Maje', brand: 'Maje', cost: 22.88, price: 50, date: '2026-11-30' }
+];
+
+const applyNovember2026SalesImport = data => {
+  const batch = 'historical-sales-november-2026-v1';
+  const imported = data.importedSalesBatches || [];
+  if (imported.includes(batch)) return data;
+  const sales = NOVEMBER_2026_HISTORICAL_SALES.map((item, index) => ({
+    id: 'nov2026-historical-' + String(index + 1).padStart(2, '0'),
+    date: item.date,
+    listedAt: item.date,
+    productId: 'historical-nov2026-' + (index + 1),
+    product: item.product,
+    brand: item.brand,
+    size: '',
+    color: '',
+    qty: 1,
+    price: item.price,
+    cost: item.cost,
+    fees: 0,
+    historical: true,
+    platform: 'Vinted',
+    customer: '',
+    shippingStatus: 'Terminé',
+    trackingNumber: ''
+  }));
+  return {
+    ...data,
+    sales: [...sales, ...(data.sales || [])],
+    importedSalesBatches: [...imported, batch]
+  };
+};
+
 const BUSINESS_COACH_TIPS = [
   { category: 'ACHAT', title: 'Calcule ta marge avant d’acheter', body: 'Additionne prix d’achat, frais, nettoyage et éventuels frais de plateforme. N’achète que si le bénéfice net reste intéressant.' },
   { category: 'ACHAT', title: 'Négocie avec un prix plafond', body: 'Définis ton prix maximum avant de contacter le vendeur. Argumente avec l’état, les défauts et les prix réellement observés.' },
@@ -453,7 +499,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
             coachWeekKey: parsed.coachWeekKey || ''
           };
         }
-        setDb(localData);
+        localData = applyNovember2026SalesImport(localData);\n        setDb(localData);
       } catch (e) {
         Alert.alert('Erreur', 'Impossible de lire les données enregistrées.');
       }
