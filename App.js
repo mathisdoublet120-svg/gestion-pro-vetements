@@ -2085,8 +2085,6 @@ const salesGroups = useMemo(() => {
     <Row title="2. Vérifie la connexion" detail="Lance /ping et vérifie que le bot répond." />
     <Row title="3. Consulte tes chiffres" detail="Utilise /stats, /objectif ou /stock pour accéder aux données synchronisées." />
   </Panel>
-    <Text style={styles.botFootnote}>L’identifiant de liaison et les clés techniques ne sont pas affichés ici. Configure-les uniquement dans les variables sécurisées de l’hébergeur.</Text>
-  </Panel>
   <Panel title="OPPORTUNITÉS DÉTECTÉES">
     <Text style={styles.rowDetail}>{opportunitiesStatus}</Text>
     {opportunities.map(item => (
