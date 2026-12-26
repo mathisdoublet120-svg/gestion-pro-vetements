@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { ScrollView, View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { ScrollView, View, Text, Pressable, TextInput, StyleSheet, Alert } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import NicheCatalog from "./src/NicheCatalog";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { cloudConfigured, signInAndLoadWorkspace, restoreCloudSession, summarizeWorkspace } from "./src/resaleData";
@@ -45,6 +47,14 @@ function AppContent() {
   const [workspaceStats, setWorkspaceStats] = useState(null);
   const [workspaceUpdatedAt, setWorkspaceUpdatedAt] = useState(null);
   const [busy, setBusy] = useState(false);
+  const prepareStockDraft = async item => {
+    try {
+      const key = "ri-stock-drafts-v1";
+      const existing = JSON.parse((await AsyncStorage.getItem(key)) || "[]");
+      await AsyncStorage.setItem(key, JSON.stringify([{ ...item, draftId: Date.now().toString(), preparedAt: new Date().toISOString() }, ...existing]));
+      Alert.alert("Fiche préparée", "L’article a été enregistré comme brouillon local. Il n’a pas encore été ajouté au stock Resale Studio.");
+    } catch (error) { Alert.alert("Enregistrement impossible", error?.message || "Réessaie."); }
+  };
   const applyWorkspace = result => {
     setWorkspaceStats(summarizeWorkspace(result.workspace));
     setWorkspaceUpdatedAt(result.updatedAt || null);
@@ -103,11 +113,7 @@ function AppContent() {
     {saved ? <Text style={s.success}>Analyse marquée comme enregistrée dans cette session.</Text> : null}
   </>;
 
-  const Niches = () => <>
-    <Heading>Radar des niches</Heading><Text style={s.sub}>Un espace de recherche documenté, sans classement artificiel.</Text>
-    {[["Polaires vintage","À documenter","Comparer prix affichés, ventes observées et délais."],["Vestes workwear","À documenter","Étudier état, tailles, saison et concurrence."],["Sportswear rétro","À documenter","Comparer les modèles et la demande par taille."]].map(x=><Card key={x[0]}><Text style={s.cardTitle}>{x[0]}</Text><Text style={s.goldLabel}>{x[1]}</Text><Text style={s.body}>{x[2]}</Text></Card>)}
-    <Text style={s.disclaimer}>Ces pistes sont des hypothèses de recherche, pas des tendances mesurées.</Text>
-  </>;
+  const Niches = () => <NicheCatalog onPrepareStock={prepareStockDraft} />;
 
   const Assistant = () => <>
     <Heading>Assistant stratégique</Heading><Text style={s.sub}>Préparation de l'assistant connecté au moteur IA serveur.</Text>
