@@ -1973,6 +1973,9 @@ const salesGroups = useMemo(() => {
     <Row title="Contacts" detail="Fournisseurs, clients et historique" onPress={() => setTab('Contacts')} />
     <Row title="Paramètres" detail="Synchronisation cloud, sauvegarde et rappels" onPress={() => setTab('Paramètres')} />
   </Panel>
+  <Panel title="RESALE BOT PRO">
+    <Row title="Annonces Discord" detail="Consulter les opportunités reçues par Resale Bot Pro depuis Supabase." onPress={() => setTab('Bot')} />
+  </Panel>
 </>}
 
 
