@@ -1,84 +1,38 @@
 import React, { useMemo, useState } from "react";
 import { Alert, Image, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
-
-const GOLD = "#D6B45F";
-const MUTED = "#9A9A9A";
-const sampleProducts = [
-  { id:"fleece", title:"Polaire vintage", brand:"Marque à identifier", category:"Polaire", size:"À renseigner", condition:"À vérifier", buyMin:0, buyMax:0, sellMin:0, sellMax:0, image:null, url:null, note:"Fiche modèle : complète les informations avec une annonce réelle avant de décider d'acheter." },
-  { id:"outdoor", title:"Veste outdoor", brand:"Marque à identifier", category:"Veste", size:"À renseigner", condition:"À vérifier", buyMin:0, buyMax:0, sellMin:0, sellMax:0, image:null, url:null, note:"Vérifie l'état des coutures, fermetures, membranes et étiquettes." },
-  { id:"halfzip", title:"Pull demi-zip", brand:"Marque à identifier", category:"Pull", size:"À renseigner", condition:"À vérifier", buyMin:0, buyMax:0, sellMin:0, sellMax:0, image:null, url:null, note:"Contrôle la composition, les bouloches, les mesures et l'état du col." }
+const GREEN="#35E879", MUTED="#9A9DA5";
+const catalog=[
+{id:"fleece",title:"Polaire zippée",category:"Polaire",season:"Automne / hiver",checks:"Contrôler bouloches, zip, poignets et étiquette."},
+{id:"jacket",title:"Veste outdoor",category:"Veste",season:"Automne / hiver",checks:"Contrôler coutures, capuche, fermeture et imperméabilité."},
+{id:"halfzip",title:"Pull demi-zip",category:"Pull",season:"Automne / hiver",checks:"Contrôler col, maille, composition et mesures."},
+{id:"hoodie",title:"Sweat / hoodie",category:"Sweat",season:"Toutes saisons",checks:"Contrôler taches, cordons, poignets et usure."},
+{id:"sport",title:"Vêtement sportswear",category:"Sportswear",season:"Toutes saisons",checks:"Contrôler flocage, coutures, authenticité et état."}
 ];
-
-const money = n => Number(n || 0).toLocaleString("fr-FR", { style:"currency", currency:"EUR" });
-function Button({ title, onPress, secondary=false, disabled=false }) {
-  return <TouchableOpacity disabled={disabled} onPress={onPress} style={{ padding:13, borderRadius:12, alignItems:"center", backgroundColor:secondary?"#211D14":GOLD, borderWidth:1, borderColor:"#6D5930", opacity:disabled?.45:1, marginTop:9 }}>
-    <Text style={{ color:secondary?"#E8D6AC":"#17130A", fontWeight:"900", fontSize:12 }}>{title}</Text>
-  </TouchableOpacity>;
+const num=v=>Number(String(v||"").replace(",","."))||0;
+const eur=v=>num(v).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+function Field({label,value,onChangeText,placeholder,keyboardType="default"}){return <View style={{marginTop:10}}><Text style={{color:"#D7D9DE",fontSize:11,fontWeight:"700",marginBottom:5}}>{label}</Text><TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder||label} placeholderTextColor="#777B84" style={{backgroundColor:"#0C0E12",color:"#FFF",borderWidth:1,borderColor:"#30343D",borderRadius:10,padding:11,fontSize:13}}/></View>}
+function Action({title,onPress,secondary=false,disabled=false}){return <TouchableOpacity disabled={disabled} onPress={onPress} style={{flex:1,padding:13,borderRadius:12,alignItems:"center",justifyContent:"center",backgroundColor:secondary?"#11151A":GREEN,borderWidth:secondary?1:0,borderColor:"#737985",opacity:disabled?0.4:1}}><Text style={{color:secondary?"#F4F5F7":"#07140B",fontWeight:"900",fontSize:11,textAlign:"center"}}>{title}</Text></TouchableOpacity>}
+export default function NicheCatalog({onPrepareStock}){
+const [selected,S]=useState(null),[brand,B]=useState(""),[model,M]=useState(""),[size,Z]=useState(""),[color,C]=useState(""),[condition,Q]=useState(""),[photo,P]=useState(""),[back,R]=useState(""),[detail,D]=useState(""),[buy,A]=useState(""),[sell,V]=useState(""),[fees,F]=useState(""),[days,Y]=useState(""),[url,U]=useState("");
+const profit=useMemo(()=>num(sell)-num(buy)-num(fees),[sell,buy,fees]),[sell,buy,fees]);
+const roi=num(buy)>0?profit/num(buy)*100:null;
+const open=item=>{S(item);B("");M(item.title);Z("");C("");Q("");P("");R("");D("");A("");V("");F("");Y("");U("");};
+if(selected)return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:30}}>
+<TouchableOpacity onPress={()=>S(null)} style={{paddingVertical:12}}><Text style={{color:GREEN,fontWeight:"800"}}>‹ Retour aux niches</Text></TouchableOpacity>
+<Text style={{color:GREEN,fontSize:10,letterSpacing:2,fontWeight:"900"}}>FICHE VÊTEMENT · RESALE INTELLIGENT</Text>
+<Text style={{color:"#F6F7F9",fontSize:25,fontWeight:"900",marginTop:8}}>{model||selected.title}</Text>
+<Text style={{color:MUTED,fontSize:12,marginTop:5}}>Fiche générique à compléter avec les informations de ton annonce.</Text>
+<View style={{flexDirection:"row",gap:7,flexWrap:"wrap",marginTop:13}}>{[brand||"Marque à renseigner",size||"Taille à renseigner",selected.category].map((x,i)=><View key={i} style={{backgroundColor:"#1A1E25",paddingHorizontal:11,paddingVertical:8,borderRadius:18}}><Text style={{color:"#E4E6EB",fontSize:11}}>{x}</Text></View>)}</View>
+<View style={panel}><Text style={section}>Photos du vêtement</Text>{photo?<Image source={{uri:photo}} style={{width:"100%",height:205,borderRadius:12,marginTop:10,resizeMode:"contain",backgroundColor:"#0D1015"}}/>:<View style={{height:110,marginTop:10,borderRadius:12,backgroundColor:"#0D1015",alignItems:"center",justifyContent:"center"}}><Text style={{color:MUTED}}>Photo principale à ajouter</Text></View>}<Field label="URL photo principale" value={photo} onChangeText={P} placeholder="https://..."/><Field label="URL photo arrière" value={back} onChangeText={R} placeholder="Facultatif"/>{back?<Image source={{uri:back}} style={{width:"100%",height:100,marginTop:8,borderRadius:10,resizeMode:"contain"}}/>:null}<Field label="URL logo / étiquette" value={detail} onChangeText={D} placeholder="Facultatif"/>{detail?<Image source={{uri:detail}} style={{width:"100%",height:90,marginTop:8,borderRadius:10,resizeMode:"contain"}}/>:null}</View>
+<View style={panel}><Text style={section}>Détails du produit</Text><Field label="Marque" value={brand} onChangeText={B} placeholder="Marque du vêtement"/><Field label="Modèle / titre" value={model} onChangeText={M}/><Field label="Taille" value={size} onChangeText={Z} placeholder="S, M, L, XL"/><Field label="Couleur" value={color} onChangeText={C}/><Field label="État" value={condition} onChangeText={Q} placeholder="Très bon état"/><View style={{marginTop:12,padding:12,backgroundColor:"#0D1015",borderRadius:10}}><Text style={small}>CATÉGORIE</Text><Text style={value}>{selected.category}</Text><Text style={[small,{marginTop:9}]}>SAISON CONSEILLÉE</Text><Text style={value}>{selected.season}</Text></View></View>
+<View style={panel}><Text style={section}>Rentabilité</Text><View style={{flexDirection:"row",gap:8}}><View style={{flex:1}}><Field label="Prix d'achat (€)" value={buy} onChangeText={A} keyboardType="decimal-pad" placeholder="0"/></View><View style={{flex:1}}><Field label="Revente estimée (€)" value={sell} onChangeText={V} keyboardType="decimal-pad" placeholder="0"/></View></View><Field label="Frais supplémentaires (€)" value={fees} onChangeText={F} keyboardType="decimal-pad" placeholder="0"/><View style={{flexDirection:"row",gap:8,marginTop:14}}><View style={metric}><Text style={small}>BÉNÉFICE ESTIMÉ</Text><Text style={{color:profit>=0?GREEN:"#F18B85",fontSize:22,fontWeight:"900",marginTop:5}}>{eur(profit)}</Text></View><View style={metric}><Text style={small}>ROI ESTIMÉ</Text><Text style={{color:roi===null?"#F5F6F8":roi>=0?GREEN:"#F18B85",fontSize:22,fontWeight:"900",marginTop:5}}>{roi===null?"—":roi.toFixed(0)+"%"}</Text></View></View><Field label="Délai de vente estimé (jours, si connu)" value={days} onChangeText={Y} keyboardType="numeric" placeholder="Non renseigné"/><Text style={{color:MUTED,fontSize:10,lineHeight:15,marginTop:9}}>Score de demande, prix de marché et délai de vente ne sont pas inventés : ils nécessitent des données de marché vérifiées.</Text></View>
+<View style={panel}><Text style={{color:GREEN,fontSize:12,fontWeight:"900"}}>CONTRÔLES AVANT ACHAT</Text><Text style={{color:"#D4D7DC",fontSize:12,lineHeight:19,marginTop:6}}>{selected.checks}</Text><Field label="Lien de l'annonce originale" value={url} onChangeText={U} placeholder="https://..."/></View>
+<View style={{flexDirection:"row",gap:9,marginTop:14}}><Action title="AJOUTER AU STOCK" onPress={()=>onPrepareStock?.({...selected,title:model,brand,size,color,condition,imageUrl:photo,backImageUrl:back,detailImageUrl:detail,buyPrice:num(buy),targetPrice:num(sell),fees:num(fees),estimatedDays:days?Number(days):null,url})}/><Action title="VOIR L'ANNONCE" secondary disabled={!url.trim()} onPress={()=>Linking.openURL(url.trim()).catch(()=>Alert.alert("Lien invalide","Vérifie le lien de l'annonce."))}/></View>
+</ScrollView>;
+return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:30}}><Text style={{color:"#F6F7F9",fontSize:23,fontWeight:"900"}}>Niches à explorer</Text><Text style={{color:MUTED,fontSize:12,lineHeight:19,marginTop:6,marginBottom:15}}>Choisis un type de vêtement pour ouvrir sa fiche détaillée. Aucun article ni aucune marque ne sont imposés.</Text>{catalog.map(item=><TouchableOpacity key={item.id} onPress={()=>open(item)} style={{backgroundColor:"#15191F",borderWidth:1,borderColor:"#2C333D",borderRadius:15,padding:15,marginBottom:10}}><View style={{flexDirection:"row",alignItems:"center"}}><View style={{flex:1}}><Text style={{color:"#F6F7F9",fontSize:16,fontWeight:"900"}}>{item.title}</Text><Text style={{color:MUTED,fontSize:11,marginTop:5}}>{item.category} · {item.season}</Text></View><Text style={{color:GREEN,fontSize:25,fontWeight:"900"}}>›</Text></View><Text style={{color:"#C1C5CC",fontSize:11,marginTop:9}}>Ouvrir la fiche produit et saisir les informations de ton annonce.</Text></TouchableOpacity>)}<Text style={{color:"#777B84",fontSize:10,lineHeight:15}}>Catégories de départ, pas un classement de ventes en temps réel.</Text></ScrollView>;
 }
-function Field({ label, value, onChangeText, placeholder }) {
-  return <View style={{ marginTop:10 }}>
-    <Text style={{ color:"#D8DADD", fontSize:11, fontWeight:"700", marginBottom:5 }}>{label}</Text>
-    <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder || label} placeholderTextColor="#777" style={{ backgroundColor:"#0D0E10", color:"#FFF", borderWidth:1, borderColor:"#35373B", borderRadius:10, padding:11 }} />
-  </View>;
-}
-export default function NicheCatalog({ onPrepareStock }) {
-  const [selected, setSelected] = useState(null);
-  const [buy, setBuy] = useState("");
-  const [sell, setSell] = useState("");
-  const [fees, setFees] = useState("");
-  const [brand, setBrand] = useState("");
-  const [size, setSize] = useState("");
-  const [condition, setCondition] = useState("");
-  const [url, setUrl] = useState("");
-  const profit = useMemo(() => (Number(sell.replace(",","."))||0)-(Number(buy.replace(",","."))||0)-(Number(fees.replace(",","."))||0),[buy,sell,fees]);
-  const openProduct = item => {
-    setSelected(item); setBrand(item.brand==="Marque à identifier"?"":item.brand); setSize(item.size==="À renseigner"?"":item.size);
-    setCondition(item.condition==="À vérifier"?"":item.condition); setBuy(item.buyMin?String(item.buyMin):""); setSell(item.sellMax?String(item.sellMax):""); setFees(""); setUrl(item.url||"");
-  };
-  if (selected) return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom:35 }}>
-    <TouchableOpacity onPress={()=>setSelected(null)} style={{ paddingVertical:12 }}><Text style={{ color:GOLD, fontWeight:"800" }}>‹ Retour aux niches</Text></TouchableOpacity>
-    <Text style={{ color:GOLD, fontSize:10, letterSpacing:2, fontWeight:"900" }}>FICHE PRODUIT · RESALE INTELLIGENT</Text>
-    <Text style={{ color:"#F4F1E9", fontSize:25, fontWeight:"900", marginTop:7 }}>{selected.title}</Text>
-    <Text style={{ color:MUTED, fontSize:12, marginTop:5 }}>Fiche à compléter avec les informations de l'annonce réelle.</Text>
-    <View style={{ backgroundColor:"#17191C", borderColor:"#292B2F", borderWidth:1, borderRadius:16, padding:15, marginTop:14 }}>
-      <Text style={{ color:"#F4F1E9", fontSize:15, fontWeight:"800" }}>Identification du vêtement</Text>
-      <Field label="Marque" value={brand} onChangeText={setBrand} placeholder="Ex. Patagonia" />
-      <Field label="Modèle / description" value={selected.title} onChangeText={v=>setSelected({...selected,title:v})} />
-      <Field label="Taille" value={size} onChangeText={setSize} placeholder="Ex. M" />
-      <Field label="État" value={condition} onChangeText={setCondition} placeholder="Ex. Très bon état" />
-      <Field label="Lien de l'annonce originale" value={url} onChangeText={setUrl} placeholder="https://..." />
-    </View>
-    <View style={{ backgroundColor:"#17191C", borderColor:"#292B2F", borderWidth:1, borderRadius:16, padding:15, marginTop:12 }}>
-      <Text style={{ color:"#F4F1E9", fontSize:15, fontWeight:"800" }}>Calcul de rentabilité</Text>
-      <Field label="Prix d'achat (€)" value={buy} onChangeText={setBuy} placeholder="0,00" />
-      <Field label="Prix de revente visé (€)" value={sell} onChangeText={setSell} placeholder="0,00" />
-      <Field label="Frais et autres coûts (€)" value={fees} onChangeText={setFees} placeholder="0,00" />
-      <View style={{ borderTopWidth:1, borderColor:"#34363A", marginTop:14, paddingTop:13 }}>
-        <Text style={{ color:MUTED, fontSize:11 }}>Bénéfice estimé avant impôts et frais non renseignés</Text>
-        <Text style={{ color:profit>=0?"#79C99A":"#F08A83", fontSize:28, fontWeight:"900", marginTop:4 }}>{money(profit)}</Text>
-      </View>
-    </View>
-    <View style={{ backgroundColor:"#211D14", borderWidth:1, borderColor:"#6D5930", borderRadius:14, padding:13, marginTop:12 }}>
-      <Text style={{ color:GOLD, fontWeight:"900", fontSize:12 }}>CONSEIL D'ACHAT</Text>
-      <Text style={{ color:"#D6D1C7", fontSize:12, lineHeight:18, marginTop:6 }}>{selected.note}</Text>
-      <Text style={{ color:"#B8B1A3", fontSize:10, lineHeight:15, marginTop:7 }}>Aucun score de demande, prix de marché ou délai de vente n'est affiché sans source vérifiée.</Text>
-    </View>
-    <Button title="PRÉPARER CET ARTICLE POUR LE STOCK" onPress={()=>onPrepareStock?.({ ...selected, brand, size, condition, buyPrice:Number(buy.replace(",","."))||0, targetPrice:Number(sell.replace(",","."))||0, fees:Number(fees.replace(",","."))||0, url })} />
-    <Button title="OUVRIR L'ANNONCE ORIGINALE" secondary disabled={!url.trim()} onPress={()=>url.trim() && Linking.openURL(url.trim()).catch(()=>Alert.alert("Lien invalide","Vérifie l'adresse de l'annonce."))} />
-  </ScrollView>;
-  return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom:35 }}>
-    <Text style={{ color:"#F4F1E9", fontSize:22, fontWeight:"900" }}>Radar des niches</Text>
-    <Text style={{ color:MUTED, fontSize:12, lineHeight:19, marginTop:6, marginBottom:15 }}>Ouvre une fiche vêtement pour renseigner ses détails et calculer sa marge avant achat.</Text>
-    {sampleProducts.map(item=><TouchableOpacity key={item.id} onPress={()=>openProduct(item)} style={{ backgroundColor:"#17191C", borderColor:"#292B2F", borderWidth:1, borderRadius:15, padding:15, marginBottom:11 }}>
-      <View style={{ flexDirection:"row", justifyContent:"space-between", alignItems:"center" }}>
-        <View style={{ flex:1 }}>
-          <Text style={{ color:"#F4F1E9", fontSize:16, fontWeight:"800" }}>{item.title}</Text>
-          <Text style={{ color:MUTED, fontSize:11, marginTop:5 }}>{item.category} · Fiche à compléter</Text>
-        </View>
-        <Text style={{ color:GOLD, fontSize:22, fontWeight:"900" }}>›</Text>
-      </View>
-      <Text style={{ color:"#B9B2A5", fontSize:11, marginTop:9 }}>Appuie pour ouvrir la fiche produit détaillée.</Text>
-    </TouchableOpacity>)}
-    <Text style={{ color:"#777B80", fontSize:10, lineHeight:15, marginTop:5 }}>Les cartes ci-dessus sont des modèles de fiches, pas des annonces Vinted réelles ni des données de marché mesurées.</Text>
-  </ScrollView>;
-}
+const panel={backgroundColor:"#15191F",borderWidth:1,borderColor:"#2C333D",borderRadius:16,padding:14,marginTop:12};
+const section={color:"#F5F6F8",fontSize:15,fontWeight:"900"};
+const small={color:MUTED,fontSize:10};
+const value={color:"#F5F6F8",fontSize:13,marginTop:4};
+const metric={flex:1,backgroundColor:"#0D1015",padding:12,borderRadius:11};
