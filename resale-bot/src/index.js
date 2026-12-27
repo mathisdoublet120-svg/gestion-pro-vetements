@@ -474,7 +474,7 @@ client.on(Events.InteractionCreate, async interaction => {
       return interaction.editReply({ embeds: [embed] });
     }
 
-    if (interaction.commandName === "source") {
+    if (interaction.commandName === "instantalert") {
       const endpoint = publicIngestUrl ? `${publicIngestUrl}/webhook/instantalert` : "";
       const configured = ingestSecret.length >= 24 && Boolean(endpoint);
       const payload = {
@@ -498,7 +498,7 @@ client.on(Events.InteractionCreate, async interaction => {
           { name: "Authentification", value: "En-tête HTTP x-ingest-secret obligatoire. Ne partage jamais cette clé dans Discord.", inline: false },
           { name: "Données exigées", value: "`platform`, `title`, `price`, `resale_estimate`, `listing_url`. L'estimation de revente doit venir d'une source de prix fiable, elle n'est pas inventée par le bot.", inline: false }
         )
-        .setFooter({ text: "Flux : notification InstantAlert → Automate → application Resale Bot Pro. Configure la macro Android selon INSTANTALERT-INTEGRATION.md." });
+        .setFooter({ text: "Flux : notification InstantAlert → Automate → Resale Bot Pro. Consulte INSTANTALERT-INTEGRATION.md pour le paramétrage." });
       await interaction.reply({ embeds: [embed], ephemeral: true });
       return;
     }
