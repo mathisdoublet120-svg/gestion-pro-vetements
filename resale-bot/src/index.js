@@ -1,6 +1,5 @@
 import "dotenv/config";
 import { Client, Events, GatewayIntentBits, EmbedBuilder } from "discord.js";
-import ngrok from "@ngrok/ngrok";
 
 const {
   DISCORD_TOKEN,
@@ -19,6 +18,7 @@ const alertChannelId = String(DISCORD_ALERT_CHANNEL_ID || "").trim();
 const ingestSecret = String(process.env.INGEST_SECRET || "").trim();
 const ingestPort = Number(process.env.INGEST_PORT || process.env.PORT || 3000);
 let publicIngestUrl = String(process.env.PUBLIC_INGEST_URL || "").trim().replace(/\/+$/, "");
+const publicIngestConfigured = /^https:\/\//i.test(publicIngestUrl);
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
@@ -475,7 +475,7 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 
     if (interaction.commandName === "instantalert") {
-      const endpoint = publicIngestUrl ? `${publicIngestUrl}/webhook/instantalert` : "";
+      const endpoint = publicIngestConfigured ? `${publicIngestUrl}/webhook/instantalert` : "";
       const configured = ingestSecret.length >= 24 && Boolean(endpoint);
       const payload = {
         platform: "Vinted",
@@ -491,10 +491,10 @@ client.on(Events.InteractionCreate, async interaction => {
         .setTitle("Connecteur de source — Resale Bot Pro")
         .setDescription(configured
           ? "Le relais InstantAlert est prêt à recevoir les notifications Android transmises par Automate."
-          : "La passerelle existe, mais il manque sa configuration publique. Configure PUBLIC_INGEST_URL et INGEST_SECRET sur l'hébergement.")
+          : "Le serveur fonctionne, mais il manque une adresse HTTPS publique. Configure PUBLIC_INGEST_URL (HTTPS) et INGEST_SECRET sur l'hébergement Wispbyte.")
         .addFields(
           { name: "État", value: configured ? "🟢 Prête à recevoir" : "🟠 Configuration incomplète", inline: false },
-          { name: "URL de réception", value: endpoint || "URL HTTPS publique non détectée", inline: false },
+          { name: "URL de réception", value: endpoint || "Adresse HTTPS publique Wispbyte à configurer", inline: false },
           { name: "Authentification", value: "En-tête HTTP x-ingest-secret obligatoire. Ne partage jamais cette clé dans Discord.", inline: false },
           { name: "Données exigées", value: "`platform`, `title`, `price`, `resale_estimate`, `listing_url`. L'estimation de revente doit venir d'une source de prix fiable, elle n'est pas inventée par le bot.", inline: false }
         )
@@ -898,22 +898,13 @@ function startIngestionServer() {
       });
     } catch (error) { console.error("Réception annonce impossible :", error); return send(400, { ok: false, error: String(error.message || "Données invalides").slice(0, 250) }); }
   });
-  server.listen(ingestPort, "0.0.0.0", async () => {
+  server.listen(ingestPort, "0.0.0.0", () => {
     console.log("Serveur HTTP Resale Bot Pro prêt sur le port " + ingestPort + " (/health).");
     if (ingestSecret.length < 24) console.warn("Réception d'annonces désactivée : configure INGEST_SECRET (24 caractères minimum).");
-    if (!process.env.NGROK_AUTHTOKEN) {
-      console.warn("Tunnel HTTPS non démarré : configure NGROK_AUTHTOKEN dans les variables Wispbyte.");
-      return;
-    }
-    try {
-      const tunnel = await ngrok.forward({
-        addr: "127.0.0.1:" + ingestPort,
-        authtoken_from_env: true
-      });
-      publicIngestUrl = String(tunnel.url()).replace(/\/+$/, "");
-      console.log("Passerelle HTTPS sécurisée : " + publicIngestUrl + "/webhook/announcements");
-    } catch (error) {
-      console.error("Démarrage du tunnel HTTPS ngrok impossible :", error);
+    if (publicIngestConfigured) {
+      console.log("Adresse HTTPS publique configurée : " + publicIngestUrl + "/webhook/instantalert");
+    } else {
+      console.warn("Aucun tunnel ngrok utilisé. Configure PUBLIC_INGEST_URL avec l'adresse HTTPS publique fournie par Wispbyte ou par un reverse proxy.");
     }
   });
   server.on("error", error => console.error("Erreur passerelle annonces :", error));
