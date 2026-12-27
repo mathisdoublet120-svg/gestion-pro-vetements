@@ -14,7 +14,7 @@ function Field({label,value,onChangeText,placeholder,keyboardType="default"}){re
 function Action({title,onPress,secondary=false,disabled=false}){return <TouchableOpacity disabled={disabled} onPress={onPress} style={{flex:1,padding:13,borderRadius:12,alignItems:"center",justifyContent:"center",backgroundColor:secondary?"#11151A":GREEN,borderWidth:secondary?1:0,borderColor:"#737985",opacity:disabled?0.4:1}}><Text style={{color:secondary?"#F4F5F7":"#07140B",fontWeight:"900",fontSize:11,textAlign:"center"}}>{title}</Text></TouchableOpacity>}
 export default function NicheCatalog({onPrepareStock}){
 const [selected,S]=useState(null),[brand,B]=useState(""),[model,M]=useState(""),[size,Z]=useState(""),[color,C]=useState(""),[condition,Q]=useState(""),[photo,P]=useState(""),[back,R]=useState(""),[detail,D]=useState(""),[buy,A]=useState(""),[sell,V]=useState(""),[fees,F]=useState(""),[days,Y]=useState(""),[url,U]=useState("");
-const profit=useMemo(()=>num(sell)-num(buy)-num(fees),[sell,buy,fees]),[sell,buy,fees]);
+const profit=useMemo(()=>num(sell)-num(buy)-num(fees),[sell,buy,fees]);
 const roi=num(buy)>0?profit/num(buy)*100:null;
 const open=item=>{S(item);B("");M(item.title);Z("");C("");Q("");P("");R("");D("");A("");V("");F("");Y("");U("");};
 if(selected)return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:30}}>
