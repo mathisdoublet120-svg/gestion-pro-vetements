@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Resale Bot Pro",
+    "name": "Resale Intelligent",
     "slug": "resale-intelligent",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,11 +10,6 @@
       "adaptiveIcon": {
         "foregroundImage": "../assets/foreground-intelligence.png",
         "backgroundColor": "#070707"
-      }
-    },
-    "extra": {
-      "eas": {
-        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
       }
     },
     "icon": "../assets/icon-intelligence.png",
