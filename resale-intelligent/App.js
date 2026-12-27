@@ -4,12 +4,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
-import { cloud, cloudConfigured, signInAndLoadWorkspace, restoreCloudSession, summarizeWorkspace } from "./src/resaleData";
+import { cloud, cloudConfigured, signInAndLoadWorkspace, restoreCloudSession, summarizeWorkspace, loadBotOpportunities } from "./src/resaleData";
 
 const GOLD = "#D6B45F";
 const MUTED = "#9A9A9A";
 const modules = [
   ["home", "Vue d'ensemble", "Synthèse du business"],
+  ["feed", "Live Feed", "Opportunités détectées par le bot"],
   ["radar", "Radar des niches", "Repérer les marchés intéressants"],
   ["stock", "Stock", "Consulter les articles enregistrés"],
   ["scanner", "Scanner", "Calculer une opportunité"],
@@ -50,6 +51,16 @@ function AppContent() {
   const [workspaceUpdatedAt, setWorkspaceUpdatedAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [savedAnalyses, setSavedAnalyses] = useState([]);
+  const [botOpportunities, setBotOpportunities] = useState([]);
+  const [feedLoading, setFeedLoading] = useState(false);
+  const [feedError, setFeedError] = useState("");
+  const [selectedOpportunity, setSelectedOpportunity] = useState(null);
+  const refreshBotFeed = async () => {
+    setFeedLoading(true); setFeedError("");
+    try { setBotOpportunities(await loadBotOpportunities()); }
+    catch (error) { setFeedError(error?.message || "Chargement du Live Feed impossible."); }
+    finally { setFeedLoading(false); }
+  };
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const prepareStockDraft = async item => {
     try {
@@ -116,6 +127,7 @@ function AppContent() {
   const profit = useMemo(() => (Number(sell)||0) - (Number(buy)||0) - (Number(fees)||0) - (Number(extra)||0), [buy,sell,fees,extra]);
   const roi = Number(buy) > 0 ? profit / Number(buy) * 100 : 0;
   const current = modules.find(x => x[0] === active) || modules[0];
+  React.useEffect(() => { if (active === "feed") refreshBotFeed(); }, [active]);
 
   const nav = (id) => setActive(id);
   const Header = ({ style }) => <View style={[s.header,style]}>
@@ -144,6 +156,23 @@ function AppContent() {
     <Pressable style={s.primary} onPress={async()=>{const item={id:Date.now().toString(),buy:Number(buy)||0,sell:Number(sell)||0,fees:Number(fees)||0,extra:Number(extra)||0,profit,roi,createdAt:new Date().toISOString()};const next=[item,...savedAnalyses].slice(0,100);setSavedAnalyses(next);try{await AsyncStorage.setItem("ri-scanner-history-v1",JSON.stringify(next));setSaved(true);}catch(error){Alert.alert("Erreur",error?.message||"Sauvegarde impossible.");}}}><Text style={s.primaryText}>Enregistrer cette analyse</Text></Pressable>
     {saved ? <Text style={s.success}>Analyse enregistrée sur ce téléphone.</Text> : null}
     {savedAnalyses.length ? <Card><Text style={s.cardTitle}>Historique des analyses ({savedAnalyses.length})</Text>{savedAnalyses.slice(0,5).map(item=><View key={item.id} style={s.rowBetween}><Text style={s.body}>{new Date(item.createdAt).toLocaleDateString("fr-FR")}</Text><Text style={s.value}>{Number(item.profit).toFixed(2)} €</Text></View>)}</Card> : null}
+  </>;
+
+  const LiveFeed = () => <>
+    <Heading>Live Feed</Heading>
+    <Text style={s.sub}>Les opportunités détectées par Resale Bot Pro. Elles ne sont jamais ajoutées automatiquement au stock.</Text>
+    <Pressable style={s.primary} onPress={refreshBotFeed} disabled={feedLoading}><Text style={s.primaryText}>{feedLoading ? "Actualisation..." : "Actualiser les opportunités"}</Text></Pressable>
+    {feedError ? <Card><Text style={{color:"#F08A83"}}>{feedError}</Text><Text style={s.note}>Vérifie la connexion et les droits de lecture Supabase.</Text></Card> : null}
+    {!botOpportunities.length && !feedLoading && !feedError ? <Card><Text style={s.cardTitle}>Aucune opportunité pour le moment</Text><Text style={s.body}>Les annonces apparaîtront ici dès que le bot les enregistrera dans l'espace Supabase de ce compte.</Text></Card> : null}
+    {botOpportunities.map(item => <Card key={item.id}>
+      <View style={s.rowBetween}><Text style={s.goldLabel}>{String(item.platform || "Plateforme")}</Text><Text style={s.value}>Score {Number(item.score || 0)}/100</Text></View>
+      <Text style={s.cardTitle}>{item.title}</Text>
+      <View style={s.rowBetween}><Text style={s.body}>Achat : {Number(item.purchase_price || 0).toFixed(2)} €</Text><Text style={s.body}>Revente : {Number(item.resale_estimate || 0).toFixed(2)} €</Text></View>
+      <View style={s.rowBetween}><Text style={[s.value,{color:Number(item.profit)>=0?"#79C99A":"#F08A83"}]}>{Number(item.profit || 0).toFixed(2)} €</Text><Text style={s.body}>Marge : {Number(item.margin || 0).toFixed(1)} %</Text></View>
+      <Text style={s.note}>{item.recommendation || "À analyser"} · {item.created_at ? new Date(item.created_at).toLocaleString("fr-FR") : ""}</Text>
+      <Pressable style={s.secondary} onPress={()=>setSelectedOpportunity(selectedOpportunity?.id===item.id?null:item)}><Text style={s.secondaryText}>{selectedOpportunity?.id===item.id?"Masquer la fiche":"Voir la fiche produit"}</Text></Pressable>
+      {selectedOpportunity?.id===item.id ? <View style={s.detail}><Text style={s.body}>Frais : {Number(item.fees||0).toFixed(2)} €</Text><Text style={s.body}>Bénéfice estimé : {Number(item.profit||0).toFixed(2)} €</Text>{item.listing_url ? <Text style={s.note}>Lien annonce : {item.listing_url}</Text> : null}<Pressable style={s.primary} onPress={()=>prepareStockDraft({title:item.title,buyPrice:item.purchase_price,targetPrice:item.resale_estimate,fees:item.fees,platform:item.platform,listingUrl:item.listing_url,sourceOpportunityId:item.id})}><Text style={s.primaryText}>Préparer une fiche (sans ajout au stock)</Text></Pressable></View> : null}
+    </Card>)}
   </>;
 
   const Niches = () => <NicheCatalog onPrepareStock={prepareStockDraft} />;
@@ -196,15 +225,15 @@ function AppContent() {
 
   return <View style={s.safe}><ExpoStatusBar style="light" backgroundColor="#0D0E10" /><Header style={{paddingTop:Math.max(insets.top,12)}}/>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      {active==="home"?<Dashboard/>:active==="scanner"?<Scanner/>:active==="radar"?<Niches/>:active==="stock"?<Stock/>:active==="analytics"?<Analytics/>:active==="assistant"?<Assistant/>:active==="settings"?<Settings/>:<Generic/>}
+      {active==="home"?<Dashboard/>:active==="feed"?<LiveFeed/>:active==="scanner"?<Scanner/>:active==="radar"?<Niches/>:active==="stock"?<Stock/>:active==="analytics"?<Analytics/>:active==="assistant"?<Assistant/>:active==="settings"?<Settings/>:<Generic/>}
     </ScrollView>
-    <View style={[s.bottom,{height:66+insets.bottom,paddingBottom:insets.bottom}]}>{modules.filter(m=>["home","radar","stock","scanner","analytics"].includes(m[0])).map(m=><Pressable key={m[0]} onPress={()=>nav(m[0])} style={s.navItem}><Text style={[s.navIcon,{color:active===m[0]?GOLD:MUTED}]}>{({home:"⌂",radar:"◉",stock:"▣",scanner:"⌕",assistant:"✧",analytics:"▥"})[m[0]]}</Text><Text style={[s.navText,{color:active===m[0]?GOLD:MUTED}]}>{({home:"Accueil",radar:"Niches",stock:"Stock",scanner:"Scanner",assistant:"IA",analytics:"Stats"})[m[0]]}</Text></Pressable>)}</View>
+    <View style={[s.bottom,{height:66+insets.bottom,paddingBottom:insets.bottom}]}>{modules.filter(m=>["home","feed","radar","stock","scanner","analytics"].includes(m[0])).map(m=><Pressable key={m[0]} onPress={()=>nav(m[0])} style={s.navItem}><Text style={[s.navIcon,{color:active===m[0]?GOLD:MUTED}]}>{({home:"⌂",feed:"⌁",radar:"◉",stock:"▣",scanner:"⌕",assistant:"✧",analytics:"▥"})[m[0]]}</Text><Text style={[s.navText,{color:active===m[0]?GOLD:MUTED}]}>{({home:"Accueil",feed:"Live",radar:"Niches",stock:"Stock",scanner:"Scanner",assistant:"IA",analytics:"Stats"})[m[0]]}</Text></Pressable>)}</View>
   </View>;
 }
 
 const s=StyleSheet.create({
  safe:{flex:1,backgroundColor:"#0D0E10"},header:{paddingHorizontal:20,paddingTop:12,paddingBottom:16,borderBottomWidth:1,borderBottomColor:"#242528",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
- brand:{color:"#F4F1E9",fontSize:17,fontWeight:"900",letterSpacing:1.2},eyebrow:{color:GOLD,fontSize:9,fontWeight:"800",letterSpacing:1.5,marginTop:4},avatar:{width:38,height:38,borderRadius:13,borderWidth:1,borderColor:"#6D5930",alignItems:"center",justifyContent:"center",backgroundColor:"#211D14"},
+ secondary:{backgroundColor:"#24262A",borderRadius:12,padding:11,alignItems:"center",marginTop:12},secondaryText:{color:"#F4F1E9",fontWeight:"800",fontSize:12},detail:{marginTop:12,paddingTop:10,borderTopWidth:1,borderTopColor:"#303236"},brand:{color:"#F4F1E9",fontSize:17,fontWeight:"900",letterSpacing:1.2},eyebrow:{color:GOLD,fontSize:9,fontWeight:"800",letterSpacing:1.5,marginTop:4},avatar:{width:38,height:38,borderRadius:13,borderWidth:1,borderColor:"#6D5930",alignItems:"center",justifyContent:"center",backgroundColor:"#211D14"},
  content:{padding:18,paddingBottom:28},title:{fontSize:30,fontWeight:"800",color:"#F4F1E9",marginTop:10,lineHeight:36},sub:{color:MUTED,fontSize:13,lineHeight:20,marginTop:6,marginBottom:18},heading:{color:"#F4F1E9",fontSize:22,fontWeight:"800",marginBottom:12},
  row:{flexDirection:"row",gap:10,marginBottom:12},card:{backgroundColor:"#17191C",borderColor:"#292B2F",borderWidth:1,borderRadius:16,padding:15,marginBottom:12},metric:{fontSize:25,color:"#F4F1E9",fontWeight:"800",marginTop:8},muted:{color:MUTED,fontSize:11},note:{color:MUTED,fontSize:10,lineHeight:15,marginTop:7},goldLabel:{color:GOLD,fontSize:10,fontWeight:"800",letterSpacing:1.2,marginBottom:8},cardTitle:{color:"#F4F1E9",fontSize:16,fontWeight:"700",marginBottom:6},body:{color:"#C4C5C7",fontSize:13,lineHeight:20,marginTop:4},primary:{backgroundColor:GOLD,borderRadius:12,padding:13,alignItems:"center",marginTop:14},primaryText:{color:"#17130A",fontWeight:"900",fontSize:13},grid:{flexDirection:"row",flexWrap:"wrap",gap:10},tile:{width:"48%",minHeight:82,backgroundColor:"#17191C",borderWidth:1,borderColor:"#292B2F",borderRadius:14,padding:13,justifyContent:"center"},tileTitle:{color:"#F4F1E9",fontSize:13,fontWeight:"700"},disclaimer:{color:"#777B80",fontSize:10,lineHeight:15,marginTop:14},label:{color:"#D9DADD",fontSize:12,fontWeight:"600",marginBottom:7},input:{backgroundColor:"#17191C",borderWidth:1,borderColor:"#35373B",borderRadius:11,padding:13,color:"#F4F1E9",fontSize:15},separator:{height:1,backgroundColor:"#303236",marginVertical:12},rowBetween:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},value:{color:GOLD,fontWeight:"800",fontSize:16},success:{color:"#79C99A",fontSize:12,marginTop:10},bottom:{height:66,borderTopWidth:1,borderTopColor:"#25272A",backgroundColor:"#111214",flexDirection:"row",justifyContent:"space-around",alignItems:"center"},navItem:{alignItems:"center",justifyContent:"center",minWidth:52},navIcon:{fontSize:20,fontWeight:"700"},navText:{fontSize:9,marginTop:3,fontWeight:"700"}
 });
