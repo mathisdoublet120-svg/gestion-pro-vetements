@@ -349,6 +349,73 @@ client.on(Events.InteractionCreate, async interaction => {
       return interaction.editReply({ embeds: [embed] });
     }
 
+
+    if (interaction.commandName === "comparatif") {
+      const readListing = suffix => ({
+        title: interaction.options.getString(`titre_${suffix}`, true),
+        price: interaction.options.getNumber(`prix_${suffix}`, true),
+        days: interaction.options.getInteger(`jours_${suffix}`, true),
+        views: interaction.options.getInteger(`vues_${suffix}`, true),
+        favorites: interaction.options.getInteger(`favoris_${suffix}`, true)
+      });
+      const a = readListing("a");
+      const b = readListing("b");
+      if (a.favorites > a.views || b.favorites > b.views) {
+        return interaction.reply({
+          content: "Le nombre de favoris ne peut pas dépasser le nombre de vues. Vérifie les statistiques saisies.",
+          ephemeral: true
+        });
+      }
+      const metrics = item => ({
+        viewRate: item.days > 0 ? item.views / item.days : null,
+        favoriteRate: item.views > 0 ? (item.favorites / item.views) * 100 : 0,
+        favoritesPerDay: item.days > 0 ? item.favorites / item.days : null
+      });
+      const ma = metrics(a);
+      const mb = metrics(b);
+      const pct = value => `${value.toFixed(1)} %`;
+      const perDay = value => value === null ? "—" : value.toFixed(1) + "/jour";
+      const priceDifference = b.price - a.price;
+      const engagementWinner = ma.favoriteRate === mb.favoriteRate
+        ? "Égalité sur le taux de favoris."
+        : ma.favoriteRate > mb.favoriteRate ? "A attire proportionnellement plus de favoris." : "B attire proportionnellement plus de favoris.";
+      const visibilityWinner = ma.viewRate === null || mb.viewRate === null
+        ? "Renseigne au moins un jour en ligne pour comparer la visibilité quotidienne."
+        : ma.viewRate === mb.viewRate ? "Visibilité quotidienne similaire."
+        : ma.viewRate > mb.viewRate ? "A reçoit davantage de vues par jour." : "B reçoit davantage de vues par jour.";
+      const observations = [];
+      if (a.views === 0 || b.views === 0) observations.push("Une annonce n'a aucune vue : impossible d'évaluer son attractivité à ce stade.");
+      if (ma.viewRate !== null && mb.viewRate !== null && Math.max(ma.viewRate, mb.viewRate) > 0) {
+        const lowViews = ma.viewRate < mb.viewRate ? "A" : "B";
+        if (Math.min(ma.viewRate, mb.viewRate) < Math.max(ma.viewRate, mb.viewRate) * 0.5) {
+          observations.push(`${lowViews} a moins de la moitié des vues quotidiennes de l'autre : travaille d'abord la visibilité (photo de couverture, titre et catégorie).`);
+        }
+      }
+      if (a.views > 0 && b.views > 0) {
+        const lowFav = ma.favoriteRate < mb.favoriteRate ? "A" : "B";
+        const highFav = ma.favoriteRate > mb.favoriteRate ? "A" : "B";
+        if (Math.abs(ma.favoriteRate - mb.favoriteRate) >= 2) {
+          observations.push(`${lowFav} convertit moins de vues en favoris : compare surtout le prix, la première photo, l'état indiqué et la précision du titre avec ${highFav}.`);
+        }
+      }
+      if (!observations.length) observations.push("Les indicateurs sont proches : teste une modification à la fois et compare à nouveau après une période identique.");
+      const embed = new EmbedBuilder()
+        .setColor(0xd6b36a)
+        .setTitle("📊 Comparatif de deux annonces")
+        .setDescription("Comparaison possible entre tes propres annonces et des annonces externes. Les chiffres sont ceux que tu as saisis.")
+        .addFields(
+          { name: "Annonce A", value: `**${a.title}**\n${money(a.price)} · ${a.days} j en ligne`, inline: true },
+          { name: "Annonce B", value: `**${b.title}**\n${money(b.price)} · ${b.days} j en ligne`, inline: true },
+          { name: "Vues", value: `A : ${a.views} (${perDay(ma.viewRate)})\nB : ${b.views} (${perDay(mb.viewRate)})`, inline: true },
+          { name: "Favoris", value: `A : ${a.favorites} (${pct(ma.favoriteRate)})\nB : ${b.favorites} (${pct(mb.favoriteRate)})`, inline: true },
+          { name: "Écart de prix", value: priceDifference === 0 ? "Même prix" : `B est ${money(Math.abs(priceDifference))} ${priceDifference > 0 ? "plus chère" : "moins chère"} que A`, inline: true },
+          { name: "Lecture des résultats", value: `${engagementWinner}\n${visibilityWinner}`, inline: false },
+          { name: "Pistes à tester", value: observations.join("\n").slice(0, 1024), inline: false }
+        )
+        .setFooter({ text: "Compare des périodes similaires. Un favori n'est pas une vente et ces indicateurs ne prouvent pas à eux seuls la cause d'une performance." });
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+
     if (interaction.commandName === "apprentissage") {
       await interaction.deferReply({ ephemeral: true });
       const { payload } = await readWorkspace();
