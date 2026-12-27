@@ -453,7 +453,8 @@ function PageHeader({ type, title }) {
     Ventes: 'Enregistre tes ventes et consulte tes résultats.',
     Analyse: 'Comprends tes chiffres et la rentabilité de ton activité.',
     Contacts: 'Centralise tes clients et tes fournisseurs.',
-    Plus: 'Retrouve les outils complémentaires de ton activité.'
+    Plus: 'Retrouve les outils complémentaires de ton activité.',
+    Bot: 'Détecte et sélectionne les meilleures annonces à acheter.'
   };
   return (
     <View style={styles.simplePageHeader}>
@@ -476,6 +477,9 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [opportunities, setOpportunities] = useState([]);
   const [opportunitiesStatus, setOpportunitiesStatus] = useState('Ouvre cet onglet pour charger les opportunités.');
+  const [opportunitiesReload, setOpportunitiesReload] = useState(0);
+  const [opportunitySearch, setOpportunitySearch] = useState('');
+  const [opportunityFilter, setOpportunityFilter] = useState('Toutes');
   const [coachStatus, setCoachStatus] = useState('Préparation du coach IA…');
   const [tab, setTab] = useState(APP_VARIANT === 'bot' ? 'Bot' : 'Accueil');
   const [navVisible, setNavVisible] = useState(true);
@@ -887,7 +891,7 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
     };
     loadOpportunities();
     return () => { cancelled = true; };
-  }, [tab, syncUserId]);
+  }, [tab, syncUserId, opportunitiesReload]);
 
   const products = db.products || [];
   const sales = db.sales || [];
@@ -2058,63 +2062,79 @@ const salesGroups = useMemo(() => {
 </>}
 
 {tab === 'Bot' && <>
-  <PageHeader type="Analyse" title="Resale Bot Pro" />
+  <PageHeader type="Bot" title="Resale Bot Pro" />
   <View style={styles.botIntro}>
-    <Text style={styles.botEyebrow}>CENTRE DE CONTRÔLE DISCORD</Text>
-    <Text style={styles.botHeadline}>Ton assistant de pilotage.</Text>
-    <Text style={styles.botDescription}>Retrouve les opportunités détectées et consulte tes indicateurs Resale Studio depuis Discord.</Text>
+    <Text style={styles.botEyebrow}>SCANNER D’OPPORTUNITÉS</Text>
+    <Text style={styles.botHeadline}>Trouve les articles à acheter.</Text>
+    <Text style={styles.botDescription}>Toutes marques et catégories. Consulte les annonces détectées par ton moteur Resale Bot Pro, évalue leur potentiel et ouvre directement les meilleures opportunités.</Text>
   </View>
-  <Panel title="ÉTAT DES SERVICES">
-    <View style={styles.botStatusRow}>
-      <View style={[styles.botStatusDot, { backgroundColor: isSupabaseConfigured ? GREEN : RED }]} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.botStatusTitle}>Données cloud</Text>
-        <Text style={styles.botStatusDetail}>{syncStatus}</Text>
+  <Panel title="TON FLUX D’OPPORTUNITÉS">
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+      <View>
+        <Text style={styles.botStatusTitle}>{opportunities.length} opportunité(s)</Text>
+        <Text style={styles.botStatusDetail}>Triées par score de potentiel</Text>
       </View>
-      <Text style={[styles.botStatusTag, { color: isSupabaseConfigured ? GREEN : RED }]}>{isSupabaseConfigured ? 'CONFIGURÉ' : 'À CONFIGURER'}</Text>
+      <Button title="Actualiser" secondary onPress={() => setOpportunitiesReload(value => value + 1)} />
     </View>
-    <View style={styles.botStatusRow}>
-      <View style={[styles.botStatusDot, { backgroundColor: '#D6B36A' }]} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.botStatusTitle}>Bot Discord</Text>
-        <Text style={styles.botStatusDetail}>Connexion à vérifier directement sur Discord avec /ping.</Text>
-      </View>
-      <Text style={styles.botStatusTag}>NON VÉRIFIÉ</Text>
-    </View>
-    <Text style={styles.botFootnote}>La connexion à la base cloud ne confirme pas à elle seule que le bot Discord est en ligne.</Text>
-  </Panel>
-  <Panel title="DÉMARRAGE RAPIDE">
-    <Row title="1. Ouvre ton serveur Discord" detail="Rejoins le serveur sur lequel Resale Bot Pro est installé." />
-    <Row title="2. Vérifie la connexion" detail="Lance /ping et vérifie que le bot répond." />
-    <Row title="3. Consulte tes chiffres" detail="Utilise /stats, /objectif ou /stock pour accéder aux données synchronisées." />
-  </Panel>
-  <Panel title="OPPORTUNITÉS DÉTECTÉES">
+    <TextInput
+      value={opportunitySearch}
+      onChangeText={setOpportunitySearch}
+      placeholder="Rechercher une marque, un article…"
+      placeholderTextColor="#8A8378"
+      style={styles.input}
+    />
+    <Segments value={opportunityFilter} options={['Toutes', 'Score élevé', 'À vérifier']} onChange={setOpportunityFilter} />
     <Text style={styles.rowDetail}>{opportunitiesStatus}</Text>
-    {opportunities.map(item => (
+    {opportunities.filter(item => {
+      const q = opportunitySearch.trim().toLowerCase();
+      const matchesSearch = !q || String(item.title || '').toLowerCase().includes(q) || String(item.platform || '').toLowerCase().includes(q);
+      const score = Number(item.score || 0);
+      const matchesFilter = opportunityFilter === 'Toutes' || (opportunityFilter === 'Score élevé' ? score >= 75 : score < 75);
+      return matchesSearch && matchesFilter;
+    }).map((item, index) => (
       <View key={item.id} style={styles.itemCard}>
-        {!!item.image_url && <Image source={{ uri: item.image_url }} style={{ width: '100%', height: 190, borderRadius: 12, marginBottom: 10 }} resizeMode="cover" />}
+        {!!item.image_url && <Image source={{ uri: item.image_url }} style={{ width: '100%', height: 210, borderRadius: 12, marginBottom: 12 }} resizeMode="cover" />}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={styles.actionText}>OPPORTUNITÉ #{index + 1}</Text>
+          <Text style={[styles.botStatusTag, { color: Number(item.score || 0) >= 75 ? GREEN : GOLD }]}>{Number(item.score || 0)}/100</Text>
+        </View>
         <Text style={styles.rowTitle}>{item.title}</Text>
-        <Text style={styles.actionText}>RANG #{opportunities.findIndex(x => x.id === item.id) + 1} · SCORE {Number(item.score || 0)}/100</Text>
-        <Text style={styles.rowDetail}>{item.platform || 'Plateforme non précisée'}</Text>
-        <Text style={styles.rowDetail}>Achat {euro(item.purchase_price)} · Revente estimée {euro(item.resale_estimate)}</Text>
-        <Text style={styles.rowDetail}>Bénéfice estimé {euro(item.profit)} · Marge {Number(item.margin || 0).toFixed(1)} %</Text>
+        <Text style={styles.rowDetail}>{item.platform || 'Plateforme non précisée'} · Détectée le {item.created_at ? new Date(item.created_at).toLocaleDateString('fr-FR') : 'date inconnue'}</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.botStatusDetail}>Prix d’achat</Text>
+            <Text style={styles.rowTitle}>{euro(item.purchase_price)}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.botStatusDetail}>Revente estimée</Text>
+            <Text style={styles.rowTitle}>{euro(item.resale_estimate)}</Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.botStatusDetail}>Bénéfice estimé</Text>
+            <Text style={[styles.rowTitle, { color: GREEN }]}>{euro(item.profit)}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.botStatusDetail}>Marge estimée</Text>
+            <Text style={styles.rowTitle}>{Number(item.margin || 0).toFixed(1)} %</Text>
+          </View>
+        </View>
         <Text style={styles.actionText}>{item.recommendation || 'À analyser'}</Text>
-        {!!item.listing_url && <Button title="Ouvrir l’annonce" secondary onPress={() => Linking.openURL(item.listing_url).catch(() => Alert.alert('Lien indisponible', 'Impossible d’ouvrir cette annonce.'))} />}
+        {!!item.listing_url && <Button title="Voir l’annonce originale" onPress={() => Linking.openURL(item.listing_url).catch(() => Alert.alert('Lien indisponible', 'Impossible d’ouvrir cette annonce.'))} />}
       </View>
     ))}
+    {!opportunities.length && <Text style={styles.empty}>Aucune opportunité pour le moment. Le flux se remplira lorsque le moteur Discord enregistrera des annonces dans Supabase.</Text>}
   </Panel>
-  <Panel title="BIBLIOTHÈQUE DES COMMANDES">
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/diagnostic</Text><Text style={styles.botCommandDetail}>Contrôle Discord, Supabase, alertes et réception des annonces.</Text></View>
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/ping</Text><Text style={styles.botCommandDetail}>Test de disponibilité du bot Discord.</Text></View>
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/marge</Text><Text style={styles.botCommandDetail}>Estimation du bénéfice et du taux de marge d’un article.</Text></View>
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/objectif</Text><Text style={styles.botCommandDetail}>Rappel de l’objectif mensuel de chiffre d’affaires.</Text></View>
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/stock</Text><Text style={styles.botCommandDetail}>Consultation du stock disponible dans les données partagées.</Text></View>
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/stats</Text><Text style={styles.botCommandDetail}>Résumé du chiffre d’affaires et du bénéfice enregistré.</Text></View>
+  <Panel title="COMMANDES DU MOTEUR DISCORD">
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/scanner</Text><Text style={styles.botCommandDetail}>Lance une recherche d’opportunités depuis le moteur connecté.</Text></View>
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/ping</Text><Text style={styles.botCommandDetail}>Vérifie que le bot Discord répond.</Text></View>
+    <View style={styles.botCommand}><Text style={styles.botCommandName}>/diagnostic</Text><Text style={styles.botCommandDetail}>Contrôle les connexions et la réception des annonces.</Text></View>
   </Panel>
-  <Panel title="DONNÉES PARTAGÉES">
-    <Text style={styles.rowDetail}>Resale Studio reste propriétaire des achats, du stock et des ventes. Le Bot Pro lit les données partagées lorsque Supabase est configuré. Aucune synchronisation automatique avec Vinted n'est activée.</Text>
+  <Panel title="SÉLECTION DES ACHATS">
+    <Text style={styles.rowDetail}>Resale Bot Pro sert à détecter et comparer les bonnes affaires. Une opportunité affichée ici n’est jamais ajoutée automatiquement au stock : la décision d’achat reste manuelle. Resale Studio conserve séparément la gestion des achats, du stock et des ventes.</Text>
   </Panel>
-</>}
+</>}}
 
 {tab === 'Accueil' && <>
     <View style={styles.hero}>
