@@ -475,7 +475,7 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 
     if (interaction.commandName === "source") {
-      const endpoint = publicIngestUrl ? `${publicIngestUrl}/webhook/announcements` : "";
+      const endpoint = publicIngestUrl ? `${publicIngestUrl}/webhook/instantalert` : "";
       const configured = ingestSecret.length >= 24 && Boolean(endpoint);
       const payload = {
         platform: "Vinted",
@@ -490,7 +490,7 @@ client.on(Events.InteractionCreate, async interaction => {
         .setColor(configured ? 0x42c98a : 0xd6b36a)
         .setTitle("Connecteur de source — Resale Bot Pro")
         .setDescription(configured
-          ? "La passerelle sécurisée est prête à recevoir des annonces d'une source autorisée."
+          ? "Le relais InstantAlert est prêt à recevoir les notifications Android transmises par MacroDroid."
           : "La passerelle existe, mais il manque sa configuration publique. Configure PUBLIC_INGEST_URL et INGEST_SECRET sur l'hébergement.")
         .addFields(
           { name: "État", value: configured ? "🟢 Prête à recevoir" : "🟠 Configuration incomplète", inline: false },
@@ -498,7 +498,7 @@ client.on(Events.InteractionCreate, async interaction => {
           { name: "Authentification", value: "En-tête HTTP x-ingest-secret obligatoire. Ne partage jamais cette clé dans Discord.", inline: false },
           { name: "Données exigées", value: "`platform`, `title`, `price`, `resale_estimate`, `listing_url`. L'estimation de revente doit venir d'une source de prix fiable, elle n'est pas inventée par le bot.", inline: false }
         )
-        .setFooter({ text: "Aucune collecte Vinted/Leboncoin native : connecte uniquement une API ou un flux autorisé." });
+        .setFooter({ text: "Flux : notification InstantAlert → MacroDroid → application Resale Bot Pro. Configure la macro Android selon INSTANTALERT-INTEGRATION.md." });
       await interaction.reply({ embeds: [embed], ephemeral: true });
       return;
     }
