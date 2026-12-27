@@ -219,42 +219,28 @@ async function getMonthlyBudgetRemaining() {
 async function saveOpportunity(opportunity) {
   if (!supabaseConfigured) throw new Error("Synchronisation Supabase non configurée.");
   const userId = String(SUPABASE_USER_ID).trim();
-
-  // Détection des doublons par URL d'annonce (sans bloquer deux articles similaires).
   const listingUrl = String(opportunity.listing_url || "").trim();
-  if (listingUrl) {
-    const checkUrl = new URL("/rest/v1/resale_opportunities", supabaseUrl);
-    checkUrl.searchParams.set("select", "id");
-    checkUrl.searchParams.set("user_id", `eq.${userId}`);
-    checkUrl.searchParams.set("listing_url", `eq.${listingUrl}`);
-    checkUrl.searchParams.set("limit", "1");
-    const checkResponse = await fetch(checkUrl, {
-      method: "GET",
-      headers: { apikey: supabaseKey, Accept: "application/json" }
-    });
-    if (!checkResponse.ok) {
-      const details = await checkResponse.text();
-      throw new Error(`Vérification doublon Supabase HTTP ${checkResponse.status}: ${details.slice(0, 250)}`);
-    }
-    const matches = await checkResponse.json();
-    if (Array.isArray(matches) && matches.length > 0) return { duplicate: true };
-  }
+  if (!listingUrl) throw new Error("Lien d'annonce obligatoire pour enregistrer une opportunité sans doublon.");
 
+  // L'index unique Supabase et l'upsert rendent la déduplication atomique,
+  // même si deux webhooks reçoivent la même annonce en même temps.
   const endpoint = new URL("/rest/v1/resale_opportunities", supabaseUrl);
+  endpoint.searchParams.set("on_conflict", "user_id,listing_url");
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       apikey: supabaseKey,
       "Content-Type": "application/json",
-      Prefer: "return=minimal"
+      Prefer: "resolution=ignore-duplicates,return=representation"
     },
-    body: JSON.stringify({ user_id: userId, ...opportunity })
+    body: JSON.stringify({ user_id: userId, ...opportunity, listing_url: listingUrl })
   });
   if (!response.ok) {
     const details = await response.text();
     throw new Error(`Supabase HTTP ${response.status}: ${details.slice(0, 250)}`);
   }
-  return { duplicate: false };
+  const rows = await response.json();
+  return { duplicate: Array.isArray(rows) && rows.length === 0 };
 }
 
 async function notifyOpportunity(opportunity) {
