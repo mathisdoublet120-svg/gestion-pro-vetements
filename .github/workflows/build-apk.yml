@@ -1,34 +1,7 @@
 name: Build Android APK
 
 on:
-  pull_request:
-    paths:
-      - 'App.js'
-      - 'app.json'
-      - 'app.config.js'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'src/**'
-      - 'assets/icons/**'
-      - 'scripts/**'
-      - 'resale-intelligent/**'
-      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'App.js'
-      - 'app.json'
-      - 'app.config.js'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'src/**'
-      - 'assets/icons/**'
-      - 'scripts/**'
-      - 'resale-intelligent/**'
-      - '.github/workflows/build-apk.yml'
-
 permissions:
   contents: read
 
