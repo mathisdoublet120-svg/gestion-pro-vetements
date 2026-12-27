@@ -11,6 +11,7 @@ const MUTED = "#9A9A9A";
 const modules = [
   ["home", "Vue d'ensemble", "Synthèse du business"],
   ["radar", "Radar des niches", "Repérer les marchés intéressants"],
+  ["stock", "Stock", "Consulter les articles enregistrés"],
   ["scanner", "Scanner", "Calculer une opportunité"],
   ["assistant", "Assistant IA", "Obtenir un diagnostic"],
   ["strategy", "Stratégie", "Organiser les prochaines actions"],
@@ -45,6 +46,7 @@ function AppContent() {
   const [cloudState, setCloudState] = useState("disconnected");
   const [cloudError, setCloudError] = useState("");
   const [workspaceStats, setWorkspaceStats] = useState(null);
+  const [workspaceData, setWorkspaceData] = useState(null);
   const [workspaceUpdatedAt, setWorkspaceUpdatedAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [savedAnalyses, setSavedAnalyses] = useState([]);
@@ -72,6 +74,7 @@ function AppContent() {
     } catch (error) { Alert.alert("Enregistrement impossible", error?.message || "Réessaie."); }
   };
   const applyWorkspace = result => {
+    setWorkspaceData(result.workspace || {});
     setWorkspaceStats(summarizeWorkspace(result.workspace));
     setWorkspaceUpdatedAt(result.updatedAt || null);
     setCloudState("connected");
@@ -145,6 +148,27 @@ function AppContent() {
 
   const Niches = () => <NicheCatalog onPrepareStock={prepareStockDraft} />;
 
+  const Stock = () => {
+    const products = Array.isArray(workspaceData?.products) ? workspaceData.products : [];
+    return <>
+      <Heading>Stock disponible</Heading>
+      <Text style={s.sub}>Lecture seule depuis Resale Studio pour éviter de créer un stock en double.</Text>
+      {workspaceStats ? <View style={s.row}><Metric label="Références" value={String(workspaceStats.stockCount)} note="Quantité disponible"/><Metric label="Articles suivis" value={String(products.length)} note="Lignes du catalogue"/></View> : null}
+      {!workspaceData ? <Card><Text style={s.cardTitle}>Connecte Resale Studio</Text><Text style={s.body}>Le stock apparaîtra ici après connexion à ton compte partagé dans le Centre de contrôle.</Text></Card> : products.length ? products.map((item,index)=><Card key={String(item.id || item.product_id || index)}><Text style={s.cardTitle}>{item.name || item.title || item.label || "Article sans nom"}</Text><View style={s.rowBetween}><Text style={s.body}>Quantité : {Number(item.qty ?? item.quantity ?? 0)}</Text><Text style={s.value}>{Number(item.buy ?? item.cost ?? item.purchase_price ?? 0).toFixed(2)} € / unité</Text></View><Text style={s.note}>Données issues de Resale Studio. Modifie le stock depuis l'application opérationnelle.</Text></Card>) : <Card><Text style={s.cardTitle}>Aucun article dans le stock</Text><Text style={s.body}>Aucun produit n'a été trouvé dans le catalogue synchronisé.</Text></Card>}
+    </>;
+  };
+
+  const Analytics = () => <>
+    <Heading>Analyses du business</Heading>
+    <Text style={s.sub}>Indicateurs issus de Resale Studio et historique local du scanner.</Text>
+    {workspaceStats ? <>
+      <View style={s.row}><Metric label="Chiffre d'affaires" value={workspaceStats.revenue.toFixed(2)+" €"} note="Total enregistré"/><Metric label="Bénéfice estimé" value={workspaceStats.profit.toFixed(2)+" €"} note="Après coûts et dépenses disponibles"/></View>
+      <View style={s.row}><Metric label="Ventes" value={String(workspaceStats.salesCount)} note="Transactions"/><Metric label="Stock" value={String(workspaceStats.stockCount)} note="Références avec quantité"/></View>
+      <Card><Text style={s.cardTitle}>Ce mois-ci</Text><Text style={s.metric}>{workspaceStats.monthRevenue.toFixed(2)} €</Text><Text style={s.note}>Chiffre d'affaires mensuel synchronisé. Résultat estimé : {workspaceStats.monthProfit.toFixed(2)} €.</Text></Card>
+    </> : <Card><Text style={s.cardTitle}>Données de vente non connectées</Text><Text style={s.body}>Connecte Resale Studio pour obtenir des statistiques réelles. Aucun chiffre n'est inventé.</Text></Card>}
+    <Card><Text style={s.cardTitle}>Analyses du scanner</Text><Text style={s.body}>{savedAnalyses.length} analyse(s) enregistrée(s) sur cet appareil.</Text>{savedAnalyses.slice(0,8).map(item=><View key={item.id} style={s.rowBetween}><Text style={s.body}>{new Date(item.createdAt).toLocaleDateString("fr-FR")}</Text><Text style={s.value}>{Number(item.profit).toFixed(2)} €</Text></View>)}</Card>
+  </>;
+
   const Assistant = () => <>
     <Heading>Assistant stratégique</Heading><Text style={s.sub}>Préparation de l'assistant connecté au moteur IA serveur.</Text>
     <Card><Text style={s.goldLabel}>EXEMPLES DE MISSIONS</Text>{["Analyser mes catégories les plus rentables","Construire un plan pour atteindre mon objectif mensuel","Repérer les risques dans mon stock"].map(t=><Text key={t} style={s.body}>• {t}</Text>)}</Card>
@@ -172,9 +196,9 @@ function AppContent() {
 
   return <View style={s.safe}><ExpoStatusBar style="light" backgroundColor="#0D0E10" /><Header style={{paddingTop:Math.max(insets.top,12)}}/>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      {active==="home"?<Dashboard/>:active==="scanner"?<Scanner/>:active==="radar"?<Niches/>:active==="assistant"?<Assistant/>:active==="settings"?<Settings/>:<Generic/>}
+      {active==="home"?<Dashboard/>:active==="scanner"?<Scanner/>:active==="radar"?<Niches/>:active==="stock"?<Stock/>:active==="analytics"?<Analytics/>:active==="assistant"?<Assistant/>:active==="settings"?<Settings/>:<Generic/>}
     </ScrollView>
-    <View style={[s.bottom,{height:66+insets.bottom,paddingBottom:insets.bottom}]}>{modules.filter(m=>["home","radar","scanner","assistant","analytics"].includes(m[0])).map(m=><Pressable key={m[0]} onPress={()=>nav(m[0])} style={s.navItem}><Text style={[s.navIcon,{color:active===m[0]?GOLD:MUTED}]}>{({home:"⌂",radar:"◉",scanner:"⌕",assistant:"✧",analytics:"▥"})[m[0]]}</Text><Text style={[s.navText,{color:active===m[0]?GOLD:MUTED}]}>{({home:"Accueil",radar:"Niches",scanner:"Scanner",assistant:"IA",analytics:"Stats"})[m[0]]}</Text></Pressable>)}</View>
+    <View style={[s.bottom,{height:66+insets.bottom,paddingBottom:insets.bottom}]}>{modules.filter(m=>["home","radar","stock","scanner","analytics"].includes(m[0])).map(m=><Pressable key={m[0]} onPress={()=>nav(m[0])} style={s.navItem}><Text style={[s.navIcon,{color:active===m[0]?GOLD:MUTED}]}>{({home:"⌂",radar:"◉",stock:"▣",scanner:"⌕",assistant:"✧",analytics:"▥"})[m[0]]}</Text><Text style={[s.navText,{color:active===m[0]?GOLD:MUTED}]}>{({home:"Accueil",radar:"Niches",stock:"Stock",scanner:"Scanner",assistant:"IA",analytics:"Stats"})[m[0]]}</Text></Pressable>)}</View>
   </View>;
 }
 
