@@ -44,8 +44,8 @@ export const commands = [
     .setDescription("Découvre des marques et catégories à tester selon ton profil."),
 
   new SlashCommandBuilder()
-    .setName("source")
-    .setDescription("Affiche l’URL et le format sécurisé pour connecter une source d’annonces autorisée."),
+    .setName("instantalert")
+    .setDescription("Affiche la connexion InstantAlert vers Automate et Resale Bot Pro."),
   new SlashCommandBuilder()
     .setName("test-webhook")
     .setDescription("Teste la réception sécurisée des annonces et la détection des doublons."),
