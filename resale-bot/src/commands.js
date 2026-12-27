@@ -22,6 +22,20 @@ export const commands = [
     .setDescription("Affiche tes recherches personnalisées actives."),
 
 
+
+  new SlashCommandBuilder()
+    .setName("comparatif")
+    .setDescription("Compare deux annonces, y compris des annonces externes, à partir de leurs statistiques.")
+    .addStringOption(option => option.setName("titre_a").setDescription("Titre de la première annonce").setRequired(true).setMaxLength(100))
+    .addNumberOption(option => option.setName("prix_a").setDescription("Prix de la première annonce (€)").setRequired(true).setMinValue(0))
+    .addIntegerOption(option => option.setName("jours_a").setDescription("Nombre de jours en ligne pour A").setRequired(true).setMinValue(0).setMaxValue(3650))
+    .addIntegerOption(option => option.setName("vues_a").setDescription("Nombre de vues pour A").setRequired(true).setMinValue(0))
+    .addIntegerOption(option => option.setName("favoris_a").setDescription("Nombre de favoris pour A").setRequired(true).setMinValue(0))
+    .addStringOption(option => option.setName("titre_b").setDescription("Titre de la deuxième annonce").setRequired(true).setMaxLength(100))
+    .addNumberOption(option => option.setName("prix_b").setDescription("Prix de la deuxième annonce (€)").setRequired(true).setMinValue(0))
+    .addIntegerOption(option => option.setName("jours_b").setDescription("Nombre de jours en ligne pour B").setRequired(true).setMinValue(0).setMaxValue(3650))
+    .addIntegerOption(option => option.setName("vues_b").setDescription("Nombre de vues pour B").setRequired(true).setMinValue(0))
+    .addIntegerOption(option => option.setName("favoris_b").setDescription("Nombre de favoris pour B").setRequired(true).setMinValue(0)),
   new SlashCommandBuilder()
     .setName("apprentissage")
     .setDescription("Analyse tes achats et ventes pour adapter ton profil de revente."),
