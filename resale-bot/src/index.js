@@ -413,7 +413,7 @@ client.on(Events.InteractionCreate, async interaction => {
 
     if (interaction.commandName === "test-webhook") {
       await interaction.deferReply({ ephemeral: true });
-      if (!INGEST_SECRET || INGEST_SECRET.length < 24) {
+      if (ingestSecret.length < 24) {
         return interaction.editReply("🔴 Test impossible : INGEST_SECRET n'est pas configuré correctement sur Wispbyte.");
       }
       const webhookUrl = `http://127.0.0.1:${INGEST_PORT}/webhook/announcements`;
