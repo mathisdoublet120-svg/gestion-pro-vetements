@@ -220,25 +220,32 @@ async function saveOpportunity(opportunity) {
   if (!supabaseConfigured) throw new Error("Synchronisation Supabase non configurée.");
   const userId = String(SUPABASE_USER_ID).trim();
   const listingUrl = String(opportunity.listing_url || "").trim();
-  if (!listingUrl) throw new Error("Lien d'annonce obligatoire pour enregistrer une opportunité sans doublon.");
-
-  // L'index unique Supabase et l'upsert rendent la déduplication atomique,
-  // même si deux webhooks reçoivent la même annonce en même temps.
   const endpoint = new URL("/rest/v1/resale_opportunities", supabaseUrl);
-  endpoint.searchParams.set("on_conflict", "user_id,listing_url");
+  const hasListingUrl = Boolean(listingUrl);
+
+  // Pour les annonces avec URL, l'index unique et l'upsert rendent
+  // la déduplication atomique, même lors de webhooks simultanés.
+  if (hasListingUrl) endpoint.searchParams.set("on_conflict", "user_id,listing_url");
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       apikey: supabaseKey,
       "Content-Type": "application/json",
-      Prefer: "resolution=ignore-duplicates,return=representation"
+      Prefer: hasListingUrl
+        ? "resolution=ignore-duplicates,return=representation"
+        : "return=minimal"
     },
-    body: JSON.stringify({ user_id: userId, ...opportunity, listing_url: listingUrl })
+    body: JSON.stringify({
+      user_id: userId,
+      ...opportunity,
+      listing_url: hasListingUrl ? listingUrl : null
+    })
   });
   if (!response.ok) {
     const details = await response.text();
     throw new Error(`Supabase HTTP ${response.status}: ${details.slice(0, 250)}`);
   }
+  if (!hasListingUrl) return { duplicate: false };
   const rows = await response.json();
   return { duplicate: Array.isArray(rows) && rows.length === 0 };
 }
