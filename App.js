@@ -2134,7 +2134,7 @@ const salesGroups = useMemo(() => {
   <Panel title="SÉLECTION DES ACHATS">
     <Text style={styles.rowDetail}>Resale Bot Pro sert à détecter et comparer les bonnes affaires. Une opportunité affichée ici n’est jamais ajoutée automatiquement au stock : la décision d’achat reste manuelle. Resale Studio conserve séparément la gestion des achats, du stock et des ventes.</Text>
   </Panel>
-</>}}
+</>}
 
 {tab === 'Accueil' && <>
     <View style={styles.hero}>
