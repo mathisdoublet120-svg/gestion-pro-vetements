@@ -887,10 +887,16 @@ const [salesPeriod, setSalesPeriod] = useState('Par mois');
       setOpportunities(data || []);
       setOpportunitiesStatus((data || []).length
         ? (data.length + ' opportunité(s) enregistrée(s).')
-        : 'Aucune opportunité enregistrée pour le moment. Lance /scanner sur Discord.');
+        : 'En attente des annonces envoyées par Resale Bot Pro sur Discord. Les nouvelles opportunités apparaîtront automatiquement ici.');
     };
     loadOpportunities();
-    return () => { cancelled = true; };
+    // L'application reçoit les nouvelles opportunités envoyées par le bot Discord.
+    // Rafraîchissement périodique tant que l'onglet Bot est ouvert.
+    const refreshTimer = setInterval(loadOpportunities, 20000);
+    return () => {
+      cancelled = true;
+      clearInterval(refreshTimer);
+    };
   }, [tab, syncUserId, opportunitiesReload]);
 
   const products = db.products || [];
@@ -2124,7 +2130,7 @@ const salesGroups = useMemo(() => {
         {!!item.listing_url && <Button title="Voir l’annonce originale" onPress={() => Linking.openURL(item.listing_url).catch(() => Alert.alert('Lien indisponible', 'Impossible d’ouvrir cette annonce.'))} />}
       </View>
     ))}
-    {!opportunities.length && <Text style={styles.empty}>Aucune opportunité pour le moment. Le flux se remplira lorsque le moteur Discord enregistrera des annonces dans Supabase.</Text>}
+    {!opportunities.length && <Text style={styles.empty}>En attente d'une annonce envoyée par le bot Discord. Les nouvelles opportunités seront ajoutées ici automatiquement, sans créer de stock.</Text>}
   </Panel>
   <Panel title="COMMANDES DU MOTEUR DISCORD">
     <View style={styles.botCommand}><Text style={styles.botCommandName}>/scanner</Text><Text style={styles.botCommandDetail}>Lance une recherche d’opportunités depuis le moteur connecté.</Text></View>
