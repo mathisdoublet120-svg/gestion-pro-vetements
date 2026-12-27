@@ -1,0 +1,98 @@
+name: Resale Bot Pro - Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "App.js"
+      - "app.json"
+      - "app.config.js"
+      - "package.json"
+      - "package-lock.json"
+      - "babel.config.js"
+      - "assets/**"
+      - "src/**"
+      - "resale-bot/**"
+      - ".github/workflows/resale-bot-pro-android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resale-bot-pro-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-discord-engine:
+    name: Validate Discord detection engine
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: resale-bot
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install bot dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check bot source and slash commands
+        run: npm run check
+
+  build:
+    name: Build Resale Bot Pro APK
+    runs-on: ubuntu-latest
+    needs: validate-discord-engine
+    env:
+      APP_VARIANT: bot
+      EXPO_PUBLIC_APP_VARIANT: bot
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install icon renderer
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp
+      - name: Generate app icons
+        run: node scripts/generate-app-icons.js
+      - name: Verify Supabase configuration
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || (echo "Missing EXPO_PUBLIC_SUPABASE_URL" && exit 1)
+          test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" || (echo "Missing EXPO_PUBLIC_SUPABASE_ANON_KEY" && exit 1)
+      - name: Test Supabase Auth API
+        env:
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          set -eu
+          CLEAN_URL="$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]' | sed 's:/*$::')"
+          CLEAN_KEY="$(printf '%s' "$SUPABASE_KEY" | tr -d '[:space:]')"
+          code=$(curl --silent --show-error --output /tmp/supabase-auth-response.txt --write-out "%{http_code}" --header "apikey: $CLEAN_KEY" --header "Authorization: Bearer $CLEAN_KEY" "$CLEAN_URL/auth/v1/settings")
+          test "$code" = "200" || (echo "Supabase Auth API test failed (HTTP $code)." && exit 1)
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: resale-bot-pro-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
