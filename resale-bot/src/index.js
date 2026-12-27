@@ -351,6 +351,8 @@ client.on(Events.InteractionCreate, async interaction => {
 
 
     if (interaction.commandName === "comparatif") {
+      console.log(`[COMPARATIF] Commande reçue de ${interaction.user?.tag || interaction.user?.id || "utilisateur inconnu"}.`);
+      await interaction.deferReply({ ephemeral: true });
       const readListing = suffix => ({
         title: interaction.options.getString(`titre_${suffix}`, true),
         price: interaction.options.getNumber(`prix_${suffix}`, true),
@@ -361,9 +363,8 @@ client.on(Events.InteractionCreate, async interaction => {
       const a = readListing("a");
       const b = readListing("b");
       if (a.favorites > a.views || b.favorites > b.views) {
-        return interaction.reply({
-          content: "Le nombre de favoris ne peut pas dépasser le nombre de vues. Vérifie les statistiques saisies.",
-          ephemeral: true
+        return interaction.editReply({
+          content: "Le nombre de favoris ne peut pas dépasser le nombre de vues. Vérifie les statistiques saisies."
         });
       }
       const metrics = item => ({
@@ -413,7 +414,8 @@ client.on(Events.InteractionCreate, async interaction => {
           { name: "Pistes à tester", value: observations.join("\n").slice(0, 1024), inline: false }
         )
         .setFooter({ text: "Compare des périodes similaires. Un favori n'est pas une vente et ces indicateurs ne prouvent pas à eux seuls la cause d'une performance." });
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+      console.log("[COMPARATIF] Analyse terminée, réponse envoyée.");
+      return interaction.editReply({ embeds: [embed] });
     }
 
     if (interaction.commandName === "apprentissage") {
