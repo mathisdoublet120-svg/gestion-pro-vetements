@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
-import { cloudConfigured, signInAndLoadWorkspace, restoreCloudSession, summarizeWorkspace } from "./src/resaleData";
+import { cloud, cloudConfigured, signInAndLoadWorkspace, restoreCloudSession, summarizeWorkspace } from "./src/resaleData";
 
 const GOLD = "#D6B45F";
 const MUTED = "#9A9A9A";
@@ -47,12 +47,28 @@ function AppContent() {
   const [workspaceStats, setWorkspaceStats] = useState(null);
   const [workspaceUpdatedAt, setWorkspaceUpdatedAt] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [savedAnalyses, setSavedAnalyses] = useState([]);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const prepareStockDraft = async item => {
     try {
       const key = "ri-stock-drafts-v1";
+      const draft = { ...item, draftId: Date.now().toString(), preparedAt: new Date().toISOString() };
       const existing = JSON.parse((await AsyncStorage.getItem(key)) || "[]");
-      await AsyncStorage.setItem(key, JSON.stringify([{ ...item, draftId: Date.now().toString(), preparedAt: new Date().toISOString() }, ...existing]));
-      Alert.alert("Fiche préparée", "L’article a été enregistré comme brouillon local. Il n’a pas encore été ajouté au stock Resale Studio.");
+      await AsyncStorage.setItem(key, JSON.stringify([draft, ...existing]));
+      let cloudSaved = false;
+      if (cloud) {
+        const { data: auth } = await cloud.auth.getUser();
+        if (auth?.user?.id) {
+          const { error } = await cloud.from("ri_opportunity_analyses").insert({
+            user_id: auth.user.id, item_label: String(item.title || "Vêtement"), brand: item.brand || null, category: item.category || null,
+            purchase_price: Number(item.buyPrice) || 0, target_sale_price: Number(item.targetPrice) || 0,
+            estimated_fees: Number(item.fees) || 0, other_costs: 0, notes: JSON.stringify({ ...item, localDraftId: draft.draftId })
+          });
+          if (error) throw error;
+          cloudSaved = true;
+        }
+      }
+      Alert.alert(cloudSaved ? "Fiche synchronisée" : "Fiche enregistrée", cloudSaved ? "Analyse enregistrée dans Resale Intelligent. L'article reste à valider avant son entrée dans le stock." : "Fiche conservée sur ce téléphone. Connecte Supabase pour la synchroniser. Elle n'est pas encore dans le stock opérationnel.");
     } catch (error) { Alert.alert("Enregistrement impossible", error?.message || "Réessaie."); }
   };
   const applyWorkspace = result => {
@@ -76,10 +92,23 @@ function AppContent() {
   };
   React.useEffect(() => {
     let active = true;
+    AsyncStorage.multiGet(["ri-goal-v1","ri-budget-v1","ri-scanner-history-v1"]).then(entries => {
+      if (!active) return;
+      const values = Object.fromEntries(entries);
+      if (values["ri-goal-v1"]) setGoal(values["ri-goal-v1"]);
+      if (values["ri-budget-v1"]) setBudget(values["ri-budget-v1"]);
+      if (values["ri-scanner-history-v1"]) { try { setSavedAnalyses(JSON.parse(values["ri-scanner-history-v1"])); } catch (error) {} }
+      setSettingsLoaded(true);
+    }).catch(() => setSettingsLoaded(true));
     restoreCloudSession().then(result => { if (active && result) applyWorkspace(result); })
       .catch(error => { if (active) { setCloudState("error"); setCloudError(error?.message || "Lecture cloud impossible."); } });
     return () => { active = false; };
   }, []);
+
+  React.useEffect(() => {
+    if (!settingsLoaded) return;
+    AsyncStorage.multiSet([["ri-goal-v1", String(goal)], ["ri-budget-v1", String(budget)]]).catch(() => {});
+  }, [goal, budget, settingsLoaded]);
 
   const profit = useMemo(() => (Number(sell)||0) - (Number(buy)||0) - (Number(fees)||0) - (Number(extra)||0), [buy,sell,fees,extra]);
   const roi = Number(buy) > 0 ? profit / Number(buy) * 100 : 0;
@@ -109,8 +138,9 @@ function AppContent() {
     <Text style={s.sub}>Renseigne les coûts et le prix de revente envisagé.</Text>
     {[["Prix d'achat (€)",buy,setBuy],["Prix de revente (€)",sell,setSell],["Frais estimés (€)",fees,setFees],["Autres coûts (€)",extra,setExtra]].map(([label,value,set])=><View key={label} style={{marginBottom:14}}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={set} keyboardType="decimal-pad" style={s.input}/></View>)}
     <Card><Text style={s.muted}>Bénéfice estimé</Text><Text style={[s.metric,{color:profit>=0? "#79C99A":"#F08A83"}]}>{profit.toFixed(2)} €</Text><View style={s.separator}/><View style={s.rowBetween}><Text style={s.body}>ROI sur achat</Text><Text style={s.value}>{roi.toFixed(1)} %</Text></View><Text style={s.note}>Calcul indicatif avant impôts et coûts non renseignés. Les frais réels dépendent de la transaction.</Text></Card>
-    <Pressable style={s.primary} onPress={()=>setSaved(true)}><Text style={s.primaryText}>Enregistrer l'analyse localement (démo)</Text></Pressable>
-    {saved ? <Text style={s.success}>Analyse marquée comme enregistrée dans cette session.</Text> : null}
+    <Pressable style={s.primary} onPress={async()=>{const item={id:Date.now().toString(),buy:Number(buy)||0,sell:Number(sell)||0,fees:Number(fees)||0,extra:Number(extra)||0,profit,roi,createdAt:new Date().toISOString()};const next=[item,...savedAnalyses].slice(0,100);setSavedAnalyses(next);try{await AsyncStorage.setItem("ri-scanner-history-v1",JSON.stringify(next));setSaved(true);}catch(error){Alert.alert("Erreur",error?.message||"Sauvegarde impossible.");}}}><Text style={s.primaryText}>Enregistrer cette analyse</Text></Pressable>
+    {saved ? <Text style={s.success}>Analyse enregistrée sur ce téléphone.</Text> : null}
+    {savedAnalyses.length ? <Card><Text style={s.cardTitle}>Historique des analyses ({savedAnalyses.length})</Text>{savedAnalyses.slice(0,5).map(item=><View key={item.id} style={s.rowBetween}><Text style={s.body}>{new Date(item.createdAt).toLocaleDateString("fr-FR")}</Text><Text style={s.value}>{Number(item.profit).toFixed(2)} €</Text></View>)}</Card> : null}
   </>;
 
   const Niches = () => <NicheCatalog onPrepareStock={prepareStockDraft} />;
