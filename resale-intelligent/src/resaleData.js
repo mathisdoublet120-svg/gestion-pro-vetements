@@ -66,3 +66,14 @@ export function summarizeWorkspace(workspace = {}) {
     stockCount: products.filter(x => Number(x.qty) > 0).length
   };
 }
+
+
+export async function loadBotOpportunities() {
+  if (!cloud) throw new Error('Configuration Supabase manquante.');
+  const { data: authData, error: authError } = await cloud.auth.getUser();
+  if (authError) throw authError;
+  if (!authData?.user?.id) throw new Error('Connecte-toi à ton compte pour consulter les opportunités.');
+  const { data, error } = await cloud.from('resale_opportunities').select('id,title,platform,purchase_price,resale_estimate,fees,profit,margin,score,recommendation,listing_url,image_url,created_at').eq('user_id', authData.user.id).order('created_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  return data || [];
+}
