@@ -490,7 +490,7 @@ client.on(Events.InteractionCreate, async interaction => {
         .setColor(configured ? 0x42c98a : 0xd6b36a)
         .setTitle("Connecteur de source — Resale Bot Pro")
         .setDescription(configured
-          ? "Le relais InstantAlert est prêt à recevoir les notifications Android transmises par MacroDroid."
+          ? "Le relais InstantAlert est prêt à recevoir les notifications Android transmises par Automate."
           : "La passerelle existe, mais il manque sa configuration publique. Configure PUBLIC_INGEST_URL et INGEST_SECRET sur l'hébergement.")
         .addFields(
           { name: "État", value: configured ? "🟢 Prête à recevoir" : "🟠 Configuration incomplète", inline: false },
@@ -498,7 +498,7 @@ client.on(Events.InteractionCreate, async interaction => {
           { name: "Authentification", value: "En-tête HTTP x-ingest-secret obligatoire. Ne partage jamais cette clé dans Discord.", inline: false },
           { name: "Données exigées", value: "`platform`, `title`, `price`, `resale_estimate`, `listing_url`. L'estimation de revente doit venir d'une source de prix fiable, elle n'est pas inventée par le bot.", inline: false }
         )
-        .setFooter({ text: "Flux : notification InstantAlert → MacroDroid → application Resale Bot Pro. Configure la macro Android selon INSTANTALERT-INTEGRATION.md." });
+        .setFooter({ text: "Flux : notification InstantAlert → Automate → application Resale Bot Pro. Configure la macro Android selon INSTANTALERT-INTEGRATION.md." });
       await interaction.reply({ embeds: [embed], ephemeral: true });
       return;
     }
@@ -826,7 +826,7 @@ function normalizeInstantAlertNotification(input, remainingBudget = 300) {
   const urlMatch = combined.match(/https?:\/\/[^\s<>"]+/i);
   const listingUrl = String(input.listing_url || input.url || urlMatch?.[0] || "").replace(/[),.;]+$/, "");
   if (!/^https?:\/\//i.test(listingUrl) || !/vinted\./i.test(listingUrl)) {
-    throw new Error("Lien Vinted introuvable dans la notification. Ajoute l’URL de l’annonce dans le texte transmis par MacroDroid.");
+    throw new Error("Lien Vinted introuvable dans la notification. Ajoute l’URL de l’annonce dans le texte transmis par Automate.");
   }
   const priceText = combined.match(/(?:€|EUR)\s*(\d{1,5}(?:[.,]\d{1,2})?)|(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:€|EUR)/i);
   const price = Number(String(input.price || (priceText?.[1] || priceText?.[2] || "")).replace(",", "."));
