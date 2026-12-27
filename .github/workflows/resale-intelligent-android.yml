@@ -1,0 +1,68 @@
+name: Resale Intelligent - Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "resale-intelligent/**"
+      - "assets/icon-intelligence.png"
+      - "assets/foreground-intelligence.png"
+      - ".github/workflows/resale-intelligent-android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resale-intelligent-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Resale Intelligent APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: resale-intelligent
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Intelligence dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install icon renderer
+        working-directory: .
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp
+      - name: Generate Intelligence app icons
+        working-directory: .
+        env:
+          APP_VARIANT: intelligence
+        run: node scripts/generate-app-icons.js
+      - name: Verify Supabase configuration
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || (echo "Missing EXPO_PUBLIC_SUPABASE_URL" && exit 1)
+          test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" || (echo "Missing EXPO_PUBLIC_SUPABASE_ANON_KEY" && exit 1)
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: resale-intelligence-apk
+          path: resale-intelligent/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
