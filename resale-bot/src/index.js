@@ -18,6 +18,7 @@ const supabaseConfigured = Boolean(supabaseUrl && supabaseKey && SUPABASE_USER_I
 const alertChannelId = String(DISCORD_ALERT_CHANNEL_ID || "").trim();
 const ingestSecret = String(process.env.INGEST_SECRET || "").trim();
 const ingestPort = Number(process.env.INGEST_PORT || process.env.PORT || 3000);
+let publicIngestUrl = String(process.env.PUBLIC_INGEST_URL || "").trim().replace(/\/+$/, "");
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
@@ -473,6 +474,35 @@ client.on(Events.InteractionCreate, async interaction => {
       return interaction.editReply({ embeds: [embed] });
     }
 
+    if (interaction.commandName === "source") {
+      const endpoint = publicIngestUrl ? `${publicIngestUrl}/webhook/announcements` : "";
+      const configured = ingestSecret.length >= 24 && Boolean(endpoint);
+      const payload = {
+        platform: "Vinted",
+        title: "Titre exact de l'annonce",
+        price: 18,
+        resale_estimate: 45,
+        fees: 2,
+        listing_url: "https://www.vinted.fr/items/1234567890",
+        image_url: "https://exemple.fr/image.jpg"
+      };
+      const embed = new EmbedBuilder()
+        .setColor(configured ? 0x42c98a : 0xd6b36a)
+        .setTitle("Connecteur de source — Resale Bot Pro")
+        .setDescription(configured
+          ? "La passerelle sécurisée est prête à recevoir des annonces d'une source autorisée."
+          : "La passerelle existe, mais il manque sa configuration publique. Configure PUBLIC_INGEST_URL et INGEST_SECRET sur l'hébergement.")
+        .addFields(
+          { name: "État", value: configured ? "🟢 Prête à recevoir" : "🟠 Configuration incomplète", inline: false },
+          { name: "URL de réception", value: endpoint || "URL HTTPS publique non détectée", inline: false },
+          { name: "Authentification", value: "En-tête HTTP x-ingest-secret obligatoire. Ne partage jamais cette clé dans Discord.", inline: false },
+          { name: "Données exigées", value: "`platform`, `title`, `price`, `resale_estimate`, `listing_url`. L'estimation de revente doit venir d'une source de prix fiable, elle n'est pas inventée par le bot.", inline: false }
+        )
+        .setFooter({ text: "Aucune collecte Vinted/Leboncoin native : connecte uniquement une API ou un flux autorisé." });
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+      return;
+    }
+
     if (interaction.commandName === "test-webhook") {
       await interaction.deferReply({ ephemeral: true });
       if (ingestSecret.length < 24) {
@@ -836,7 +866,8 @@ function startIngestionServer() {
         addr: "127.0.0.1:" + ingestPort,
         authtoken_from_env: true
       });
-      console.log("Passerelle HTTPS sécurisée : " + tunnel.url() + "/webhook/announcements");
+      publicIngestUrl = String(tunnel.url()).replace(/\/+$/, "");
+      console.log("Passerelle HTTPS sécurisée : " + publicIngestUrl + "/webhook/announcements");
     } catch (error) {
       console.error("Démarrage du tunnel HTTPS ngrok impossible :", error);
     }
