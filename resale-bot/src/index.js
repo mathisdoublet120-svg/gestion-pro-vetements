@@ -815,6 +815,45 @@ function normalizeIncomingListing(input, remainingBudget = 300) {
   return { title, platform, purchase_price: price, resale_estimate: resale, fees, profit: evaluation.profit, margin: evaluation.margin, score: evaluation.score, recommendation: evaluation.recommendation, listing_url: listingUrl, image_url: /^https?:\/\//i.test(image) ? image : null };
 }
 
+function normalizeInstantAlertNotification(input, remainingBudget = 300) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Notification JSON invalide.");
+  const app = String(input.packageName || input.app || input.source || "InstantAlert");
+  if (!/instant.?alert/i.test(app)) throw new Error("Cette passerelle accepte uniquement les notifications InstantAlert.");
+  const notificationTitle = cleanLabel(input.notificationTitle || input.title || "");
+  const notificationText = cleanLabel(input.notificationText || input.text || input.body || "");
+  const combined = [notificationTitle, notificationText].filter(Boolean).join(" — ");
+  if (!combined) throw new Error("Notification vide.");
+  const urlMatch = combined.match(/https?:\/\/[^\s<>"]+/i);
+  const listingUrl = String(input.listing_url || input.url || urlMatch?.[0] || "").replace(/[),.;]+$/, "");
+  if (!/^https?:\/\//i.test(listingUrl) || !/vinted\./i.test(listingUrl)) {
+    throw new Error("Lien Vinted introuvable dans la notification. Ajoute l’URL de l’annonce dans le texte transmis par MacroDroid.");
+  }
+  const priceText = combined.match(/(?:€|EUR)\s*(\d{1,5}(?:[.,]\d{1,2})?)|(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:€|EUR)/i);
+  const price = Number(String(input.price || (priceText?.[1] || priceText?.[2] || "")).replace(",", "."));
+  if (!Number.isFinite(price) || price <= 0 || price > 100000) throw new Error("Prix Vinted introuvable dans la notification.");
+  const title = String(input.itemTitle || notificationTitle || notificationText || "Annonce Vinted reçue").slice(0, 180);
+  const resale = Number(input.resale_estimate || 0);
+  const fees = Math.max(0, Number(input.fees || 0));
+  const hasEstimate = Number.isFinite(resale) && resale > 0;
+  const evaluation = hasEstimate
+    ? evaluateDeal(price, resale, fees, remainingBudget)
+    : { profit: 0, margin: 0, score: 0, recommendation: "À ANALYSER — estimation de revente manquante" };
+  const image = String(input.image_url || "").trim();
+  return {
+    title,
+    platform: "Vinted",
+    purchase_price: price,
+    resale_estimate: hasEstimate ? resale : 0,
+    fees,
+    profit: evaluation.profit,
+    margin: evaluation.margin,
+    score: evaluation.score,
+    recommendation: evaluation.recommendation,
+    listing_url: listingUrl,
+    image_url: /^https?:\/\//i.test(image) ? image : null
+  };
+}
+
 function startIngestionServer() {
   const server = createServer(async (req, res) => {
     const send = (status, data) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(JSON.stringify(data)); };
@@ -829,7 +868,9 @@ function startIngestionServer() {
         webhookConfigured: ingestSecret.length >= 24
       });
     }
-    if (req.method !== "POST" || req.url !== "/webhook/announcements") return send(404, { ok: false, error: "Route introuvable." });
+    const isInstantAlert = req.method === "POST" && req.url === "/webhook/instantalert";
+    const isGenericAnnouncement = req.method === "POST" && req.url === "/webhook/announcements";
+    if (!isInstantAlert && !isGenericAnnouncement) return send(404, { ok: false, error: "Route introuvable." });
     if (ingestSecret.length < 24) return send(503, { ok: false, error: "Passerelle non configurée." });
     if (req.headers["x-ingest-secret"] !== ingestSecret) return send(401, { ok: false, error: "Authentification invalide." });
     try {
@@ -837,7 +878,10 @@ function startIngestionServer() {
       for await (const chunk of req) { bytes += chunk.length; if (bytes > MAX_WEBHOOK_BYTES) { send(413, { ok: false, error: "Charge utile trop volumineuse." }); req.destroy(); return; } raw += chunk.toString("utf8"); }
       if (!supabaseConfigured) throw new Error("Synchronisation Supabase non configurée.");
       const remainingBudget = await getMonthlyBudgetRemaining();
-      const listing = normalizeIncomingListing(JSON.parse(raw), remainingBudget);
+      const incoming = JSON.parse(raw);
+      const listing = isInstantAlert
+        ? normalizeInstantAlertNotification(incoming, remainingBudget)
+        : normalizeIncomingListing(incoming, remainingBudget);
       const profiles = await listSearchProfiles();
       const matched = matchingProfiles(listing, profiles);
       if (matched.length) {
