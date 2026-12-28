@@ -53,7 +53,7 @@ const roi=num(buy)>0?profit/num(buy)*100:null;
 const categories=["Toutes",...new Set(catalog.map(x=>x.category))];
 const brands=["Toutes",...new Set(catalog.flatMap(x=>x.brands))];
 const filtered=catalog.filter(x=>(category==="Toutes"||x.category===category)&&(season==="Toutes"||x.season===season)&&(brandFilter==="Toutes"||x.brands.includes(brandFilter))&&(query.trim()===""||(x.title+" "+x.category+" "+x.brands.join(" ")+" "+x.keywords).toLowerCase().includes(query.toLowerCase())));
-const open=item=>{S(item);B("");M(item.title);Z("");C("");COND("");P("");R("");D("");A("");V("");F("");Y("");U("");TP("15");TR("50");};
+const open=item=>{S(item);B("");M(item.title);Z("");C("");COND("");P("");R("");D("");setImagePayload({});setAiAnalysis(null);setAiLoading(false);A("");V("");F("");Y("");U("");TP("15");TR("50");};
 const toggleCompare=item=>SETCOMPARE(old=>old.some(x=>x.id===item.id)?old.filter(x=>x.id!==item.id):old.length>=4?(Alert.alert("Comparateur","Tu peux comparer jusqu’à 4 catégories à la fois."),old):[...old,item]);
 const pickPhoto=async(setPhoto,slot)=>{
  try{
@@ -65,9 +65,10 @@ const pickPhoto=async(setPhoto,slot)=>{
   const extension=(asset.fileName?.split(".").pop()||asset.uri.split(".").pop()?.split("?")[0]||"jpg").toLowerCase();
   if(!asset.base64){Alert.alert("Photo non analysable","Cette photo n’a pas pu être préparée. Choisis une autre image.");return;}
   if(asset.base64.length>2800000){Alert.alert("Photo trop volumineuse","Choisis une image plus légère (environ 2 Mo maximum par photo).");return;}
-  const mimeType=asset.mimeType||(/^(png)$/.test(extension)?"image/png":/^(webp)$/.test(extension)?"image/webp":"image/jpeg");
+  const inferredMimeType=extension==="png"?"image/png":extension==="webp"?"image/webp":/^(jpg|jpeg)$/.test(extension)?"image/jpeg":"";
+  const mimeType=asset.mimeType||inferredMimeType;
   if(!["image/jpeg","image/png","image/webp"].includes(mimeType)){Alert.alert("Format non pris en charge","Utilise une photo JPG, PNG ou WEBP.");return;}
-  const safeExtension=/^(jpg|jpeg|png|webp|heic)$/.test(extension)?extension:"jpg";
+  const safeExtension=/^(jpg|jpeg|png|webp)$/.test(extension)?extension:"jpg";
   const destination=(FileSystem.documentDirectory||FileSystem.cacheDirectory)+`resale-intelligent-${slot}-${Date.now()}.${safeExtension}`;
   await FileSystem.copyAsync({from:asset.uri,to:destination});
   setPhoto(destination);
