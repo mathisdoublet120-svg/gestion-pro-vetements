@@ -86,18 +86,18 @@ export default function App() {
         <Text style={{ color: "#F5F6F8", fontSize: 21, fontWeight: "900", letterSpacing: 0.6 }}>RESALE <Text style={{ color: GREEN }}>INTELLIGENT</Text></Text>
         <Text style={{ color: MUTED, fontSize: 10, letterSpacing: 1.5, marginTop: 4 }}>RECHERCHE · COMPARAISON · ANALYSE DE NICHES</Text>
       </Animated.View>
-      <ScrollView horizontal style={{ flexGrow: 0, height: 60 }} contentContainerStyle={{ height: 60, alignItems: "center", paddingHorizontal: 12, gap: 7 }} showsHorizontalScrollIndicator={false}>
-        {NAV.map(([id,label]) => (
-          <TouchableOpacity key={id} onPress={() => setTab(id)} style={{ height: 42, paddingHorizontal: 14, justifyContent: "center", alignItems: "center", borderRadius: 11, backgroundColor: tab === id ? GREEN : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640", transform: [{ scale: tab === id ? 1.04 : 1 }] }}>
-            <Text style={{ color: tab === id ? "#07140B" : "#E8EAF0", fontSize: 11, fontWeight: "900" }}>{id === "saved" ? label + " (" + analyses.length + ")" : label}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
       <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }, { scale: pageScale }] }}>
         <NicheCatalog section={tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />
       </Animated.View>
-      <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", paddingTop: 8, paddingBottom: 6, paddingHorizontal: 12, backgroundColor: "#090B0E" }}>
-        <Text style={{ color: MUTED, textAlign: "center", fontSize: 9 }}>{loaded ? "Analyses enregistrées sur cet appareil · aucune création automatique de stock" : "Chargement des analyses…"}</Text>
+      <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", backgroundColor: "#0D1015", paddingTop: 8, paddingBottom: 4 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: "center", paddingHorizontal: 10, gap: 8 }}>
+          {NAV.map(([id,label]) => (
+            <TouchableOpacity key={id} accessibilityRole="button" accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)} style={{ minWidth: 76, height: 48, paddingHorizontal: 12, justifyContent: "center", alignItems: "center", borderRadius: 12, backgroundColor: tab === id ? "#173B29" : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640", transform: [{ scale: tab === id ? 1.04 : 1 }] }}>
+              <Text numberOfLines={1} style={{ color: tab === id ? GREEN : "#C7CBD2", fontSize: 10, fontWeight: "900" }}>{id === "saved" ? label + " (" + analyses.length + ")" : label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        <Text style={{ color: MUTED, textAlign: "center", fontSize: 9, paddingTop: 5 }}>{loaded ? "Analyses conservées sur cet appareil" : "Chargement des analyses…"}</Text>
       </View>
     </SafeAreaView>
     </SafeAreaProvider>
