@@ -113,9 +113,7 @@ Deno.serve(async (req) => {
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 50_000);
-    let response: Response;
-    try {
-      response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${openAiKey}`,
@@ -130,10 +128,7 @@ Deno.serve(async (req) => {
           store: false,
         }),
         signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
+      }).finally(() => clearTimeout(timeout));
 
     const payload = await response.json();
     if (!response.ok) {
@@ -162,7 +157,6 @@ Deno.serve(async (req) => {
         model: Deno.env.get("OPENAI_VISION_MODEL") || "gpt-6.3-astra",
         analyzedAt: new Date().toISOString(),
         imageCount: images.length,
-        userId: authData.user.id,
         note: "Identification visuelle indicative : vérifie les logos, étiquettes et défauts avant publication ou achat.",
       },
     });
