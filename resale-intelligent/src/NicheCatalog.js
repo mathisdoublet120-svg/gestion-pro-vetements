@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Alert, Image, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, Alert, Animated, Easing, Image, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 const GREEN="#35E879", MUTED="#9A9DA5", BG="#090B0E", PANEL="#15191F", BORDER="#2C333D";
 const catalog=[
@@ -14,11 +14,31 @@ const catalog=[
 ];
 const num=v=>Number(String(v||"").replace(",","."))||0;
 const eur=v=>num(v).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
-const card={backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:15,padding:14,marginBottom:10};
+const card={backgroundColor:"#141922",borderWidth:1,borderColor:"#2A323E",borderRadius:18,padding:15,marginBottom:11,shadowColor:"#000000",shadowOpacity:0.16,shadowRadius:12,elevation:3};
+function MotionPressable({children,style,onPress,disabled=false,...props}){
+  const scale=useRef(new Animated.Value(1)).current;
+  const [reduceMotion,setReduceMotion]=useState(false);
+  useEffect(()=>{
+    let mounted=true;
+    AccessibilityInfo.isReduceMotionEnabled?.().then(value=>{if(mounted)setReduceMotion(!!value);}).catch(()=>{});
+    const subscription=AccessibilityInfo.addEventListener?.("reduceMotionChanged",value=>setReduceMotion(!!value));
+    return ()=>{mounted=false;subscription?.remove?.();scale.stopAnimation();};
+  },[scale]);
+  const animate=toValue=>{
+    scale.stopAnimation();
+    if(reduceMotion){scale.setValue(1);return;}
+    Animated.spring(scale,{toValue,damping:19,stiffness:280,mass:0.55,useNativeDriver:true,overshootClamping:false}).start();
+  };
+  return <Animated.View style={{transform:[{scale}]}}>
+    <MotionPressable {...props} disabled={disabled} activeOpacity={1} onPressIn={()=>animate(0.975)} onPressOut={()=>animate(1)} onPress={onPress} style={style}>
+      {children}
+    </MotionPressable>
+  </Animated.View>;
+}
 function Txt({children,style}){return <Text style={[{color:"#F5F6F8"},style]}>{children}</Text>}
-function Field({label,value,onChangeText,placeholder,keyboardType="default"}){return <View style={{marginTop:10}}><Text style={{color:"#D7D9DE",fontSize:11,fontWeight:"700",marginBottom:5}}>{label}</Text><TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder||label} placeholderTextColor="#777B84" style={{backgroundColor:"#0C0E12",color:"#FFF",borderWidth:1,borderColor:"#30343D",borderRadius:10,padding:11,fontSize:13}}/></View>}
-function Chip({label,active,onPress}){return <TouchableOpacity onPress={onPress} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,backgroundColor:active?GREEN:"#20252D",borderWidth:1,borderColor:active?GREEN:"#343B46",marginRight:7,marginBottom:7}}><Text style={{color:active?"#07140B":"#E5E7EB",fontSize:11,fontWeight:"800"}}>{label}</Text></TouchableOpacity>}
-function Action({title,onPress,secondary=false,disabled=false}){return <TouchableOpacity disabled={disabled} onPress={onPress} style={{flex:1,padding:13,borderRadius:12,alignItems:"center",justifyContent:"center",backgroundColor:secondary?"#11151A":GREEN,borderWidth:secondary?1:0,borderColor:"#737985",opacity:disabled?0.4:1}}><Text style={{color:secondary?"#F4F5F7":"#07140B",fontWeight:"900",fontSize:11,textAlign:"center"}}>{title}</Text></TouchableOpacity>}
+function Field({label,value,onChangeText,placeholder,keyboardType="default"}){return <View style={{marginTop:10}}><Text style={{color:"#D7D9DE",fontSize:11,fontWeight:"700",marginBottom:5}}>{label}</Text><TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder||label} placeholderTextColor="#777B84" style={{backgroundColor:"#0D1219",color:"#F7F8FA",borderWidth:1,borderColor:"#303A48",borderRadius:12,padding:12,fontSize:14}}/></View>}
+function Chip({label,active,onPress}){return <TouchableOpacity onPress={onPress} style={{minHeight:38,paddingHorizontal:13,paddingVertical:9,borderRadius:18,backgroundColor:active?"#1D4932":"#1A2029",borderWidth:1,borderColor:active?"#35E879":"#303946",marginRight:7,marginBottom:7}}><Text style={{color:active?"#07140B":"#E5E7EB",fontSize:11,fontWeight:"800"}}>{label}</Text></TouchableOpacity>}
+function Action({title,onPress,secondary=false,disabled=false}){return <TouchableOpacity disabled={disabled} onPress={onPress} style={{flex:1,padding:13,borderRadius:12,alignItems:"center",justifyContent:"center",backgroundColor:secondary?"#171D26":GREEN,borderWidth:secondary?1:0,borderColor:"#394454",opacity:disabled?0.38:1}}><Text style={{color:secondary?"#F4F5F7":"#07140B",fontWeight:"900",fontSize:11,textAlign:"center"}}>{title}</Text></TouchableOpacity>}
 export default function NicheCatalog({section,analyses=[],onSaveAnalysis,onDeleteAnalysis,onNavigate}){
 const [selected,S]=useState(null),[query,Q]=useState(""),[category,CAT]=useState("Toutes"),[season,SEA]=useState("Toutes"),[brandFilter,BRF]=useState("Toutes"),[compare,SETCOMPARE]=useState([]);
 const [brand,B]=useState(""),[model,M]=useState(""),[size,Z]=useState(""),[color,C]=useState(""),[condition,COND]=useState(""),[photo,P]=useState(""),[back,R]=useState(""),[detail,D]=useState(""),[buy,A]=useState(""),[sell,V]=useState(""),[fees,F]=useState(""),[days,Y]=useState(""),[url,U]=useState(""),[targetProfit,TP]=useState("15"),[targetRoi,TR]=useState("50");
@@ -31,9 +51,9 @@ const brands=["Toutes",...new Set(catalog.flatMap(x=>x.brands))];
 const filtered=catalog.filter(x=>(category==="Toutes"||x.category===category)&&(season==="Toutes"||x.season===season)&&(brandFilter==="Toutes"||x.brands.includes(brandFilter))&&(query.trim()===""||(x.title+" "+x.category+" "+x.brands.join(" ")+" "+x.keywords).toLowerCase().includes(query.toLowerCase())));
 const open=item=>{S(item);B("");M(item.title);Z("");C("");COND("");P("");R("");D("");A("");V("");F("");Y("");U("");TP("15");TR("50");};
 const toggleCompare=item=>SETCOMPARE(old=>old.some(x=>x.id===item.id)?old.filter(x=>x.id!==item.id):old.length>=4?(Alert.alert("Comparateur","Tu peux comparer jusqu’à 4 catégories à la fois."),old):[...old,item]);
-const heading=(title,sub)=> <View style={{marginBottom:14}}><Txt style={{fontSize:23,fontWeight:"900"}}>{title}</Txt><Txt style={{color:MUTED,fontSize:12,lineHeight:19,marginTop:5}}>{sub}</Txt></View>;
+const heading=(title,sub)=> <View style={{marginBottom:14}}><Txt style={{fontSize:23,fontWeight:"900"}}>{title}</Txt><Txt style={{color:MUTED,fontSize:12,lineHeight:19,marginTop:6,letterSpacing:0.05}}>{sub}</Txt></View>;
 if(selected)return <ScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:16,paddingBottom:30}} showsVerticalScrollIndicator={false}>
-<TouchableOpacity onPress={()=>S(null)} style={{paddingVertical:12}}><Text style={{color:GREEN,fontWeight:"800"}}>‹ Retour à l’exploration</Text></TouchableOpacity>
+<TouchableOpacity onPress={()=>S(null)} style={{paddingVertical:14,minHeight:48,justifyContent:"center"}}><Text style={{color:GREEN,fontWeight:"800"}}>‹ Retour à l’exploration</Text></TouchableOpacity>
 <Text style={{color:GREEN,fontSize:10,letterSpacing:2,fontWeight:"900"}}>FICHE PRODUIT · RESALE INTELLIGENT</Text><Txt style={{fontSize:25,fontWeight:"900",marginTop:8}}>{model||selected.title}</Txt><Txt style={{color:MUTED,fontSize:12,marginTop:5}}>Analyse tes informations et estime le potentiel avant achat.</Txt>
 <View style={{flexDirection:"row",flexWrap:"wrap",marginTop:13}}>{[brand||"Marque à renseigner",size||"Taille à renseigner",selected.category,selected.season].map((x,i)=><View key={i} style={{backgroundColor:"#1A1E25",paddingHorizontal:10,paddingVertical:7,borderRadius:18,marginRight:6,marginBottom:6}}><Text style={{color:"#E4E6EB",fontSize:10}}>{x}</Text></View>)}</View>
 <View style={card}><Txt style={{fontSize:15,fontWeight:"900"}}>Photos du vêtement</Txt>{photo?<Image source={{uri:photo}} style={{width:"100%",height:190,borderRadius:12,marginTop:10,resizeMode:"contain",backgroundColor:"#0D1015"}}/>:<View style={{height:100,marginTop:10,borderRadius:12,backgroundColor:"#0D1015",alignItems:"center",justifyContent:"center"}}><Text style={{color:MUTED}}>Ajoute l’URL d’une photo</Text></View>}<Field label="URL photo principale" value={photo} onChangeText={P} placeholder="https://..."/><Field label="URL photo arrière" value={back} onChangeText={R} placeholder="Facultatif"/>{back?<Image source={{uri:back}} style={{width:"100%",height:100,marginTop:8,borderRadius:10,resizeMode:"contain"}}/>:null}<Field label="URL logo / étiquette" value={detail} onChangeText={D} placeholder="Facultatif"/>{detail?<Image source={{uri:detail}} style={{width:"100%",height:90,marginTop:8,borderRadius:10,resizeMode:"contain"}}/>:null}</View>
