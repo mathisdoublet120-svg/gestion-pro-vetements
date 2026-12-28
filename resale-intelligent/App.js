@@ -16,15 +16,21 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const pageOpacity = useRef(new Animated.Value(1)).current;
   const pageOffset = useRef(new Animated.Value(0)).current;
+  const pageScale = useRef(new Animated.Value(1)).current;
+  const headerOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     pageOpacity.setValue(0);
-    pageOffset.setValue(12);
+    pageOffset.setValue(24);
+    pageScale.setValue(0.975);
+    headerOpacity.setValue(0.65);
     Animated.parallel([
-      Animated.timing(pageOpacity, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.timing(pageOffset, { toValue: 0, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true })
+      Animated.timing(pageOpacity, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.spring(pageOffset, { toValue: 0, damping: 18, stiffness: 150, mass: 0.8, useNativeDriver: true }),
+      Animated.spring(pageScale, { toValue: 1, damping: 16, stiffness: 140, mass: 0.8, useNativeDriver: true }),
+      Animated.timing(headerOpacity, { toValue: 1, duration: 500, easing: Easing.out(Easing.quad), useNativeDriver: true })
     ]).start();
-  }, [tab, pageOpacity, pageOffset]);
+  }, [tab, pageOpacity, pageOffset, pageScale, headerOpacity]);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then(raw => {
@@ -76,18 +82,18 @@ export default function App() {
     <SafeAreaProvider>
     <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: "#090B0E" }}>
       <StatusBar barStyle="light-content" backgroundColor="#090B0E" />
-      <View style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: "#252A32" }}>
+      <Animated.View style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: "#252A32", opacity: headerOpacity }}>
         <Text style={{ color: "#F5F6F8", fontSize: 21, fontWeight: "900", letterSpacing: 0.6 }}>RESALE <Text style={{ color: GREEN }}>INTELLIGENT</Text></Text>
         <Text style={{ color: MUTED, fontSize: 10, letterSpacing: 1.5, marginTop: 4 }}>RECHERCHE · COMPARAISON · ANALYSE DE NICHES</Text>
-      </View>
+      </Animated.View>
       <ScrollView horizontal style={{ flexGrow: 0, height: 60 }} contentContainerStyle={{ height: 60, alignItems: "center", paddingHorizontal: 12, gap: 7 }} showsHorizontalScrollIndicator={false}>
         {NAV.map(([id,label]) => (
-          <TouchableOpacity key={id} onPress={() => setTab(id)} style={{ height: 42, paddingHorizontal: 14, justifyContent: "center", alignItems: "center", borderRadius: 11, backgroundColor: tab === id ? GREEN : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640" }}>
+          <TouchableOpacity key={id} onPress={() => setTab(id)} style={{ height: 42, paddingHorizontal: 14, justifyContent: "center", alignItems: "center", borderRadius: 11, backgroundColor: tab === id ? GREEN : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640", transform: [{ scale: tab === id ? 1.04 : 1 }] }}>
             <Text style={{ color: tab === id ? "#07140B" : "#E8EAF0", fontSize: 11, fontWeight: "900" }}>{id === "saved" ? label + " (" + analyses.length + ")" : label}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
-      <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }] }}>
+      <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }, { scale: pageScale }] }}>
         <NicheCatalog section={tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />
       </Animated.View>
       <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", paddingTop: 8, paddingBottom: 6, paddingHorizontal: 12, backgroundColor: "#090B0E" }}>
