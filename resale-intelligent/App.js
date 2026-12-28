@@ -9,7 +9,7 @@ import { cloud } from "./src/resaleData";
 const KEY = "ri-niche-analyses-v1";
 const GREEN = "#35E879";
 const MUTED = "#9A9DA5";
-const NAV = [["home","Accueil"],["explorer","Explorer"],["categories","Catégories"],["radar","Radar"],["niche-sheets","Fiches niches"],["compare","Comparateur"],["trends","Tendances"],["saved","Mes analyses"]];
+const NAV = [["home","Accueil"],["explorer","Explorer"],["categories","Catégories"],["radar","Radar"],["niche-sheets","Fiches niches"],["compare","Comparateur niches"],["product-compare","Comparateur articles"],["trends","Tendances"],["saved","Mes analyses"]];
 
 export default function App() {
   const [tab, setTab] = useState("home");
@@ -98,7 +98,7 @@ export default function App() {
         <Text style={{ color: MUTED, fontSize: 10, letterSpacing: 1.5, marginTop: 4 }}>RECHERCHE · COMPARAISON · ANALYSE DE NICHES</Text>
       </Animated.View>
       <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }, { scale: pageScale }] }}>
-        {["radar","niche-sheets","compare","trends"].includes(tab) ? <MarketIntelligence section={tab} onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche} /> : <NicheCatalog section={tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />}
+        {["radar","niche-sheets","compare","trends"].includes(tab) ? <MarketIntelligence section={tab} onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche} /> : <NicheCatalog section={tab === "product-compare" ? "compare" : tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />}
       </Animated.View>
       <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", backgroundColor: "#0D1015", paddingTop: 8, paddingBottom: 4 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: "center", paddingHorizontal: 10, gap: 8 }}>
