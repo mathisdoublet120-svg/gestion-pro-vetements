@@ -498,6 +498,29 @@ export default function App() {
   const [coachStatus, setCoachStatus] = useState('Préparation du coach IA…');
   const [tab, setTab] = useState(APP_VARIANT === 'bot' ? 'Bot' : 'Accueil');
   const [navVisible, setNavVisible] = useState(true);
+  const pageOpacity = useRef(new Animated.Value(1)).current;
+  const pageOffset = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    pageOpacity.stopAnimation();
+    pageOffset.stopAnimation();
+    pageOpacity.setValue(0.72);
+    pageOffset.setValue(12);
+    Animated.parallel([
+      Animated.timing(pageOpacity, {
+        toValue: 1,
+        duration: 170,
+        useNativeDriver: true
+      }),
+      Animated.spring(pageOffset, {
+        toValue: 0,
+        stiffness: 260,
+        damping: 24,
+        mass: 0.75,
+        useNativeDriver: true
+      })
+    ]).start();
+  }, [tab, pageOpacity, pageOffset]);
 
 const [selectedPeriod, setSelectedPeriod] = useState('Ce mois');
 const [showPeriodMenu, setShowPeriodMenu] = useState(false);
@@ -1979,6 +2002,7 @@ const salesGroups = useMemo(() => {
 
       
 
+      <Animated.View style={{ flex: 1, opacity: pageOpacity, transform: [{ translateY: pageOffset }] }}>
       <ScrollView
         contentContainerStyle={[styles.content, ['Ventes', 'Achats', 'Contacts', 'Analyse', 'Stock'].includes(tab) && styles.spacedTabContent]}
         showsVerticalScrollIndicator={false}
@@ -2992,12 +3016,18 @@ const salesGroups = useMemo(() => {
         </>}
 
       </ScrollView>
+      </Animated.View>
 
       {APP_VARIANT !== 'bot' && (navVisible ? (
         <View style={styles.bottomNavFrame}>
           {nav.map(([name, icon]) => (
             <TouchableOpacity
               key={name}
+              accessibilityRole="button"
+              accessibilityState={{ selected: tab === name }}
+              accessibilityLabel={`Ouvrir l’onglet ${name}`}
+              delayPressIn={0}
+              activeOpacity={0.78}
               onPress={() => setTab(name)}
               style={[
                 styles.navItemBase,
