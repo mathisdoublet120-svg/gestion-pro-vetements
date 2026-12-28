@@ -8,13 +8,13 @@
     "android": {
       "package": "fr.resaleintelligent.app",
       "adaptiveIcon": {
-        "foregroundImage": "../assets/foreground-intelligence.png",
+        "foregroundImage": "../assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
         "backgroundColor": "#070707"
       }
     },
-    "icon": "../assets/icon-intelligence.png",
+    "icon": "../assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
     "splash": {
-      "image": "../assets/icon-intelligence.png",
+      "image": "../assets/a_sleek_luxurious_app_icon_logo_design_on_a_dar.png",
       "resizeMode": "contain",
       "backgroundColor": "#070707"
     }
