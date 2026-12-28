@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Alert, SafeAreaView, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Alert, Animated, Easing, SafeAreaView, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
 import { cloud } from "./src/resaleData";
@@ -13,6 +13,17 @@ export default function App() {
   const [tab, setTab] = useState("home");
   const [analyses, setAnalyses] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const pageOpacity = useRef(new Animated.Value(1)).current;
+  const pageOffset = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    pageOpacity.setValue(0);
+    pageOffset.setValue(12);
+    Animated.parallel([
+      Animated.timing(pageOpacity, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pageOffset, { toValue: 0, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true })
+    ]).start();
+  }, [tab, pageOpacity, pageOffset]);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then(raw => {
@@ -74,9 +85,9 @@ export default function App() {
           </TouchableOpacity>
         ))}
       </ScrollView>
-      <View style={{ flex: 1 }}>
+      <Animated.View style={{ flex: 1, opacity: pageOpacity, transform: [{ translateY: pageOffset }] }}>
         <NicheCatalog section={tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />
-      </View>
+      </Animated.View>
       <View style={{ borderTopWidth: 1, borderTopColor: "#252A32", paddingVertical: 8, paddingHorizontal: 12 }}>
         <Text style={{ color: MUTED, textAlign: "center", fontSize: 9 }}>{loaded ? "Analyses enregistrées sur cet appareil · aucune création automatique de stock" : "Chargement des analyses…"}</Text>
       </View>
