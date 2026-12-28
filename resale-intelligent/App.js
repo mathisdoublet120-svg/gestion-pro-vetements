@@ -48,8 +48,17 @@ export default function App() {
       setAnalyses(next);
       setTab("saved");
       Alert.alert("Analyse enregistrée", "La fiche est conservée dans Resale Intelligent. Aucun article n’a été ajouté au stock.");
-      if (cloud) {
-        const { data: auth } = await cloud.auth.getUser();
+    } catch (error) {
+      Alert.alert("Enregistrement impossible", error?.message || "Vérifie l’espace disponible sur ton appareil.");
+      return;
+    }
+
+    // La sauvegarde locale est la source de vérité pour l'écran.
+    // Une indisponibilité réseau ne doit jamais annoncer à tort que la fiche n'a pas été enregistrée.
+    if (cloud) {
+      try {
+        const { data: auth, error: authError } = await cloud.auth.getUser();
+        if (authError) throw authError;
         if (auth?.user?.id) {
           const { error } = await cloud.from("ri_opportunity_analyses").insert({
             user_id: auth.user.id,
@@ -62,11 +71,11 @@ export default function App() {
             other_costs: 0,
             notes: JSON.stringify({ ...item, analysisId: record.analysisId })
           });
-          if (error) console.warn("Synchronisation de l’analyse impossible :", error.message);
+          if (error) throw error;
         }
+      } catch (syncError) {
+        console.warn("La fiche est enregistrée localement, mais sa synchronisation cloud a échoué :", syncError?.message || syncError);
       }
-    } catch (error) {
-      Alert.alert("Enregistrement impossible", error?.message || "Vérifie l’espace disponible sur ton appareil.");
     }
   };
 
