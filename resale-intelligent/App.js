@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, Animated, Easing, SafeAreaView, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Animated, Easing, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
 import { cloud } from "./src/resaleData";
@@ -72,25 +73,27 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#090B0E" }}>
+    <SafeAreaProvider>
+    <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: "#090B0E" }}>
       <StatusBar barStyle="light-content" backgroundColor="#090B0E" />
       <View style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: "#252A32" }}>
         <Text style={{ color: "#F5F6F8", fontSize: 21, fontWeight: "900", letterSpacing: 0.6 }}>RESALE <Text style={{ color: GREEN }}>INTELLIGENT</Text></Text>
         <Text style={{ color: MUTED, fontSize: 10, letterSpacing: 1.5, marginTop: 4 }}>RECHERCHE · COMPARAISON · ANALYSE DE NICHES</Text>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 11, gap: 7 }}>
+      <ScrollView horizontal style={{ flexGrow: 0, height: 60 }} contentContainerStyle={{ height: 60, alignItems: "center", paddingHorizontal: 12, gap: 7 }} showsHorizontalScrollIndicator={false}>
         {NAV.map(([id,label]) => (
-          <TouchableOpacity key={id} onPress={() => setTab(id)} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 11, backgroundColor: tab === id ? GREEN : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640" }}>
+          <TouchableOpacity key={id} onPress={() => setTab(id)} style={{ height: 42, paddingHorizontal: 14, justifyContent: "center", alignItems: "center", borderRadius: 11, backgroundColor: tab === id ? GREEN : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640" }}>
             <Text style={{ color: tab === id ? "#07140B" : "#E8EAF0", fontSize: 11, fontWeight: "900" }}>{id === "saved" ? label + " (" + analyses.length + ")" : label}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
-      <Animated.View style={{ flex: 1, opacity: pageOpacity, transform: [{ translateY: pageOffset }] }}>
+      <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }] }}>
         <NicheCatalog section={tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />
       </Animated.View>
-      <View style={{ borderTopWidth: 1, borderTopColor: "#252A32", paddingVertical: 8, paddingHorizontal: 12 }}>
+      <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", paddingTop: 8, paddingBottom: 6, paddingHorizontal: 12, backgroundColor: "#090B0E" }}>
         <Text style={{ color: MUTED, textAlign: "center", fontSize: 9 }}>{loaded ? "Analyses enregistrées sur cet appareil · aucune création automatique de stock" : "Chargement des analyses…"}</Text>
       </View>
     </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
