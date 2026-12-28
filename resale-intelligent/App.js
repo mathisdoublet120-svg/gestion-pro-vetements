@@ -3,17 +3,19 @@ import { Alert, Animated, Easing, ScrollView, StatusBar, Text, TouchableOpacity,
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
+import MarketIntelligence from "./src/MarketIntelligence";
 import { cloud } from "./src/resaleData";
 
 const KEY = "ri-niche-analyses-v1";
 const GREEN = "#35E879";
 const MUTED = "#9A9DA5";
-const NAV = [["home","Accueil"],["explorer","Explorer"],["categories","Catégories"],["compare","Comparateur"],["trends","Tendances"],["saved","Mes analyses"]];
+const NAV = [["home","Accueil"],["explorer","Explorer"],["categories","Catégories"],["radar","Radar"],["niche-sheets","Fiches niches"],["compare","Comparateur"],["trends","Tendances"],["saved","Mes analyses"]];
 
 export default function App() {
   const [tab, setTab] = useState("home");
   const [analyses, setAnalyses] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [focusNiche, setFocusNiche] = useState("fleece");
   const pageOpacity = useRef(new Animated.Value(1)).current;
   const pageOffset = useRef(new Animated.Value(0)).current;
   const pageScale = useRef(new Animated.Value(1)).current;
@@ -87,7 +89,7 @@ export default function App() {
         <Text style={{ color: MUTED, fontSize: 10, letterSpacing: 1.5, marginTop: 4 }}>RECHERCHE · COMPARAISON · ANALYSE DE NICHES</Text>
       </Animated.View>
       <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }, { scale: pageScale }] }}>
-        <NicheCatalog section={tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />
+        {["radar","niche-sheets","compare","trends"].includes(tab) ? <MarketIntelligence section={tab} onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche} /> : <NicheCatalog section={tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />}
       </Animated.View>
       <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", backgroundColor: "#0D1015", paddingTop: 8, paddingBottom: 4 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: "center", paddingHorizontal: 10, gap: 8 }}>

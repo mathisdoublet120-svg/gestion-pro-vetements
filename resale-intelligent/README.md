@@ -38,3 +38,16 @@ Voir [ARCHITECTURE.md](./ARCHITECTURE.md) et la migration additive [supabase/mig
 
 ## État
 Fondation mobile et navigation initiales. Pas encore de synchronisation réelle avec Resale Studio / Discord, ni d'accès aux données de marché Vinted. Les estimations ne sont pas présentées comme des données observées.
+
+
+## Market Intelligence — idées 2 à 6
+
+Les modules Radar, Fiches niches, Comparateur et Tendances utilisent les observations saisies manuellement et sont conservés localement sur l'appareil (AsyncStorage).
+
+- Radar : classement des niches avec un indice de recherche sur 100.
+- Score : pondération marge potentielle (25 %), ROI potentiel (20 %), ventes comparables observées (25 %), concurrence observée (15 %) et délai médian observé (15 %). Les critères non renseignés sont exclus du calcul.
+- Fiches niches : marques, modèles, tailles, couleurs, prix d'achat cible, prix de revente observé, ventes comparables, concurrence, délai médian et notes.
+- Comparateur : comparaison de deux à quatre niches à partir des mêmes indicateurs.
+- Tendances : repères saisonniers généraux et routine de validation hebdomadaire.
+
+Ces indices ne sont pas des statistiques Vinted ni des données de ventes en temps réel. Ils dépendent des observations saisies par l'utilisateur et ne garantissent pas la revente. Les écrans ne se connectent pas à Vinted pour extraire des ventes ou des annonces.
