@@ -22,7 +22,8 @@ function Action({title,onPress,secondary=false,disabled=false}){return <Touchabl
 export default function NicheCatalog({section,analyses=[],onSaveAnalysis,onDeleteAnalysis,onNavigate}){
 const [selected,S]=useState(null),[query,Q]=useState(""),[category,CAT]=useState("Toutes"),[season,SEA]=useState("Toutes"),[brandFilter,BRF]=useState("Toutes"),[compare,SETCOMPARE]=useState([]);
 const [brand,B]=useState(""),[model,M]=useState(""),[size,Z]=useState(""),[color,C]=useState(""),[condition,COND]=useState(""),[photo,P]=useState(""),[back,R]=useState(""),[detail,D]=useState(""),[buy,A]=useState(""),[sell,V]=useState(""),[fees,F]=useState(""),[days,Y]=useState(""),[url,U]=useState(""),[targetProfit,TP]=useState("15"),[targetRoi,TR]=useState("50");
-const profit=useMemo(()=>num(sell)-num(buy)-num(fees),[sell,buy,fees]);\nconst maxBuy=useMemo(()=>{const net=num(sell)-num(fees);if(net<=0)return 0;return Math.max(0,Math.min(net-num(targetProfit),net/(1+Math.max(0,num(targetRoi))/100)));},[sell,fees,targetProfit,targetRoi]);\nconst purchaseVerdict=num(buy)<=0||num(sell)<=0?"À renseigner":num(buy)<=maxBuy?"Objectif respecté":"Prix d’achat trop élevé";
+const profit=useMemo(()=>num(sell)-num(buy)-num(fees),[sell,buy,fees]);
+const maxBuy=useMemo(()=>{const net=num(sell)-num(fees);if(net<=0)return 0;return Math.max(0,Math.min(net-num(targetProfit),net/(1+Math.max(0,num(targetRoi))/100)));},[sell,fees,targetProfit,targetRoi]);\nconst purchaseVerdict=num(buy)<=0||num(sell)<=0?"À renseigner":num(buy)<=maxBuy?"Objectif respecté":"Prix d’achat trop élevé";
 const roi=num(buy)>0?profit/num(buy)*100:null;
 const categories=["Toutes",...new Set(catalog.map(x=>x.category))];
 const brands=["Toutes",...new Set(catalog.flatMap(x=>x.brands))];
