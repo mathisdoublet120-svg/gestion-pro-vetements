@@ -30,9 +30,9 @@ function MotionPressable({children,style,onPress,disabled=false,...props}){
     Animated.spring(scale,{toValue,damping:19,stiffness:280,mass:0.55,useNativeDriver:true,overshootClamping:false}).start();
   };
   return <Animated.View style={{transform:[{scale}]}}>
-    <MotionPressable {...props} disabled={disabled} activeOpacity={1} onPressIn={()=>animate(0.975)} onPressOut={()=>animate(1)} onPress={onPress} style={style}>
+    <TouchableOpacity {...props} disabled={disabled} activeOpacity={1} onPressIn={()=>animate(0.975)} onPressOut={()=>animate(1)} onPress={onPress} style={style}>
       {children}
-    </MotionPressable>
+    </TouchableOpacity>
   </Animated.View>;
 }
 function Txt({children,style}){return <Text style={[{color:"#F5F6F8"},style]}>{children}</Text>}
