@@ -2068,29 +2068,41 @@ const salesGroups = useMemo(() => {
 </>}
 
 {tab === 'Bot' && <>
-  <PageHeader type="Bot" title="Resale Bot Pro" />
-  <View style={styles.botIntro}>
-    <Text style={styles.botEyebrow}>SCANNER D’OPPORTUNITÉS</Text>
-    <Text style={styles.botHeadline}>Trouve les articles à acheter.</Text>
-    <Text style={styles.botDescription}>Toutes marques et catégories. Consulte les annonces détectées par ton moteur Resale Bot Pro, évalue leur potentiel et ouvre directement les meilleures opportunités.</Text>
-  </View>
-  <Panel title="TON FLUX D’OPPORTUNITÉS">
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+  <View style={styles.botScreen}>
+    <View style={styles.botTopline}>
       <View>
-        <Text style={styles.botStatusTitle}>{opportunities.length} opportunité(s)</Text>
-        <Text style={styles.botStatusDetail}>Triées par score de potentiel</Text>
+        <Text style={styles.botEyebrow}>RESALE INTELLIGENCE ENGINE</Text>
+        <Text style={styles.botMainTitle}>Bot Pro</Text>
+        <Text style={styles.botSubline}>Détection · Analyse · Décision</Text>
       </View>
-      <Button title="Actualiser" secondary onPress={() => setOpportunitiesReload(value => value + 1)} />
+      <View style={styles.botLivePill}><View style={styles.botLiveDot}/><Text style={styles.botLiveText}>FLUX ACTIF</Text></View>
     </View>
-    <TextInput
-      value={opportunitySearch}
-      onChangeText={setOpportunitySearch}
-      placeholder="Rechercher une marque, un article…"
-      placeholderTextColor="#8A8378"
-      style={styles.input}
-    />
-    <Segments value={opportunityFilter} options={['Toutes', 'Score élevé', 'À vérifier']} onChange={setOpportunityFilter} />
-    <Text style={styles.rowDetail}>{opportunitiesStatus}</Text>
+
+    <View style={styles.botHeroCard}>
+      <View style={styles.botHeroGlow}/>
+      <Text style={styles.botHeroKicker}>CENTRE D’OPPORTUNITÉS</Text>
+      <Text style={styles.botHeroTitle}>Les bonnes affaires,{"\n"}au bon moment.</Text>
+      <Text style={styles.botHeroCopy}>Toutes marques · Toutes catégories · Décision d’achat manuelle</Text>
+      <View style={styles.botHeroStats}>
+        <View style={styles.botHeroStat}><Text style={styles.botHeroNumber}>{opportunities.length}</Text><Text style={styles.botHeroLabel}>DÉTECTÉES</Text></View>
+        <View style={styles.botHeroDivider}/>
+        <View style={styles.botHeroStat}><Text style={styles.botHeroNumber}>{opportunities.filter(x => Number(x.score || 0) >= 75).length}</Text><Text style={styles.botHeroLabel}>SCORE ÉLEVÉ</Text></View>
+        <TouchableOpacity onPressIn={() => {}} onPress={() => setOpportunitiesReload(value => value + 1)} activeOpacity={0.72} style={styles.botRefresh}>
+          <Text style={styles.botRefreshIcon}>↻</Text><Text style={styles.botRefreshText}>Actualiser</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+
+    <View style={styles.botSectionHeading}>
+      <View><Text style={styles.botSectionTitle}>Opportunités</Text><Text style={styles.botSectionHint}>Classées par potentiel estimé</Text></View>
+      <View style={styles.botCountPill}><Text style={styles.botCountText}>{opportunities.length} résultats</Text></View>
+    </View>
+    <TextInput value={opportunitySearch} onChangeText={setOpportunitySearch} placeholder="⌕  Rechercher un article ou une marque" placeholderTextColor="#777F8B" style={styles.botSearch}/>
+    <View style={styles.botFilters}>
+      {['Toutes', 'Score élevé', 'À vérifier'].map(option => <TouchableOpacity key={option} onPressIn={() => {}} onPress={() => setOpportunityFilter(option)} activeOpacity={0.7} style={[styles.botFilter, opportunityFilter === option && styles.botFilterActive]}><Text style={[styles.botFilterText, opportunityFilter === option && styles.botFilterTextActive]}>{option}</Text></TouchableOpacity>)}
+    </View>
+    <Text style={styles.botFeedStatus}>{opportunitiesStatus}</Text>
+
     {opportunities.filter(item => {
       const q = opportunitySearch.trim().toLowerCase();
       const matchesSearch = !q || String(item.title || '').toLowerCase().includes(q) || String(item.platform || '').toLowerCase().includes(q);
@@ -2098,48 +2110,34 @@ const salesGroups = useMemo(() => {
       const matchesFilter = opportunityFilter === 'Toutes' || (opportunityFilter === 'Score élevé' ? score >= 75 : score < 75);
       return matchesSearch && matchesFilter;
     }).map((item, index) => (
-      <View key={item.id} style={styles.itemCard}>
-        {!!item.image_url && <Image source={{ uri: item.image_url }} style={{ width: '100%', height: 210, borderRadius: 12, marginBottom: 12 }} resizeMode="cover" />}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={styles.actionText}>OPPORTUNITÉ #{index + 1}</Text>
-          <Text style={[styles.botStatusTag, { color: Number(item.score || 0) >= 75 ? GREEN : GOLD }]}>{Number(item.score || 0)}/100</Text>
+      <View key={item.id} style={styles.botOpportunityCard}>
+        <View style={styles.botCardTop}>
+          <Text style={styles.botCardIndex}>OPPORTUNITÉ {String(index + 1).padStart(2,'0')}</Text>
+          <View style={[styles.botScorePill, Number(item.score || 0) >= 75 ? styles.botScoreGood : styles.botScoreReview]}><Text style={styles.botScoreText}>{Number(item.score || 0)}/100</Text></View>
         </View>
-        <Text style={styles.rowTitle}>{item.title}</Text>
-        <Text style={styles.rowDetail}>{item.platform || 'Plateforme non précisée'} · Détectée le {item.created_at ? new Date(item.created_at).toLocaleDateString('fr-FR') : 'date inconnue'}</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.botStatusDetail}>Prix d’achat</Text>
-            <Text style={styles.rowTitle}>{euro(item.purchase_price)}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.botStatusDetail}>Revente estimée</Text>
-            <Text style={styles.rowTitle}>{euro(item.resale_estimate)}</Text>
-          </View>
+        {!!item.image_url && <Image source={{ uri: item.image_url }} style={styles.botListingImage} resizeMode="cover" />}
+        <Text style={styles.botListingTitle}>{item.title}</Text>
+        <Text style={styles.botListingMeta}>{item.platform || 'Plateforme non précisée'}  ·  {item.created_at ? new Date(item.created_at).toLocaleDateString('fr-FR') : 'Date inconnue'}</Text>
+        <View style={styles.botMetricsGrid}>
+          <View style={styles.botMetric}><Text style={styles.botMetricLabel}>ACHAT</Text><Text style={styles.botMetricValue}>{euro(item.purchase_price)}</Text></View>
+          <View style={styles.botMetric}><Text style={styles.botMetricLabel}>REVENTE ESTIMÉE</Text><Text style={styles.botMetricValue}>{euro(item.resale_estimate)}</Text></View>
+          <View style={styles.botMetric}><Text style={styles.botMetricLabel}>BÉNÉFICE ESTIMÉ</Text><Text style={[styles.botMetricValue, {color:'#67D6A0'}]}>{euro(item.profit)}</Text></View>
+          <View style={styles.botMetric}><Text style={styles.botMetricLabel}>MARGE</Text><Text style={styles.botMetricValue}>{Number(item.margin || 0).toFixed(1)} %</Text></View>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.botStatusDetail}>Bénéfice estimé</Text>
-            <Text style={[styles.rowTitle, { color: GREEN }]}>{euro(item.profit)}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.botStatusDetail}>Marge estimée</Text>
-            <Text style={styles.rowTitle}>{Number(item.margin || 0).toFixed(1)} %</Text>
-          </View>
-        </View>
-        <Text style={styles.actionText}>{item.recommendation || 'À analyser'}</Text>
-        {!!item.listing_url && <Button title="Voir l’annonce originale" onPress={() => Linking.openURL(item.listing_url).catch(() => Alert.alert('Lien indisponible', 'Impossible d’ouvrir cette annonce.'))} />}
+        <View style={styles.botRecommendation}><Text style={styles.botRecommendationLabel}>ANALYSE DU MOTEUR</Text><Text style={styles.botRecommendationText}>{item.recommendation || 'À analyser'}</Text></View>
+        {!!item.listing_url && <TouchableOpacity onPress={() => Linking.openURL(item.listing_url).catch(() => Alert.alert('Lien indisponible', 'Impossible d’ouvrir cette annonce.'))} onPressIn={() => {}} activeOpacity={0.76} style={styles.botPrimaryAction}><Text style={styles.botPrimaryActionText}>Voir l’annonce originale  ↗</Text></TouchableOpacity>}
       </View>
     ))}
-    {!opportunities.length && <Text style={styles.empty}>En attente d'une annonce envoyée par le bot Discord. Les nouvelles opportunités seront ajoutées ici automatiquement, sans créer de stock.</Text>}
-  </Panel>
-  <Panel title="COMMANDES DU MOTEUR DISCORD">
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/scanner</Text><Text style={styles.botCommandDetail}>Lance une recherche d’opportunités depuis le moteur connecté.</Text></View>
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/ping</Text><Text style={styles.botCommandDetail}>Vérifie que le bot Discord répond.</Text></View>
-    <View style={styles.botCommand}><Text style={styles.botCommandName}>/diagnostic</Text><Text style={styles.botCommandDetail}>Contrôle les connexions et la réception des annonces.</Text></View>
-  </Panel>
-  <Panel title="SÉLECTION DES ACHATS">
-    <Text style={styles.rowDetail}>Resale Bot Pro sert à détecter et comparer les bonnes affaires. Une opportunité affichée ici n’est jamais ajoutée automatiquement au stock : la décision d’achat reste manuelle. Resale Studio conserve séparément la gestion des achats, du stock et des ventes.</Text>
-  </Panel>
+    {!opportunities.length && <View style={styles.botEmpty}><Text style={styles.botEmptyIcon}>⌕</Text><Text style={styles.botEmptyTitle}>En attente de nouvelles annonces</Text><Text style={styles.botEmptyCopy}>Les annonces reçues par le moteur Discord apparaîtront ici. Aucune opportunité ne sera ajoutée automatiquement au stock.</Text></View>}
+
+    <View style={styles.botSectionHeading}><View><Text style={styles.botSectionTitle}>Moteur Discord</Text><Text style={styles.botSectionHint}>Commandes de contrôle</Text></View></View>
+    <View style={styles.botCommandsCard}>
+      <View style={styles.botCommandRow}><Text style={styles.botCommandCode}>/scanner</Text><Text style={styles.botCommandDescription}>Lance la détection des opportunités.</Text></View>
+      <View style={styles.botCommandRow}><Text style={styles.botCommandCode}>/ping</Text><Text style={styles.botCommandDescription}>Vérifie que le bot répond.</Text></View>
+      <View style={styles.botCommandRow}><Text style={styles.botCommandCode}>/diagnostic</Text><Text style={styles.botCommandDescription}>Contrôle les connexions et la réception.</Text></View>
+    </View>
+    <Text style={styles.botSafetyNote}>ACHAT SOUS CONTRÔLE · La sélection reste manuelle. Le stock, les achats et les ventes sont gérés séparément dans Resale Studio.</Text>
+  </View>
 </>}
 
 {tab === 'Accueil' && <>
@@ -3041,6 +3039,67 @@ const salesGroups = useMemo(() => {
 
     
 const styles = StyleSheet.create({
+  botScreen: { paddingTop: 6, paddingBottom: 26 },
+  botTopline: { flexDirection:'row', justifyContent:'space-between', alignItems:'center', paddingHorizontal:2, marginBottom:18 },
+  botMainTitle: { color:'#F4F6F8', fontSize:30, fontWeight:'800', letterSpacing:-0.8, marginTop:3 },
+  botSubline: { color:'#8E98A5', fontSize:11, marginTop:3, letterSpacing:0.2 },
+  botLivePill: { flexDirection:'row', alignItems:'center', gap:6, backgroundColor:'#10251F', borderColor:'#285B49', borderWidth:1, borderRadius:30, paddingHorizontal:10, paddingVertical:7 },
+  botLiveDot: { width:6, height:6, borderRadius:4, backgroundColor:'#54D69A' },
+  botLiveText: { color:'#8AE0B6', fontSize:8, fontWeight:'900', letterSpacing:0.7 },
+  botHeroCard: { backgroundColor:'#151C25', borderRadius:22, borderWidth:1, borderColor:'#2B3949', padding:18, marginBottom:22, overflow:'hidden' },
+  botHeroGlow: { position:'absolute', width:190, height:190, borderRadius:100, backgroundColor:'#23384A', opacity:0.45, right:-90, top:-90 },
+  botHeroKicker: { color:'#82B8D8', fontSize:9, fontWeight:'900', letterSpacing:1.6 },
+  botHeroTitle: { color:'#F5F7FA', fontSize:25, lineHeight:30, fontWeight:'800', letterSpacing:-0.7, marginTop:12 },
+  botHeroCopy: { color:'#A8B3C0', fontSize:11, lineHeight:17, marginTop:8 },
+  botHeroStats: { flexDirection:'row', alignItems:'center', marginTop:20, paddingTop:15, borderTopWidth:1, borderColor:'#304050' },
+  botHeroStat: { minWidth:74 },
+  botHeroNumber: { color:'#FFFFFF', fontSize:23, fontWeight:'800', letterSpacing:-0.5 },
+  botHeroLabel: { color:'#8998A8', fontSize:8, fontWeight:'800', letterSpacing:0.8, marginTop:2 },
+  botHeroDivider: { width:1, height:30, backgroundColor:'#405061', marginHorizontal:14 },
+  botRefresh: { marginLeft:'auto', backgroundColor:'#24394A', borderRadius:12, paddingHorizontal:11, paddingVertical:9, alignItems:'center' },
+  botRefreshIcon: { color:'#B8D9EE', fontSize:18, lineHeight:20 },
+  botRefreshText: { color:'#D5E7F2', fontSize:9, fontWeight:'700' },
+  botSectionHeading: { flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginBottom:11, marginTop:3 },
+  botSectionTitle: { color:'#F0F3F6', fontSize:18, fontWeight:'800', letterSpacing:-0.35 },
+  botSectionHint: { color:'#8993A0', fontSize:10, marginTop:3 },
+  botCountPill: { backgroundColor:'#202A35', borderRadius:20, paddingHorizontal:10, paddingVertical:6 },
+  botCountText: { color:'#B9C9D8', fontSize:9, fontWeight:'700' },
+  botSearch: { backgroundColor:'#141A21', borderWidth:1, borderColor:'#2C3947', borderRadius:13, color:'#F4F6F8', paddingHorizontal:14, paddingVertical:13, fontSize:12, marginBottom:10 },
+  botFilters: { flexDirection:'row', gap:7, marginBottom:10 },
+  botFilter: { borderWidth:1, borderColor:'#303B47', backgroundColor:'#141A21', borderRadius:22, paddingVertical:8, paddingHorizontal:12 },
+  botFilterActive: { backgroundColor:'#DCEAF3', borderColor:'#DCEAF3' },
+  botFilterText: { color:'#AAB5C0', fontSize:10, fontWeight:'700' },
+  botFilterTextActive: { color:'#17232D' },
+  botFeedStatus: { color:'#7F8B98', fontSize:9, lineHeight:14, marginBottom:12 },
+  botOpportunityCard: { backgroundColor:'#151B22', borderRadius:19, borderWidth:1, borderColor:'#2B3743', padding:13, marginBottom:12 },
+  botCardTop: { flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginBottom:10 },
+  botCardIndex: { color:'#8293A3', fontSize:8, fontWeight:'900', letterSpacing:1 },
+  botScorePill: { borderRadius:20, paddingHorizontal:10, paddingVertical:6 },
+  botScoreGood: { backgroundColor:'#14382C' },
+  botScoreReview: { backgroundColor:'#3A3020' },
+  botScoreText: { color:'#DCEBE4', fontSize:10, fontWeight:'900' },
+  botListingImage: { width:'100%', height:190, borderRadius:12, marginBottom:12, backgroundColor:'#202832' },
+  botListingTitle: { color:'#F2F5F8', fontSize:15, lineHeight:20, fontWeight:'800', letterSpacing:-0.2 },
+  botListingMeta: { color:'#8E9AA6', fontSize:9, marginTop:5 },
+  botMetricsGrid: { flexDirection:'row', flexWrap:'wrap', gap:7, marginTop:14 },
+  botMetric: { width:'48%', flexGrow:1, backgroundColor:'#10161D', borderRadius:11, padding:10, borderWidth:1, borderColor:'#25313C' },
+  botMetricLabel: { color:'#7F8D9A', fontSize:8, fontWeight:'800', letterSpacing:0.7 },
+  botMetricValue: { color:'#EDF2F6', fontSize:15, fontWeight:'800', marginTop:6 },
+  botRecommendation: { borderLeftWidth:2, borderLeftColor:'#6EA6C8', backgroundColor:'#1B2732', padding:11, marginTop:12, borderRadius:8 },
+  botRecommendationLabel: { color:'#83B8D7', fontSize:8, fontWeight:'900', letterSpacing:0.8 },
+  botRecommendationText: { color:'#D4DEE6', fontSize:10, lineHeight:15, marginTop:4 },
+  botPrimaryAction: { backgroundColor:'#DCEAF3', borderRadius:12, paddingVertical:13, alignItems:'center', marginTop:12 },
+  botPrimaryActionText: { color:'#15232D', fontSize:11, fontWeight:'900' },
+  botEmpty: { backgroundColor:'#151B22', borderColor:'#2B3743', borderWidth:1, borderRadius:18, padding:22, alignItems:'center', marginBottom:18 },
+  botEmptyIcon: { color:'#80B8D8', fontSize:30 },
+  botEmptyTitle: { color:'#F0F3F6', fontSize:14, fontWeight:'800', marginTop:8 },
+  botEmptyCopy: { color:'#929EAA', fontSize:10, lineHeight:16, textAlign:'center', marginTop:6 },
+  botCommandsCard: { backgroundColor:'#151B22', borderRadius:17, borderWidth:1, borderColor:'#2B3743', paddingHorizontal:13, marginBottom:14 },
+  botCommandRow: { paddingVertical:13, borderBottomWidth:1, borderColor:'#28333E' },
+  botCommandCode: { color:'#9CC8E2', fontSize:12, fontWeight:'900' },
+  botCommandDescription: { color:'#A0ABB6', fontSize:10, marginTop:4 },
+  botSafetyNote: { color:'#6F7C89', fontSize:8, lineHeight:14, textAlign:'center', letterSpacing:0.5, paddingHorizontal:8, marginTop:5 },
+
   
 root: {
   flex: 1,
