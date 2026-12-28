@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Image,
+  Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Image, Animated,
   TextInput, TouchableOpacity, View, Platform, Linking
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -212,9 +212,22 @@ const csv = x =>
   '"' + String(x ?? '').replace(/"/g, '""') + '"';
 
 function Button({ title, onPress, secondary = false, danger = false }) {
+  const pressScale = useRef(new Animated.Value(1)).current;
+  const animateScale = toValue => Animated.spring(pressScale, {
+    toValue,
+    stiffness: 280,
+    damping: 20,
+    mass: 0.7,
+    useNativeDriver: true
+  }).start();
+
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
+      accessibilityRole="button"
+      activeOpacity={1}
+      delayPressIn={0}
+      onPressIn={() => animateScale(0.975)}
+      onPressOut={() => animateScale(1)}
       onPress={onPress}
       style={[
         styles.button,
@@ -222,12 +235,14 @@ function Button({ title, onPress, secondary = false, danger = false }) {
         danger && styles.buttonDanger
       ]}
     >
-      <Text style={[
-        styles.buttonText,
-        secondary && styles.buttonSecondaryText
-      ]}>
-        {title}
-      </Text>
+      <Animated.View style={{ transform: [{ scale: pressScale }] }}>
+        <Text style={[
+          styles.buttonText,
+          secondary && styles.buttonSecondaryText
+        ]}>
+          {title}
+        </Text>
+      </Animated.View>
     </TouchableOpacity>
   );
 }
