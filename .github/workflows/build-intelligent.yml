@@ -1,31 +1,16 @@
-name: Build Resale Intelligent APK
+name: Build Resale Intelligent APK (manual legacy)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'resale-intelligent/**'
-      - 'assets/**'
-      - 'scripts/**'
-      - '.github/workflows/build-intelligent.yml'
-  pull_request:
-    paths:
-      - 'resale-intelligent/**'
-      - 'assets/**'
-      - 'scripts/**'
-      - '.github/workflows/build-intelligent.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: build-intelligent-${{ github.ref }}
-  cancel-in-progress: false
-
+# The automatic Android build is handled by resale-intelligent-android.yml.
+# Keep this legacy workflow manual-only to avoid duplicate builds on app changes.
 jobs:
   build:
-    name: Compile Resale Intelligent Android
+    name: Legacy manual build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -58,7 +43,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: resale-intelligence-apk
+          name: resale-intelligent-apk-legacy
           path: resale-intelligent/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
