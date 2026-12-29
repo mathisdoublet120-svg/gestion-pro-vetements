@@ -57,6 +57,8 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
   const [selected,setSelected] = useState(focusNiche || "fleece");
   const [compare,setCompare] = useState(["fleece","outdoor"]);
   const [loaded,setLoaded] = useState(false);
+  const [showDetails,setShowDetails] = useState(false);
+  const [showAdvanced,setShowAdvanced] = useState(false);
   useEffect(()=>{
     let alive = true;
     AsyncStorage.getItem(KEY).then(raw=>{
@@ -92,9 +94,53 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
       <View style={PANEL}><Txt style={{fontSize:12,fontWeight:"900"}}>Méthode de calcul</Txt><Txt style={{color:MUTED,fontSize:10,lineHeight:17,marginTop:6}}>Marge potentielle 25 % · ROI potentiel 20 % · ventes comparables observées 25 % · concurrence observée 15 % · délai de vente observé 15 %. Les critères non renseignés sont exclus du calcul.</Txt></View>
     </> : null}
     {section==="niche-sheets" ? <>
-      <View style={{flexDirection:"row",flexWrap:"wrap"}}>{niches.map(item=><Button key={item.id} label={item.name} active={selected===item.id} onPress={()=>setSelected(item.id)}/>)}</View>
-      <View style={PANEL}><Txt style={{fontSize:18,fontWeight:"900"}}>{selectedNiche.name}</Txt><Txt style={{color:MUTED,fontSize:11,marginTop:4}}>{selectedNiche.category} · {selectedNiche.season}</Txt><Txt style={{fontSize:11,fontWeight:"900",marginTop:14}}>MARQUES À ÉTUDIER</Txt><Txt style={{color:"#D5D8DE",fontSize:11,lineHeight:18,marginTop:5}}>{selectedNiche.brands.join(" · ")}</Txt><Txt style={{fontSize:11,fontWeight:"900",marginTop:12}}>MODÈLES / COUPES</Txt><Txt style={{color:"#D5D8DE",fontSize:11,lineHeight:18,marginTop:5}}>{selectedNiche.models.join(" · ")}</Txt><Txt style={{fontSize:11,fontWeight:"900",marginTop:12}}>TAILLES À COMPARER</Txt><Txt style={{color:"#D5D8DE",fontSize:11,marginTop:5}}>{selectedNiche.sizes.join(" · ")}</Txt><Txt style={{fontSize:11,fontWeight:"900",marginTop:12}}>COULEURS À SUIVRE</Txt><Txt style={{color:"#D5D8DE",fontSize:11,marginTop:5}}>{selectedNiche.colors.join(" · ")}</Txt><Txt style={{fontSize:11,fontWeight:"900",marginTop:12}}>POINTS DE CONTRÔLE</Txt><Txt style={{color:"#D5D8DE",fontSize:11,lineHeight:18,marginTop:5}}>{selectedNiche.checks}</Txt></View>
-      <View style={PANEL}><Txt style={{fontSize:14,fontWeight:"900"}}>Tes repères pour cette niche</Txt>{input("Marques prioritaires (personnalisées)","brands","Ex. Patagonia, Columbia")}{input("Modèles recherchés","models","Ex. Denali, demi-zip")}{input("Tailles prioritaires","sizes","Ex. S, M, L")}{input("Couleurs recherchées","colors","Ex. noir, bleu marine")}{input("Prix d’achat cible maximum (€)","buyTarget","Ex. 15","decimal-pad")}{input("Prix de revente comparable observé (€)","salePrice","Ex. 45","decimal-pad")}{input("Nombre de ventes comparables observées (30 jours)","soldCount","Ex. 8","numeric")}{input("Nombre d’annonces concurrentes observées","listingCount","Ex. 35","numeric")}{input("Favoris moyens par annonce","favoritesAvg","Ex. 12","numeric")}{input("Prix moyen affiché des annonces (€)","askPriceAvg","Ex. 39","decimal-pad")}{input("Temps moyen en ligne avant disparition (jours)","daysMedian","Ex. 18","numeric")}{input("Notes de recherche","notes","Liens, modèles précis, constats…")}<View style={{marginTop:13,backgroundColor:"#0D1015",borderRadius:11,padding:12}}><Text style={{color:MUTED,fontSize:9,fontWeight:"900"}}>INDICE DE RECHERCHE</Text><Txt style={{fontSize:24,fontWeight:"900",color:score===null?MUTED:score>=70?GREEN:"#E8BD79",marginTop:4}}>{score===null?"Données insuffisantes":score+"/100"}</Txt><Txt style={{color:MUTED,fontSize:10,lineHeight:16,marginTop:5}}>Marge brute indicative : {number(record.salePrice)>number(record.buyTarget)&&number(record.salePrice)>0?euro(number(record.salePrice)-number(record.buyTarget)):"—"} · ROI indicatif : {number(record.buyTarget)>0&&number(record.salePrice)>number(record.buyTarget)?Math.round((number(record.salePrice)-number(record.buyTarget))/number(record.buyTarget)*100)+"%":"—"}</Txt></View><TouchableOpacity onPress={()=>save(records)} style={{backgroundColor:GREEN,padding:13,borderRadius:11,alignItems:"center",marginTop:12}}><Text style={{color:"#07140B",fontWeight:"900",fontSize:11}}>ENREGISTRER LA FICHE</Text></TouchableOpacity></View>
+      <View style={{marginBottom:12}}>
+        <Txt style={{fontSize:12,fontWeight:"800",marginBottom:8}}>1. CHOISIS TA NICHE</Txt>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {niches.map(item=><Button key={item.id} label={item.name} active={selected===item.id} onPress={()=>{setSelected(item.id);setShowDetails(false);setShowAdvanced(false);}}/>)}
+        </ScrollView>
+      </View>
+      <View style={PANEL}>
+        <Txt style={{fontSize:19,fontWeight:"900"}}>{selectedNiche.name}</Txt>
+        <Txt style={{color:MUTED,fontSize:11,marginTop:4}}>{selectedNiche.category} · {selectedNiche.season}</Txt>
+        <TouchableOpacity onPress={()=>setShowDetails(v=>!v)} style={{marginTop:12,paddingVertical:10,borderTopWidth:1,borderTopColor:"#293440",flexDirection:"row",justifyContent:"space-between"}}>
+          <Txt style={{fontSize:11,fontWeight:"800",color:GREEN}}>{showDetails?"Masquer les repères":"Voir les marques et modèles conseillés"}</Txt>
+          <Txt style={{color:GREEN}}>{showDetails?"−":"＋"}</Txt>
+        </TouchableOpacity>
+        {showDetails ? <View style={{gap:9}}>
+          {[["Marques",selectedNiche.brands.join(" · ")],["Modèles",selectedNiche.models.join(" · ")],["Tailles",selectedNiche.sizes.join(" · ")],["Couleurs",selectedNiche.colors.join(" · ")],["À vérifier",selectedNiche.checks]].map(([label,value])=><View key={label}><Txt style={{fontSize:10,fontWeight:"900",color:MUTED}}>{label.toUpperCase()}</Txt><Txt style={{fontSize:11,lineHeight:17,marginTop:3}}>{value}</Txt></View>)}
+        </View>:null}
+      </View>
+      <View style={PANEL}>
+        <Txt style={{fontSize:14,fontWeight:"900"}}>2. Tes chiffres clés</Txt>
+        <Txt style={{fontSize:10,color:MUTED,marginTop:4}}>Renseigne seulement ce que tu connais. Le score se complète automatiquement.</Txt>
+        {input("Prix d’achat maximum (€)","buyTarget","Ex. 15","decimal-pad")}
+        {input("Prix de revente réaliste (€)","salePrice","Ex. 45","decimal-pad")}
+        {input("Favoris moyens par annonce","favoritesAvg","Ex. 12","numeric")}
+        {input("Temps moyen en ligne (jours)","daysMedian","Ex. 18","numeric")}
+        <View style={{marginTop:13,backgroundColor:"#0D1218",borderRadius:13,padding:13}}>
+          <Txt style={{fontSize:9,fontWeight:"900",color:MUTED}}>POTENTIEL DE LA NICHE</Txt>
+          <Txt style={{fontSize:27,fontWeight:"900",color:score===null?MUTED:score>=70?GREEN:"#E8BD79",marginTop:3}}>{score===null?"À compléter":score+"/100"}</Txt>
+          <Txt style={{fontSize:10,color:MUTED,marginTop:4}}>Marge brute indicative : {number(record.salePrice)>number(record.buyTarget)&&number(record.salePrice)>0?euro(number(record.salePrice)-number(record.buyTarget)):"—"} · ROI : {number(record.buyTarget)>0&&number(record.salePrice)>number(record.buyTarget)?Math.round((number(record.salePrice)-number(record.buyTarget))/number(record.buyTarget)*100)+"%":"—"}</Txt>
+        </View>
+        <TouchableOpacity onPress={()=>setShowAdvanced(v=>!v)} style={{marginTop:13,paddingVertical:11,borderTopWidth:1,borderTopColor:"#293440",flexDirection:"row",justifyContent:"space-between"}}>
+          <Txt style={{fontSize:11,fontWeight:"800"}}>{showAdvanced?"Masquer les autres critères":"Ajouter des critères (facultatif)"}</Txt>
+          <Txt style={{color:GREEN}}>{showAdvanced?"−":"＋"}</Txt>
+        </TouchableOpacity>
+        {showAdvanced ? <View>
+          {input("Ventes comparables observées (30 jours)","soldCount","Ex. 8","numeric")}
+          {input("Annonces concurrentes","listingCount","Ex. 35","numeric")}
+          {input("Prix moyen affiché (€)","askPriceAvg","Ex. 39","decimal-pad")}
+          {input("Marques prioritaires","brands","Ex. Patagonia, Columbia")}
+          {input("Modèles recherchés","models","Ex. Denali, demi-zip")}
+          {input("Tailles","sizes","Ex. S, M, L")}
+          {input("Couleurs","colors","Ex. noir, bleu marine")}
+          {input("Notes personnelles","notes","Tes observations…")}
+        </View>:null}
+        <TouchableOpacity onPress={()=>{save(records);Alert.alert("Fiche enregistrée","Tes observations pour "+selectedNiche.name+" sont sauvegardées.");}} style={{backgroundColor:GREEN,padding:14,borderRadius:12,alignItems:"center",marginTop:12}}>
+          <Text style={{color:"#07140B",fontWeight:"900",fontSize:12}}>ENREGISTRER MA NICHE</Text>
+        </TouchableOpacity>
+      </View>
     </> : null}
     {section==="compare" ? <>
       <View style={PANEL}><Txt style={{fontSize:13,fontWeight:"900"}}>Sélectionne 2 à 4 niches</Txt><Txt style={{color:MUTED,fontSize:10,marginTop:5}}>Les valeurs affichées proviennent de tes fiches de recherche enregistrées.</Txt><View style={{flexDirection:"row",flexWrap:"wrap",marginTop:11}}>{niches.map(item=><Button key={item.id} label={item.name} active={compare.includes(item.id)} onPress={()=>toggle(item.id)}/>)}</View></View>
