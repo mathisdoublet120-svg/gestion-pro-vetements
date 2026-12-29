@@ -25,8 +25,10 @@ npx expo start
 4. Assistant stratégique (interface préparée, moteur IA serveur à connecter)
 5. Stratégie commerciale
 6. Market Intelligence
-7. Analyses
-8. Centre de contrôle
+7. Comparateur de niches et d'articles
+8. Budget & simulation de répartition selon les scores et prix cibles saisis
+9. Analyses
+10. Centre de contrôle
 
 ## Configuration
 Copier `.env.example` vers `.env`, puis renseigner l'URL Supabase et la clé publique anon/publishable. Ne jamais intégrer de clé service_role ni de clé fournisseur IA dans l'application mobile.
