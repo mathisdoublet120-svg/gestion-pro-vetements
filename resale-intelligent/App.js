@@ -1,131 +1,181 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Alert, Animated, Easing, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { Alert, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
 import MarketIntelligence from "./src/MarketIntelligence";
 import { cloud } from "./src/resaleData";
 
-const KEY = "ri-niche-analyses-v1";
+const ANALYSIS_KEY = "ri-niche-analyses-v1";
+const MARKET_KEY = "ri-market-observations-v1";
+const BUDGET_KEY = "ri-budget-v1";
 const GREEN = "#B9D58B";
 const MUTED = "#9A9DA5";
-const NAV = [["home","Accueil","⌂"],["explorer","Explorer","⌕"],["radar","Radar","◈"],["compare","Comparer","⇄"],["saved","Analyses","▤"]];
-const MORE_NAV = [["categories","Catégories"],["niche-sheets","Fiches niches"],["product-compare","Comparer articles"],["trends","Tendances"]];
+const BG = "#090B0E";
+const PANEL = "#141922";
+const BORDER = "#2A323E";
+const NAV = [
+  ["niches", "Niches", "⌕"],
+  ["analysis", "Analyse", "▥"],
+  ["compare", "Comparer", "⇄"],
+  ["ai", "Niches IA", "✧"],
+  ["budget", "Budget", "€"]
+];
+
+function NicheAIScreen({ onExplore, onAnalyse }) {
+  const ideas = [
+    { title: "Polaires outdoor", detail: "Patagonia, Columbia, The North Face", season: "Automne / hiver", angle: "Comparer les matières, les tailles et l’état des zips." },
+    { title: "Vestes workwear", detail: "Carhartt, Dickies, vêtements robustes", season: "Toutes saisons", angle: "Repérer les modèles recherchés et les prix d’achat bas." },
+    { title: "Pulls demi-zip", detail: "Ralph Lauren, Chaps, Tommy Hilfiger", season: "Automne / hiver", angle: "Comparer les compositions, coupes et logos." },
+    { title: "Sportswear vintage", detail: "Nike, Adidas, Asics, Puma", season: "Toutes saisons", angle: "Vérifier l’état des flocages et l’authenticité." },
+    { title: "Jeans et pantalons workwear", detail: "Levi’s, Carhartt, Dickies, Wrangler", season: "Toutes saisons", angle: "Comparer les coupes, tailles et mesures." }
+  ];
+  return <ScrollView style={{flex:1}} contentContainerStyle={{padding:18,paddingBottom:28}}>
+    <Text style={{color:GREEN,fontSize:10,fontWeight:"900",letterSpacing:1.8}}>SUGGESTIONS DE RECHERCHE</Text>
+    <Text style={{color:"#F5F6F8",fontSize:26,fontWeight:"900",marginTop:8}}>Niches à investiguer</Text>
+    <Text style={{color:MUTED,fontSize:12,lineHeight:18,marginTop:6,marginBottom:15}}>Des pistes organisées à partir de critères de recherche. Elles ne représentent pas des tendances Vinted mesurées en direct.</Text>
+    <View style={{backgroundColor:"#1C261A",borderWidth:1,borderColor:"#536747",borderRadius:18,padding:15,marginBottom:14}}>
+      <Text style={{color:GREEN,fontSize:11,fontWeight:"900"}}>MOTEUR DE SUGGESTIONS</Text>
+      <Text style={{color:"#E7E9E4",fontSize:12,lineHeight:18,marginTop:6}}>Le classement devient pertinent lorsque tu ajoutes tes observations de prix, favoris, concurrence et délais dans Analyse. Aucune donnée fictive n’est ajoutée à tes résultats.</Text>
+      <TouchableOpacity onPress={onAnalyse} style={{alignSelf:"flex-start",marginTop:12,backgroundColor:GREEN,paddingHorizontal:13,paddingVertical:10,borderRadius:10}}>
+        <Text style={{color:"#11170C",fontWeight:"900",fontSize:11}}>OUVRIR MON ANALYSE</Text>
+      </TouchableOpacity>
+    </View>
+    {ideas.map((item,index)=><View key={item.title} style={{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:16,padding:14,marginBottom:10}}>
+      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
+        <View style={{flex:1,marginRight:8}}>
+          <Text style={{color:"#F5F6F8",fontSize:15,fontWeight:"900"}}>{item.title}</Text>
+          <Text style={{color:GREEN,fontSize:10,fontWeight:"800",marginTop:4}}>{item.season}</Text>
+        </View>
+        <Text style={{color:GREEN,fontSize:20,fontWeight:"900"}}>0{index+1}</Text>
+      </View>
+      <Text style={{color:"#D0D4DB",fontSize:11,marginTop:9}}>{item.detail}</Text>
+      <Text style={{color:MUTED,fontSize:11,lineHeight:17,marginTop:5}}>{item.angle}</Text>
+      <TouchableOpacity onPress={onExplore} style={{alignSelf:"flex-start",marginTop:11}}>
+        <Text style={{color:GREEN,fontSize:11,fontWeight:"900"}}>ÉTUDIER CETTE PISTE ›</Text>
+      </TouchableOpacity>
+    </View>)}
+    <Text style={{color:MUTED,fontSize:10,lineHeight:15,marginTop:4}}>Les suggestions sont des idées de recherche, pas des recommandations d’achat ni des garanties de revente.</Text>
+  </ScrollView>;
+}
+
+function BudgetScreen() {
+  const [budget,setBudget]=useState("300");
+  const [target,setTarget]=useState("3000");
+  const [records,setRecords]=useState({});
+  const [loaded,setLoaded]=useState(false);
+  useEffect(()=>{
+    let alive=true;
+    Promise.all([AsyncStorage.getItem(BUDGET_KEY),AsyncStorage.getItem(MARKET_KEY)]).then(([b,m])=>{
+      if(!alive)return;
+      if(b){try{const x=JSON.parse(b);setBudget(String(x.budget??300));setTarget(String(x.target??3000));}catch{}}
+      if(m){try{setRecords(JSON.parse(m)||{});}catch{}}
+    }).catch(()=>{}).finally(()=>{if(alive)setLoaded(true);});
+    return ()=>{alive=false;};
+  },[]);
+  const names={fleece:"Polaires outdoor",outdoor:"Vestes outdoor",halfzip:"Pulls demi-zip",hoodie:"Sweats et hoodies",sportswear:"Sportswear vintage",vest:"Doudounes et gilets",polo:"Polos et chemises",trousers:"Jeans et pantalons"};
+  const number=v=>{const n=Number(String(v??"").replace(",", "."));return Number.isFinite(n)&&n>0?n:0;};
+  const eur=v=>number(v).toLocaleString("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:2});
+  const plan=useMemo(()=>{
+    const cap=number(budget);
+    const rows=Object.entries(records).map(([id,r])=>({id,name:names[id]||id,buy:number(r.buyTarget),sell:number(r.salePrice),favorites:number(r.favoritesAvg),days:number(r.daysMedian)})).filter(x=>x.buy>0&&x.sell>x.buy);
+    const ranked=rows.map(x=>({...x,score:Math.max(0,Math.min(100,Math.round((Math.min(1,x.favorites/25)*40)+(Math.max(0,1-x.days/45)*30)+(Math.min(1,(x.sell-x.buy)/x.buy)*30))))})).filter(x=>x.score>=40).sort((a,b)=>b.score-a.score);
+    if(!ranked.length||cap<=0)return {rows:[],spent:0,left:cap,gross:0};
+    const sum=ranked.reduce((a,x)=>a+x.score,0);
+    const allocations=ranked.map(x=>({...x,qty:Math.floor((cap*x.score/sum)/x.buy)}));
+    let left=cap-allocations.reduce((a,x)=>a+x.qty*x.buy,0),changed=true;
+    while(changed){changed=false;for(const x of allocations){if(left>=x.buy){x.qty++;left-=x.buy;changed=true;}}}
+    return {rows:allocations,spent:cap-left,left,gross:allocations.reduce((a,x)=>a+x.qty*(x.sell-x.buy),0)};
+  },[budget,records]);
+  const save=async()=>{
+    try{await AsyncStorage.setItem(BUDGET_KEY,JSON.stringify({budget:number(budget),target:number(target)}));Alert.alert("Budget enregistré","Tes paramètres de simulation sont sauvegardés sur cet appareil.");}
+    catch{Alert.alert("Enregistrement impossible","Vérifie l’espace disponible sur ton appareil.");}
+  };
+  return <ScrollView style={{flex:1}} contentContainerStyle={{padding:18,paddingBottom:30}} keyboardShouldPersistTaps="handled">
+    <Text style={{color:GREEN,fontSize:10,fontWeight:"900",letterSpacing:1.8}}>PILOTAGE FINANCIER</Text>
+    <Text style={{color:"#F5F6F8",fontSize:26,fontWeight:"900",marginTop:8}}>Budget & simulation</Text>
+    <Text style={{color:MUTED,fontSize:12,lineHeight:18,marginTop:6,marginBottom:15}}>Répartis ton enveloppe d’achat selon les niches que tu as réellement renseignées.</Text>
+    <View style={{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:18,padding:15}}>
+      <Text style={{color:"#D7D9DE",fontSize:11,fontWeight:"800"}}>BUDGET DISPONIBLE (€)</Text>
+      <TextInput value={budget} onChangeText={setBudget} keyboardType="decimal-pad" placeholder="300" placeholderTextColor="#777B84" style={{color:"#F7F8FA",fontSize:25,fontWeight:"900",borderBottomWidth:1,borderBottomColor:BORDER,paddingVertical:9}}/>
+      <Text style={{color:"#D7D9DE",fontSize:11,fontWeight:"800",marginTop:14}}>OBJECTIF DE CA MENSUEL (€)</Text>
+      <TextInput value={target} onChangeText={setTarget} keyboardType="decimal-pad" placeholder="3000" placeholderTextColor="#777B84" style={{color:"#F7F8FA",fontSize:22,fontWeight:"900",borderBottomWidth:1,borderBottomColor:BORDER,paddingVertical:9}}/>
+      <TouchableOpacity onPress={save} style={{backgroundColor:GREEN,borderRadius:11,padding:13,alignItems:"center",marginTop:15}}>
+        <Text style={{color:"#11170C",fontSize:11,fontWeight:"900"}}>ENREGISTRER LE BUDGET</Text>
+      </TouchableOpacity>
+    </View>
+    <Text style={{color:"#F5F6F8",fontSize:16,fontWeight:"900",marginTop:20,marginBottom:10}}>Répartition indicative</Text>
+    {plan.rows.length?plan.rows.map(x=><View key={x.id} style={{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:15,padding:13,marginBottom:9}}>
+      <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}>
+        <View style={{flex:1,marginRight:8}}>
+          <Text style={{color:"#F5F6F8",fontWeight:"900",fontSize:13}}>{x.name}</Text>
+          <Text style={{color:MUTED,fontSize:10,marginTop:4}}>Indice {x.score}/100 · Achat cible {eur(x.buy)}</Text>
+        </View>
+        <View style={{alignItems:"flex-end"}}>
+          <Text style={{color:GREEN,fontSize:17,fontWeight:"900"}}>{x.qty} article(s)</Text>
+          <Text style={{color:MUTED,fontSize:10}}>{eur(x.qty*x.buy)}</Text>
+        </View>
+      </View>
+    </View>):<View style={{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:15,padding:16}}>
+      <Text style={{color:"#F5F6F8",fontWeight:"800",fontSize:13}}>Aucune niche éligible pour le moment</Text>
+      <Text style={{color:MUTED,fontSize:11,lineHeight:17,marginTop:6}}>Ajoute un prix d’achat cible et un prix de revente dans les fiches niches. La simulation apparaîtra automatiquement.</Text>
+    </View>}
+    <View style={{backgroundColor:"#1C261A",borderWidth:1,borderColor:"#536747",borderRadius:16,padding:15,marginTop:5}}>
+      <Text style={{color:GREEN,fontSize:10,fontWeight:"900"}}>RÉSUMÉ DE LA SIMULATION</Text>
+      <View style={{marginTop:9,flexDirection:"row",justifyContent:"space-between"}}><Text style={{color:"#D5D8DE",fontSize:11}}>Montant réparti</Text><Text style={{color:"#F5F6F8",fontWeight:"800"}}>{eur(plan.spent)}</Text></View>
+      <View style={{marginTop:7,flexDirection:"row",justifyContent:"space-between"}}><Text style={{color:"#D5D8DE",fontSize:11}}>Reste disponible</Text><Text style={{color:"#F5F6F8",fontWeight:"800"}}>{eur(plan.left)}</Text></View>
+      <View style={{marginTop:7,flexDirection:"row",justifyContent:"space-between"}}><Text style={{color:"#D5D8DE",fontSize:11}}>Marge brute potentielle</Text><Text style={{color:GREEN,fontWeight:"900"}}>{eur(plan.gross)}</Text></View>
+    </View>
+    <Text style={{color:MUTED,fontSize:10,lineHeight:16,marginTop:12}}>Simulation théorique hors frais, négociation, expédition, invendus et temps passé. Les scores reposent uniquement sur tes saisies, pas sur des statistiques Vinted en direct.</Text>
+  </ScrollView>;
+}
 
 export default function App() {
-  const [tab, setTab] = useState("home");
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [analyses, setAnalyses] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [focusNiche, setFocusNiche] = useState("fleece");
-  const pageOpacity = useRef(new Animated.Value(1)).current;
-  const pageOffset = useRef(new Animated.Value(0)).current;
-  const pageScale = useRef(new Animated.Value(1)).current;
-  const headerOpacity = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    pageOpacity.setValue(0);
-    pageOffset.setValue(24);
-    pageScale.setValue(0.975);
-    headerOpacity.setValue(0.65);
-    Animated.parallel([
-      Animated.timing(pageOpacity, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.spring(pageOffset, { toValue: 0, damping: 18, stiffness: 150, mass: 0.8, useNativeDriver: true }),
-      Animated.spring(pageScale, { toValue: 1, damping: 16, stiffness: 140, mass: 0.8, useNativeDriver: true }),
-      Animated.timing(headerOpacity, { toValue: 1, duration: 500, easing: Easing.out(Easing.quad), useNativeDriver: true })
-    ]).start();
-  }, [tab, pageOpacity, pageOffset, pageScale, headerOpacity]);
-
-  useEffect(() => {
-    AsyncStorage.getItem(KEY).then(raw => {
-      if (raw) setAnalyses(JSON.parse(raw));
-    }).catch(() => {}).finally(() => setLoaded(true));
-  }, []);
-
-  const saveAnalysis = async item => {
-    const record = { ...item, analysisId: String(Date.now()), analyzedAt: new Date().toISOString() };
-    const next = [record, ...analyses].slice(0, 100);
-    try {
-      await AsyncStorage.setItem(KEY, JSON.stringify(next));
-      setAnalyses(next);
-      setTab("saved");
-      Alert.alert("Analyse enregistrée", "La fiche est conservée dans Resale Intelligent. Aucun article n’a été ajouté au stock.");
-    } catch (error) {
-      Alert.alert("Enregistrement impossible", error?.message || "Vérifie l’espace disponible sur ton appareil.");
-      return;
-    }
-
-    // La sauvegarde locale est la source de vérité pour l'écran.
-    // Une indisponibilité réseau ne doit jamais annoncer à tort que la fiche n'a pas été enregistrée.
-    if (cloud) {
-      try {
-        const { data: auth, error: authError } = await cloud.auth.getUser();
-        if (authError) throw authError;
-        if (auth?.user?.id) {
-          const { error } = await cloud.from("ri_opportunity_analyses").insert({
-            user_id: auth.user.id,
-            item_label: String(item.title || "Article à analyser"),
-            brand: item.brand || null,
-            category: item.category || null,
-            purchase_price: Number(item.buyPrice) || 0,
-            target_sale_price: Number(item.targetPrice) || 0,
-            estimated_fees: Number(item.fees) || 0,
-            other_costs: 0,
-            notes: JSON.stringify({ ...item, analysisId: record.analysisId })
-          });
-          if (error) throw error;
-        }
-      } catch (syncError) {
-        console.warn("La fiche est enregistrée localement, mais sa synchronisation cloud a échoué :", syncError?.message || syncError);
-      }
-    }
+  const [tab,setTab]=useState("niches");
+  const [analyses,setAnalyses]=useState([]);
+  const [loaded,setLoaded]=useState(false);
+  const [focusNiche,setFocusNiche]=useState("fleece");
+  useEffect(()=>{
+    AsyncStorage.getItem(ANALYSIS_KEY).then(raw=>{if(raw)setAnalyses(JSON.parse(raw));}).catch(()=>{}).finally(()=>setLoaded(true));
+  },[]);
+  const saveAnalysis=async item=>{
+    const record={...item,analysisId:String(Date.now()),analyzedAt:new Date().toISOString()};
+    const next=[record,...analyses].slice(0,100);
+    try{await AsyncStorage.setItem(ANALYSIS_KEY,JSON.stringify(next));setAnalyses(next);setTab("saved");Alert.alert("Analyse enregistrée","La fiche est conservée dans Resale Intelligent. Aucun article n’a été ajouté au stock.");}
+    catch(error){Alert.alert("Enregistrement impossible",error?.message||"Vérifie l’espace disponible sur ton appareil.");return;}
+    if(cloud){try{const {data:auth,error:authError}=await cloud.auth.getUser();if(authError)throw authError;if(auth?.user?.id){const {error}=await cloud.from("ri_opportunity_analyses").insert({user_id:auth.user.id,item_label:String(item.title||"Article à analyser"),brand:item.brand||null,category:item.category||null,purchase_price:Number(item.buyPrice)||0,target_sale_price:Number(item.targetPrice)||0,estimated_fees:Number(item.fees)||0,other_costs:0,notes:JSON.stringify({...item,analysisId:record.analysisId})});if(error)throw error;}}catch(syncError){console.warn("La fiche est enregistrée localement, mais sa synchronisation cloud a échoué :",syncError?.message||syncError);}}
   };
-
-  const deleteAnalysis = async id => {
-    const next = analyses.filter(x => x.analysisId !== id);
-    try {
-      await AsyncStorage.setItem(KEY, JSON.stringify(next));
-      setAnalyses(next);
-    } catch (error) {
-      Alert.alert("Suppression impossible", error?.message || "Réessaie.");
-    }
-  };
-
-  return (
-    <SafeAreaProvider>
-    <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: "#090B0E" }}>
-      <StatusBar barStyle="light-content" backgroundColor="#090B0E" />
-      <Animated.View style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: "#252A32", opacity: headerOpacity }}>
-        <Text style={{ color: "#F5F6F8", fontSize: 21, fontWeight: "900", letterSpacing: 0.6 }}>RESALE <Text style={{ color: GREEN }}>INTELLIGENT</Text></Text>
-        <Text style={{ color: MUTED, fontSize: 10, letterSpacing: 1.5, marginTop: 4 }}>RECHERCHE · COMPARAISON · ANALYSE DE NICHES</Text>
-      </Animated.View>
-      <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }, { scale: pageScale }] }}>
-        {["radar","niche-sheets","compare","trends"].includes(tab) ? <MarketIntelligence section={tab} onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche} /> : <NicheCatalog section={tab === "product-compare" ? "compare" : tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />}
-      </Animated.View>
-      <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", backgroundColor: "#0D1015", paddingTop: 7, paddingBottom: 5 }}>
-        {moreOpen ? <View style={{ paddingHorizontal: 12, paddingBottom: 9, flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
-          {MORE_NAV.map(([id, label]) => (
-            <TouchableOpacity key={id} accessibilityRole="button" accessibilityState={{ selected: tab === id }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ minHeight: 38, justifyContent: "center", paddingHorizontal: 13, borderRadius: 11, backgroundColor: tab === id ? "#263322" : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640" }}>
-              <Text style={{ color: tab === id ? GREEN : "#D5D8DE", fontSize: 11, fontWeight: "800" }}>{label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View> : null}
-        <View style={{ flexDirection: "row", alignItems: "stretch", justifyContent: "space-around", paddingHorizontal: 5, gap: 4 }}>
-          {NAV.map(([id, label, glyph]) => {
-            const active = tab === id || (id === "compare" && tab === "product-compare");
-            return <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ flex: 1, minHeight: 54, justifyContent: "center", alignItems: "center", borderRadius: 13, backgroundColor: active ? "#263322" : "transparent", borderWidth: 1, borderColor: active ? "#667D4C" : "transparent" }}>
-              <Text style={{ color: active ? GREEN : "#AEB4BE", fontSize: 18, lineHeight: 22, fontWeight: "800" }}>{glyph}</Text>
-              <Text numberOfLines={1} style={{ color: active ? GREEN : "#C7CBD2", fontSize: 10, fontWeight: active ? "900" : "700", marginTop: 2 }}>{id === "saved" ? label + " " + analyses.length : label}</Text>
-            </TouchableOpacity>;
-          })}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Plus de sections" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen(value => !value)} style={{ flex: 0.85, minHeight: 54, justifyContent: "center", alignItems: "center", borderRadius: 13, backgroundColor: moreOpen || MORE_NAV.some(([id]) => id === tab) ? "#202A22" : "transparent", borderWidth: 1, borderColor: moreOpen || MORE_NAV.some(([id]) => id === tab) ? "#536747" : "transparent" }}>
-            <Text style={{ color: moreOpen || MORE_NAV.some(([id]) => id === tab) ? GREEN : "#AEB4BE", fontSize: 18, lineHeight: 22, fontWeight: "800" }}>•••</Text>
-            <Text style={{ color: moreOpen || MORE_NAV.some(([id]) => id === tab) ? GREEN : "#C7CBD2", fontSize: 10, fontWeight: "800", marginTop: 2 }}>Plus</Text>
-          </TouchableOpacity>
-        </View>
-        <Text style={{ color: MUTED, textAlign: "center", fontSize: 9, paddingTop: 4 }}>{loaded ? "Données enregistrées sur cet appareil" : "Chargement des analyses…"}</Text>
+  const deleteAnalysis=async id=>{const next=analyses.filter(x=>x.analysisId!==id);try{await AsyncStorage.setItem(ANALYSIS_KEY,JSON.stringify(next));setAnalyses(next);}catch(error){Alert.alert("Suppression impossible",error?.message||"Réessaie.");}};
+  const title=tab==="saved"?"Mes analyses":NAV.find(x=>x[0]===tab)?.[1]||"Resale Intelligent";
+  const content=tab==="niches"
+    ? <NicheCatalog section="explorer" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
+    : tab==="analysis"
+      ? <MarketIntelligence section="radar" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
+      : tab==="compare"
+        ? <NicheCatalog section="compare" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
+        : tab==="ai"
+          ? <NicheAIScreen onExplore={()=>setTab("niches")} onAnalyse={()=>setTab("analysis")}/>
+          : tab==="budget"
+            ? <BudgetScreen/>
+            : <NicheCatalog section="saved" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>;
+  return <SafeAreaProvider><SafeAreaView edges={["top","bottom"]} style={{flex:1,backgroundColor:BG}}>
+    <StatusBar barStyle="light-content" backgroundColor={BG}/>
+    <View style={{paddingHorizontal:17,paddingTop:9,paddingBottom:11,borderBottomWidth:1,borderBottomColor:"#252A32",flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
+      <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
+        <View style={{width:36,height:36,borderRadius:11,backgroundColor:GREEN,alignItems:"center",justifyContent:"center"}}><Text style={{color:"#11170C",fontSize:18,fontWeight:"900"}}>R</Text></View>
+        <View><Text style={{color:"#F5F6F8",fontSize:17,fontWeight:"900",letterSpacing:0.2}}>RESALE <Text style={{color:GREEN}}>INTELLIGENT</Text></Text><Text style={{color:MUTED,fontSize:9,letterSpacing:1.1,marginTop:3}}>RECHERCHE · ANALYSE · DÉCISION</Text></View>
       </View>
-    </SafeAreaView>
-    </SafeAreaProvider>
-  );
+      <TouchableOpacity accessibilityRole="button" onPress={()=>setTab(tab==="saved"?"niches":"saved")} style={{paddingHorizontal:11,paddingVertical:9,borderRadius:11,backgroundColor:tab==="saved"?"#263322":"#171B21",borderWidth:1,borderColor:tab==="saved"?"#667D4C":BORDER}}>
+        <Text style={{color:tab==="saved"?GREEN:"#E3E5E9",fontSize:10,fontWeight:"800"}}>{tab==="saved"?"‹ Retour":"Analyses "+analyses.length}</Text>
+      </TouchableOpacity>
+    </View>
+    <View style={{flex:1,minHeight:0}}>{content}</View>
+    <View style={{flexDirection:"row",alignItems:"stretch",paddingHorizontal:6,paddingTop:7,paddingBottom:5,gap:4,borderTopWidth:1,borderTopColor:"#252A32",backgroundColor:"#0D1015"}}>
+      {NAV.map(([id,label,glyph])=>{const active=tab===id;return <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} onPress={()=>setTab(id)} style={{flex:1,minHeight:53,justifyContent:"center",alignItems:"center",borderRadius:13,backgroundColor:active?"#263322":"transparent",borderWidth:1,borderColor:active?"#667D4C":"transparent"}}>
+        <Text style={{color:active?GREEN:"#AEB4BE",fontSize:18,lineHeight:22,fontWeight:"800"}}>{glyph}</Text>
+        <Text numberOfLines={1} style={{color:active?GREEN:"#C7CBD2",fontSize:9,fontWeight:active?"900":"700",marginTop:2}}>{label}</Text>
+      </TouchableOpacity>;})}
+    </View>
+    <Text style={{color:MUTED,textAlign:"center",fontSize:8,paddingTop:3,paddingBottom:2}}>{loaded?"Données conservées sur cet appareil":"Chargement des données…"}</Text>
+  </SafeAreaView></SafeAreaProvider>;
 }
