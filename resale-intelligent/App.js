@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
 import MarketIntelligence from "./src/MarketIntelligence";
 import ListingManager from "./src/ListingManager";
+import ListingComparator from "./src/ListingComparator";
 import { cloud } from "./src/resaleData";
 
 const ANALYSIS_KEY = "ri-niche-analyses-v1";
@@ -16,11 +17,10 @@ const BG = "#090807";
 const PANEL = "#17140F";
 const BORDER = "#493B20";
 const NAV = [
-  ["niches", "Niches", "⌕"],
-  ["analysis", "Analyse", "▥"],
-  ["listings", "Annonces", "▤"],
+  ["niches", "Niches", "◇"],
+  ["analysis", "Analyse", "⌕"],
   ["compare", "Comparer", "⇄"],
-  ["ai", "Niches IA", "✧"],
+  ["ai", "Recherche", "✧"],
   ["budget", "Budget", "€"]
 ];
 
@@ -161,39 +161,40 @@ export default function App() {
   };
   const deleteAnalysis=async id=>{const next=analyses.filter(x=>x.analysisId!==id);try{await AsyncStorage.setItem(ANALYSIS_KEY,JSON.stringify(next));setAnalyses(next);}catch(error){Alert.alert("Suppression impossible",error?.message||"Réessaie.");}};
   const title=tab==="saved"?"Mes analyses":tab==="niche-sheets"?"Fiche niche":NAV.find(x=>x[0]===tab)?.[1]||"Resale Intelligent";
-  const content=tab==="listings"
+  const content=tab==="analysis"
     ? <ListingManager/>
-    : tab==="niche-sheets"
-    ? <MarketIntelligence section="niche-sheets" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
-    : tab==="niches"
-      ? <NicheCatalog section="explorer" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
-      : tab==="analysis"
-      ? <MarketIntelligence section="radar" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
-      : tab==="compare"
-        ? <NicheCatalog section="compare" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
-        : tab==="ai"
-          ? <NicheAIScreen onExplore={()=>setTab("niches")} onAnalyse={()=>setTab("analysis")}/>
-          : tab==="budget"
-            ? <BudgetScreen/>
-            : <NicheCatalog section="saved" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>;
+    : tab==="compare"
+      ? <ListingComparator onGoAnalysis={()=>setTab("analysis")}/>
+      : tab==="niche-sheets"
+        ? <MarketIntelligence section="niche-sheets" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
+        : tab==="niches"
+          ? <NicheCatalog section="explorer" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
+          : tab==="ai"
+            ? <NicheAIScreen onExplore={()=>setTab("niches")} onAnalyse={()=>setTab("analysis")}/>
+            : tab==="budget"
+              ? <BudgetScreen/>
+              : <NicheCatalog section="saved" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
   return <SafeAreaProvider><SafeAreaView edges={["top","bottom"]} style={{flex:1,backgroundColor:BG}}>
     <StatusBar barStyle="light-content" backgroundColor={BG}/>
-    <View style={{paddingHorizontal:17,paddingTop:9,paddingBottom:11,borderBottomWidth:1,borderBottomColor:"#252A32",flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
-      <View style={{flexDirection:"row",alignItems:"center",gap:10}}>
-        <View style={{width:36,height:36,borderRadius:11,backgroundColor:GREEN,alignItems:"center",justifyContent:"center"}}><Text style={{color:"#11170C",fontSize:18,fontWeight:"900"}}>R</Text></View>
-        <View><Text style={{color:"#F5F6F8",fontSize:17,fontWeight:"900",letterSpacing:0.2}}>RESALE <Text style={{color:GREEN}}>INTELLIGENT</Text></Text><Text style={{color:MUTED,fontSize:9,letterSpacing:1.1,marginTop:3}}>RECHERCHE · ANALYSE · DÉCISION</Text></View>
+    <View style={{paddingHorizontal:20,paddingTop:14,paddingBottom:16,backgroundColor:"#000000",borderBottomWidth:2,borderBottomColor:GREEN,borderBottomLeftRadius:22,borderBottomRightRadius:22}}>
+      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
+        <View style={{flex:1}}>
+          <Text style={{color:GREEN,fontSize:10,fontWeight:"800",letterSpacing:2.4,marginBottom:5}}>◆ ACHAT · REVENTE</Text>
+          <Text style={{color:GREEN,fontFamily:"Georgia",fontSize:27,fontWeight:"700",letterSpacing:-0.4}}>{tab==="niches"?"Mes niches":tab==="analysis"?"Analyse d’annonce":tab==="compare"?"Comparateur":tab==="ai"?"Recherche IA":tab==="budget"?"Budget":tab==="niche-sheets"?"Fiche niche":"Mes analyses"}</Text>
+          <Text style={{color:"#B8B0A0",fontSize:11,marginTop:4}}>{tab==="niches"?"Données de tes recherches":tab==="analysis"?"Analyse tes annonces et leur concurrence":tab==="compare"?"Ton annonce face aux meilleures comparables":tab==="ai"?"Trouve les niches à étudier":tab==="budget"?"Répartis ton budget d’investissement":"Tes données enregistrées"}</Text>
+        </View>
+        <TouchableOpacity onPress={()=>setTab(tab==="saved"?"niches":"saved")} accessibilityRole="button" accessibilityLabel="Ouvrir mes analyses" style={{width:42,height:42,transform:[{rotate:"45deg"}],borderWidth:1,borderColor:GREEN,alignItems:"center",justifyContent:"center",marginRight:5}}>
+          <Text style={{color:GREEN,fontFamily:"Georgia",fontSize:20,transform:[{rotate:"-45deg"}]}}>M</Text>
+        </TouchableOpacity>
       </View>
-      <TouchableOpacity accessibilityRole="button" onPress={()=>setTab(tab==="saved"?"niches":"saved")} style={{paddingHorizontal:11,paddingVertical:9,borderRadius:11,backgroundColor:tab==="saved"?"#263322":"#171B21",borderWidth:1,borderColor:tab==="saved"?"#667D4C":BORDER}}>
-        <Text style={{color:tab==="saved"?GREEN:"#E3E5E9",fontSize:10,fontWeight:"800"}}>{tab==="saved"?"‹ Retour":"Analyses "+analyses.length}</Text>
-      </TouchableOpacity>
     </View>
     <View style={{flex:1,minHeight:0}}>{content}</View>
-    <View style={{flexDirection:"row",alignItems:"stretch",paddingHorizontal:6,paddingTop:7,paddingBottom:5,gap:4,borderTopWidth:1,borderTopColor:"#252A32",backgroundColor:"#0D1015"}}>
-      {NAV.map(([id,label,glyph])=>{const active=tab===id;return <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} onPress={()=>setTab(id)} style={{flex:1,minHeight:53,justifyContent:"center",alignItems:"center",borderRadius:13,backgroundColor:active?"#263322":"transparent",borderWidth:1,borderColor:active?"#667D4C":"transparent"}}>
-        <Text style={{color:active?GREEN:"#AEB4BE",fontSize:18,lineHeight:22,fontWeight:"800"}}>{glyph}</Text>
-        <Text numberOfLines={1} style={{color:active?GREEN:"#C7CBD2",fontSize:9,fontWeight:active?"900":"700",marginTop:2}}>{label}</Text>
+    <View style={{flexDirection:"row",alignItems:"stretch",paddingHorizontal:8,paddingTop:8,paddingBottom:6,gap:4,borderTopWidth:1,borderTopColor:"#5A4A1C",backgroundColor:"#000000"}}>
+      {NAV.map(([id,label,glyph])=>{const active=tab===id;return <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} onPress={()=>setTab(id)} style={{flex:1,minHeight:53,justifyContent:"center",alignItems:"center",borderRadius:13,backgroundColor:active?GREEN:"transparent",borderWidth:1,borderColor:active?GREEN:"transparent"}}>
+        <Text style={{color:active?"#0D0D0D":"#B8B0A0",fontSize:18,lineHeight:22,fontWeight:"800"}}>{glyph}</Text>
+        <Text numberOfLines={1} style={{color:active?"#0D0D0D":"#B8B0A0",fontSize:8,fontWeight:active?"900":"700",marginTop:2}}>{label}</Text>
       </TouchableOpacity>;})}
     </View>
-    <Text style={{color:MUTED,textAlign:"center",fontSize:8,paddingTop:3,paddingBottom:2}}>{loaded?"Données conservées sur cet appareil":"Chargement des données…"}</Text>
+    <Text style={{color:"#756F62",textAlign:"center",fontSize:8,paddingTop:3,paddingBottom:2}}>{loaded?"Données conservées sur cet appareil":"Chargement des données…"}</Text>
   </SafeAreaView></SafeAreaProvider>;
 }
