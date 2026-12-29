@@ -3,6 +3,7 @@ import { Alert, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View }
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
+import ReferenceNicheHome from "./src/ReferenceNicheHome";
 import MarketIntelligence from "./src/MarketIntelligence";
 import ListingManager from "./src/ListingManager";
 import ListingComparator from "./src/ListingComparator";
@@ -168,7 +169,7 @@ export default function App() {
       : tab==="niche-sheets"
         ? <MarketIntelligence section="niche-sheets" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
         : tab==="niches"
-          ? <NicheCatalog section="explorer" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
+          ? <ReferenceNicheHome/>
           : tab==="ai"
             ? <NicheAIScreen onExplore={()=>setTab("niches")} onAnalyse={()=>setTab("analysis")}/>
             : tab==="budget"
