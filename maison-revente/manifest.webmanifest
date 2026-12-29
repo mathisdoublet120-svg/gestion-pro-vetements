@@ -1,0 +1,14 @@
+{
+  "name": "Maison Revente",
+  "short_name": "Maison Revente",
+  "description": "Recherche et analyse de niches Vinted",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090908",
+  "theme_color": "#090908",
+  "orientation": "portrait",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
