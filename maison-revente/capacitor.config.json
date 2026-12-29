@@ -1,0 +1,9 @@
+{
+  "appId": "fr.maisonrevente.app",
+  "appName": "Maison Revente",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
