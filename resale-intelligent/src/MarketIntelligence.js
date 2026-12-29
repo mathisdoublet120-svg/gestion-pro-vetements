@@ -185,7 +185,7 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
         const amount=Math.max(0,number(budgetInput));
         const goal=Math.max(0,number(targetInput));
         const eligible=niches.map(item=>({item,data:records[item.id]||emptyRecord(),score:scoreFor(records[item.id]||emptyRecord())}))
-          .filter(row=>row.score!==null&&number(row.data.buyTarget)>0&&number(row.data.salePrice)>number(row.data.buyTarget))
+          .filter(row=>row.score!==null&&row.score>0&&number(row.data.buyTarget)>0&&number(row.data.salePrice)>number(row.data.buyTarget))
           .sort((a,b)=>b.score-a.score);
         if(!eligible.length)return <View style={PANEL}><Txt style={{fontSize:13,fontWeight:"900"}}>Pas encore assez de données</Txt><Txt style={{color:MUTED,fontSize:11,lineHeight:17,marginTop:6}}>Complète au moins une fiche niche avec un prix d’achat cible, un prix de revente supérieur et suffisamment d’observations pour calculer son score. Elle apparaîtra ici automatiquement.</Txt><TouchableOpacity onPress={()=>onNavigate?.("niche-sheets")} style={{marginTop:12}}><Text style={{color:GREEN,fontSize:11,fontWeight:"900"}}>COMPLÉTER MES FICHES ›</Text></TouchableOpacity></View>;
         const totalScore=eligible.reduce((sum,row)=>sum+Math.max(1,row.score),0);
