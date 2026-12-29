@@ -173,7 +173,7 @@ export default function App() {
             ? <NicheAIScreen onExplore={()=>setTab("niches")} onAnalyse={()=>setTab("analysis")}/>
             : tab==="budget"
               ? <BudgetScreen/>
-              : <NicheCatalog section="saved" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
+              : <NicheCatalog section="saved" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>;
   return <SafeAreaProvider><SafeAreaView edges={["top","bottom"]} style={{flex:1,backgroundColor:BG}}>
     <StatusBar barStyle="light-content" backgroundColor={BG}/>
     <View style={{paddingHorizontal:20,paddingTop:14,paddingBottom:16,backgroundColor:"#000000",borderBottomWidth:2,borderBottomColor:GREEN,borderBottomLeftRadius:22,borderBottomRightRadius:22}}>
