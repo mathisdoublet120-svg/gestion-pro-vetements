@@ -79,7 +79,19 @@ function BudgetScreen() {
   const plan=useMemo(()=>{
     const cap=number(budget);
     const rows=Object.entries(records).map(([id,r])=>({id,name:names[id]||id,buy:number(r.buyTarget),sell:number(r.salePrice),favorites:number(r.favoritesAvg),days:number(r.daysMedian)})).filter(x=>x.buy>0&&x.sell>x.buy);
-    const ranked=rows.map(x=>({...x,score:Math.max(0,Math.min(100,Math.round((Math.min(1,x.favorites/25)*40)+(Math.max(0,1-x.days/45)*30)+(Math.min(1,(x.sell-x.buy)/x.buy)*30))))})).filter(x=>x.score>=40).sort((a,b)=>b.score-a.score);
+    const ranked=rows.map(x=>{
+      const r=records[x.id]||{},weights=[];
+      const sold=number(r.soldCount),listings=number(r.listingCount),ask=number(r.askPriceAvg);
+      const clamp=v=>Math.max(0,Math.min(100,v));
+      if(x.buy>0&&x.sell>x.buy){weights.push([clamp(((x.sell-x.buy)/x.sell*100)/40*100),25],[clamp(((x.sell-x.buy)/x.buy*100)/150*100),20]);}
+      if(String(r.soldCount??"").trim()!=="")weights.push([clamp(sold/20*100),25]);
+      if(String(r.listingCount??"").trim()!=="")weights.push([clamp(100-listings/10*100),15]);
+      if(String(r.daysMedian??"").trim()!==""&&x.days>0)weights.push([clamp(x.days<=7?100:x.days<=14?85:x.days<=30?65:x.days<=60?40:15),20]);
+      if(String(r.favoritesAvg??"").trim()!=="")weights.push([clamp(x.favorites/25*100),20]);
+      if(ask>0&&x.sell>0)weights.push([clamp(100-Math.abs(ask-x.sell)/x.sell*100),15]);
+      const total=weights.reduce((a,w)=>a+w[1],0);
+      return {...x,score:weights.length<2?null:Math.round(weights.reduce((a,w)=>a+w[0]*w[1],0)/total)};
+    }).filter(x=>x.score!==null&&x.score>=40).sort((a,b)=>b.score-a.score);
     if(!ranked.length||cap<=0)return {rows:[],spent:0,left:cap,gross:0};
     const sum=ranked.reduce((a,x)=>a+x.score,0);
     const allocations=ranked.map(x=>({...x,qty:Math.floor((cap*x.score/sum)/x.buy)}));
@@ -146,10 +158,12 @@ export default function App() {
     if(cloud){try{const {data:auth,error:authError}=await cloud.auth.getUser();if(authError)throw authError;if(auth?.user?.id){const {error}=await cloud.from("ri_opportunity_analyses").insert({user_id:auth.user.id,item_label:String(item.title||"Article à analyser"),brand:item.brand||null,category:item.category||null,purchase_price:Number(item.buyPrice)||0,target_sale_price:Number(item.targetPrice)||0,estimated_fees:Number(item.fees)||0,other_costs:0,notes:JSON.stringify({...item,analysisId:record.analysisId})});if(error)throw error;}}catch(syncError){console.warn("La fiche est enregistrée localement, mais sa synchronisation cloud a échoué :",syncError?.message||syncError);}}
   };
   const deleteAnalysis=async id=>{const next=analyses.filter(x=>x.analysisId!==id);try{await AsyncStorage.setItem(ANALYSIS_KEY,JSON.stringify(next));setAnalyses(next);}catch(error){Alert.alert("Suppression impossible",error?.message||"Réessaie.");}};
-  const title=tab==="saved"?"Mes analyses":NAV.find(x=>x[0]===tab)?.[1]||"Resale Intelligent";
-  const content=tab==="niches"
-    ? <NicheCatalog section="explorer" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
-    : tab==="analysis"
+  const title=tab==="saved"?"Mes analyses":tab==="niche-sheets"?"Fiche niche":NAV.find(x=>x[0]===tab)?.[1]||"Resale Intelligent";
+  const content=tab==="niche-sheets"
+    ? <MarketIntelligence section="niche-sheets" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
+    : tab==="niches"
+      ? <NicheCatalog section="explorer" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
+      : tab==="analysis"
       ? <MarketIntelligence section="radar" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
       : tab==="compare"
         ? <NicheCatalog section="compare" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
