@@ -43,7 +43,7 @@ function NicheAIScreen({ onExplore, onAnalyse }) {
       <View style={{flexDirection:"row",gap:7}}>
         {[["favorites","Favoris"],["days","Temps en ligne"],["price","Prix"]].map(([id,label])=><TouchableOpacity key={id} onPress={()=>toggle(id)} style={{flex:1,minHeight:42,alignItems:"center",justifyContent:"center",paddingHorizontal:6,borderRadius:22,borderWidth:2,borderColor:GREEN,backgroundColor:criteria.includes(id)?"#382E16":"#1A1A1A"}}><Text style={{color:criteria.includes(id)?GREEN:MUTED,fontSize:10,fontWeight:"800",textAlign:"center"}}>{label}</Text></TouchableOpacity>)}
       </View>
-      <TouchableOpacity onPress={()=>{setLaunched(true);onAnalyse();}} style={{height:50,borderRadius:14,backgroundColor:GREEN,alignItems:"center",justifyContent:"center",marginTop:13}}>
+      <TouchableOpacity onPress={()=>setLaunched(true)} style={{height:50,borderRadius:14,backgroundColor:GREEN,alignItems:"center",justifyContent:"center",marginTop:13}}>
         <Text style={{color:"#0D0D0D",fontSize:13,fontWeight:"900"}}>Lancer la recherche IA</Text>
       </TouchableOpacity>
     </View>
