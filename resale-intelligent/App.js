@@ -7,7 +7,7 @@ import MarketIntelligence from "./src/MarketIntelligence";
 import { cloud } from "./src/resaleData";
 
 const KEY = "ri-niche-analyses-v1";
-const GREEN = "#35E879";
+const GREEN = "#B9D58B";
 const MUTED = "#9A9DA5";
 const NAV = [["home","Accueil","⌂"],["explorer","Explorer","⌕"],["radar","Radar","◈"],["compare","Comparer","⇄"],["saved","Analyses","▤"]];
 const MORE_NAV = [["categories","Catégories"],["niche-sheets","Fiches niches"],["product-compare","Comparer articles"],["trends","Tendances"]];
@@ -105,7 +105,7 @@ export default function App() {
       <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", backgroundColor: "#0D1015", paddingTop: 7, paddingBottom: 5 }}>
         {moreOpen ? <View style={{ paddingHorizontal: 12, paddingBottom: 9, flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
           {MORE_NAV.map(([id, label]) => (
-            <TouchableOpacity key={id} accessibilityRole="button" accessibilityState={{ selected: tab === id }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ minHeight: 38, justifyContent: "center", paddingHorizontal: 13, borderRadius: 11, backgroundColor: tab === id ? "#173B29" : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640" }}>
+            <TouchableOpacity key={id} accessibilityRole="button" accessibilityState={{ selected: tab === id }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ minHeight: 38, justifyContent: "center", paddingHorizontal: 13, borderRadius: 11, backgroundColor: tab === id ? "#263322" : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640" }}>
               <Text style={{ color: tab === id ? GREEN : "#D5D8DE", fontSize: 11, fontWeight: "800" }}>{label}</Text>
             </TouchableOpacity>
           ))}
@@ -113,7 +113,7 @@ export default function App() {
         <View style={{ flexDirection: "row", alignItems: "stretch", justifyContent: "space-around", paddingHorizontal: 5, gap: 4 }}>
           {NAV.map(([id, label, glyph]) => {
             const active = tab === id || (id === "compare" && tab === "product-compare");
-            return <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ flex: 1, minHeight: 54, justifyContent: "center", alignItems: "center", borderRadius: 13, backgroundColor: active ? "#173B29" : "transparent", borderWidth: 1, borderColor: active ? "#287347" : "transparent" }}>
+            return <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ flex: 1, minHeight: 54, justifyContent: "center", alignItems: "center", borderRadius: 13, backgroundColor: active ? "#263322" : "transparent", borderWidth: 1, borderColor: active ? "#667D4C" : "transparent" }}>
               <Text style={{ color: active ? GREEN : "#AEB4BE", fontSize: 18, lineHeight: 22, fontWeight: "800" }}>{glyph}</Text>
               <Text numberOfLines={1} style={{ color: active ? GREEN : "#C7CBD2", fontSize: 10, fontWeight: active ? "900" : "700", marginTop: 2 }}>{id === "saved" ? label + " " + analyses.length : label}</Text>
             </TouchableOpacity>;
