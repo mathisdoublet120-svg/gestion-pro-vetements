@@ -16,6 +16,22 @@ export default function ListingManager(){
  const persist=async next=>{setItems(next);try{await AsyncStorage.setItem(KEY,JSON.stringify(next));}catch{Alert.alert("Sauvegarde impossible","Vérifie l'espace disponible.");}};
  const own=items.filter(x=>x.kind==="mine"),competitors=items.filter(x=>x.kind==="competitor"),active=own.find(x=>x.id===selected)||own[0]||null;
  const peers=active?competitors.filter(x=>String(x.niche).trim().toLowerCase()===String(active.niche).trim().toLowerCase()):[];
+ const medianValue=arr=>{const a=arr.filter(x=>x>0).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
+ const activeMedian=medianValue(peers.map(x=>num(x.price)));
+ const activeFavMedian=medianValue(peers.map(x=>num(x.favorites)));
+ const activeDaysMedian=medianValue(peers.map(x=>num(x.days)));
+ const activeScore=active?Math.round(
+   (activeFavMedian===null?50:Math.max(0,Math.min(100,num(active.favorites)/Math.max(1,activeFavMedian)*65))) * .30+
+   (activeDaysMedian===null?50:Math.max(0,Math.min(100,(1-num(active.days)/Math.max(1,activeDaysMedian*2))*100))) * .25+
+   (activeMedian===null?50:Math.max(0,Math.min(100,(activeMedian/Math.max(1,num(active.price)))*75))) * .25+
+   Math.min(100,(active.photos||[]).length/5*100) * .20
+ ):null;
+ const activePriority=active?[
+   ...(String(active.title||"").trim().length<25?["Renforcer le titre avec marque, modèle, taille et couleur."]:[]),
+   ...(String(active.description||"").trim().length<80?["Compléter la description : état, matière, mesures et défauts."]:[]),
+   ...((active.photos||[]).length<4?["Ajouter des photos : face, dos, étiquette et détails."]:[]),
+   ...(activeMedian!==null&&num(active.price)>activeMedian*1.1?["Ajuster le prix : il dépasse de plus de 10 % la médiane observée."]:[])
+ ]:[];
  const median=arr=>{const a=arr.filter(x=>x>0).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
  const diagnosis=ad=>{const same=competitors.filter(x=>String(x.niche).trim().toLowerCase()===String(ad.niche).trim().toLowerCase()),issues=[],p=median(same.map(x=>num(x.price))),fav=median(same.map(x=>num(x.favorites)));if(ad.title.trim().length<25)issues.push("Titre court : ajoute marque, modèle, taille et couleur.");if(ad.description.trim().length<80)issues.push("Description courte : précise état, mesures, matière et défauts.");if((ad.photos||[]).length<4)issues.push("Moins de 4 photos : ajoute face, dos, étiquette et détails.");if(p!==null&&num(ad.price)>p*1.1)issues.push("Prix supérieur de plus de 10 % à la médiane concurrente ("+eur(p)+").");if(fav!==null&&ad.favorites!==""&&num(ad.favorites)<fav)issues.push("Favoris inférieurs à la médiane concurrente ("+Math.round(fav)+").");if(num(ad.days)>30)issues.push("Annonce en ligne depuis plus de 30 jours : teste une nouvelle photo ou un prix ajusté.");return {issues,count:same.length,price:p,favorites:fav};};
  const pick=async()=>{try{const perm=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!perm.granted){Alert.alert("Accès aux photos","Autorise l'accès à la galerie dans les réglages Android.");return;}const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:["images"],allowsMultipleSelection:true,selectionLimit:4,quality:0.85});if(r.canceled)return;const next=[...(form.photos||[])];for(const asset of r.assets||[]){if(next.length>=4)break;const dest=(FileSystem.documentDirectory||FileSystem.cacheDirectory)+"ri-listing-"+Date.now()+"-"+next.length+".jpg";await FileSystem.copyAsync({from:asset.uri,to:dest});next.push(dest);}setForm({...form,photos:next});}catch{Alert.alert("Import impossible","Impossible d'ajouter les photos.");}};
@@ -25,6 +41,21 @@ export default function ListingManager(){
  if(!loaded)return <View style={{flex:1,backgroundColor:"#090807",alignItems:"center",justifyContent:"center"}}><Text style={{color:M}}>Chargement des annonces…</Text></View>;
  return <ScrollView style={{flex:1,backgroundColor:"#090807"}} contentContainerStyle={{padding:16,paddingBottom:34}} keyboardShouldPersistTaps="handled">
  <Text style={{color:G,fontSize:9,fontWeight:"900",letterSpacing:2}}>OBSERVATION DU MARCHÉ</Text><Text style={{fontFamily:"Georgia",fontSize:24,color:L,fontWeight:"700",marginBottom:5}}>Mes annonces & concurrence</Text><Text style={{color:M,fontSize:11,lineHeight:17,marginBottom:14}}>Enregistre tes annonces et les annonces comparables. Les diagnostics reposent uniquement sur tes saisies.</Text>
+ <View style={{backgroundColor:"#17140F",borderWidth:1,borderColor:"#493B20",borderRadius:18,padding:14,marginBottom:14}}>
+  <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}>
+   <View style={{flex:1,marginRight:10}}><Text style={{color:G,fontSize:9,fontWeight:"900",letterSpacing:1.6}}>VUE D'ENSEMBLE</Text><Text style={{color:L,fontFamily:"Georgia",fontSize:20,marginTop:5}}>Performance de l'annonce</Text><Text style={{color:M,fontSize:10,marginTop:4}}>{active?active.title:"Sélectionne une annonce pour afficher son analyse"}</Text></View>
+   <View style={{width:76,height:76,borderRadius:38,borderWidth:5,borderColor:G,alignItems:"center",justifyContent:"center",backgroundColor:"#0C0B09"}}><Text style={{color:L,fontSize:23,fontWeight:"900"}}>{active?activeScore:"—"}</Text><Text style={{color:M,fontSize:8,fontWeight:"800"}}>/ 100</Text></View>
+  </View>
+  <View style={{height:1,backgroundColor:B,marginVertical:13}}/>
+  <View style={{flexDirection:"row",justifyContent:"space-between"}}>
+   {[["VOTRE PRIX",active?eur(active.price):"—"],["MÉDIANE",activeMedian===null?"—":eur(activeMedian)],["SIMILAIRES",String(peers.length)]].map(([label,value])=><View key={label} style={{flex:1}}><Text style={{color:M,fontSize:8,fontWeight:"900"}}>{label}</Text><Text style={{color:L,fontSize:13,fontWeight:"900",marginTop:5}}>{value}</Text></View>)}
+  </View>
+  {active?<View style={{marginTop:12,padding:11,borderRadius:12,backgroundColor:"#0D0B08"}}>
+   <Text style={{color:G,fontSize:9,fontWeight:"900",letterSpacing:1}}>À CORRIGER EN PRIORITÉ</Text>
+   {activePriority.length?activePriority.slice(0,3).map((x,i)=><View key={i} style={{flexDirection:"row",marginTop:7}}><Text style={{color:"#E5735F",fontSize:11,marginRight:7}}>✕</Text><Text style={{color:T,fontSize:10,lineHeight:15,flex:1}}>{x}</Text></View>):<Text style={{color:T,fontSize:10,marginTop:7}}>Aucun problème prioritaire détecté par les contrôles actuels.</Text>}
+  </View>:null}
+  <Text style={{color:"#756F62",fontSize:8,lineHeight:13,marginTop:10}}>Indice indicatif calculé à partir des données saisies et des annonces comparables enregistrées. Ce n'est pas une statistique Vinted en direct.</Text>
+ </View>
  <View style={{flexDirection:"row",gap:7,marginBottom:14}}><Btn label={"MES ANNONCES · "+own.length} onPress={()=>{setMode("mine");setForm(null)}} primary={mode==="mine"&&!form}/><Btn label={"CONCURRENTS · "+competitors.length} onPress={()=>{setMode("competitor");setForm(null)}} primary={mode==="competitor"&&!form}/></View>
  {form?<View style={card}><TouchableOpacity onPress={()=>setForm(null)}><Text style={{color:G,fontWeight:"800",paddingBottom:10}}>‹ Retour</Text></TouchableOpacity><Text style={{fontFamily:"Georgia",fontSize:22,color:L}}>{form.id?"Modifier":"Ajouter"} {form.kind==="mine"?"mon annonce":"une annonce concurrente"}</Text>
  <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:10}}>{(form.photos||[]).map((uri,i)=><View key={uri}><Image source={{uri}} style={{width:64,height:64,borderRadius:12,borderWidth:1,borderColor:G}}/><TouchableOpacity onPress={()=>setForm({...form,photos:form.photos.filter((_,j)=>j!==i)})}><Text style={{color:"#E7A09A",fontSize:9}}>Retirer</Text></TouchableOpacity></View>)}</View><View style={{marginTop:10}}><Btn label="AJOUTER DES PHOTOS (4 MAX.)" onPress={pick} primary/></View>
