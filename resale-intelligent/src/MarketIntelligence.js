@@ -3,7 +3,7 @@ import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from "reac
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const KEY = "ri-market-observations-v1";
-const GREEN = "#35E879";
+const GREEN = "#B9D58B";
 const MUTED = "#9A9DA5";
 const PANEL = { backgroundColor:"#121820", borderWidth:1, borderColor:"#293440", borderRadius:20, padding:17, marginBottom:14, shadowColor:"#000", shadowOpacity:0.14, shadowRadius:14, elevation:3 };
 const niches = [
@@ -49,7 +49,7 @@ const scoreFor = record => {
 };
 const Txt = ({children,style}) => <Text style={[{color:"#F5F6F8"},style]}>{children}</Text>;
 const Field = ({label,value,onChangeText,placeholder,keyboardType="default"}) => <View style={{marginTop:9}}><Text style={{color:"#D7D9DE",fontSize:10,fontWeight:"800",marginBottom:5}}>{label}</Text><TextInput value={value||""} onChangeText={onChangeText} placeholder={placeholder||label} placeholderTextColor="#777B84" keyboardType={keyboardType} style={{backgroundColor:"#0D1219",color:"#F7F8FA",borderWidth:1,borderColor:"#303A48",borderRadius:10,padding:10,fontSize:13,minHeight:42}}/></View>;
-const Button = ({label,onPress,active=false}) => <TouchableOpacity onPress={onPress} style={{paddingHorizontal:12,paddingVertical:9,borderRadius:18,backgroundColor:active?"#1D4932":"#1A2029",borderWidth:1,borderColor:active?GREEN:"#303946",marginRight:7,marginBottom:7}}><Text style={{color:active?GREEN:"#E5E7EB",fontSize:10,fontWeight:"900"}}>{label}</Text></TouchableOpacity>;
+const Button = ({label,onPress,active=false}) => <TouchableOpacity onPress={onPress} style={{paddingHorizontal:12,paddingVertical:9,borderRadius:18,backgroundColor:active?"#35452B":"#1A2029",borderWidth:1,borderColor:active?GREEN:"#303946",marginRight:7,marginBottom:7}}><Text style={{color:active?GREEN:"#E5E7EB",fontSize:10,fontWeight:"900"}}>{label}</Text></TouchableOpacity>;
 const SectionTitle = ({title,subtitle}) => <View style={{marginBottom:14}}><Txt style={{fontSize:23,fontWeight:"900"}}>{title}</Txt><Txt style={{color:MUTED,fontSize:12,lineHeight:18,marginTop:5}}>{subtitle}</Txt></View>;
 
 export default function MarketIntelligence({section,onNavigate,focusNiche,onFocusNiche}) {
@@ -137,7 +137,7 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
           {input("Notes personnelles","notes","Tes observations…")}
         </View>:null}
         <TouchableOpacity onPress={()=>{save(records);Alert.alert("Fiche enregistrée","Tes observations pour "+selectedNiche.name+" sont sauvegardées.");}} style={{backgroundColor:GREEN,padding:14,borderRadius:12,alignItems:"center",marginTop:12}}>
-          <Text style={{color:"#07140B",fontWeight:"900",fontSize:12}}>ENREGISTRER MA NICHE</Text>
+          <Text style={{color:"#11170C",fontWeight:"900",fontSize:12}}>ENREGISTRER MA NICHE</Text>
         </TouchableOpacity>
       </View>
     </> : null}
