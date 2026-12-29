@@ -4,19 +4,21 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NicheCatalog from "./src/NicheCatalog";
 import MarketIntelligence from "./src/MarketIntelligence";
+import ListingManager from "./src/ListingManager";
 import { cloud } from "./src/resaleData";
 
 const ANALYSIS_KEY = "ri-niche-analyses-v1";
 const MARKET_KEY = "ri-market-observations-v1";
 const BUDGET_KEY = "ri-budget-v1";
-const GREEN = "#B9D58B";
-const MUTED = "#9A9DA5";
-const BG = "#090B0E";
-const PANEL = "#141922";
-const BORDER = "#2A323E";
+const GREEN = "#D4AF37";
+const MUTED = "#ACA392";
+const BG = "#090807";
+const PANEL = "#17140F";
+const BORDER = "#493B20";
 const NAV = [
   ["niches", "Niches", "⌕"],
   ["analysis", "Analyse", "▥"],
+  ["listings", "Annonces", "▤"],
   ["compare", "Comparer", "⇄"],
   ["ai", "Niches IA", "✧"],
   ["budget", "Budget", "€"]
@@ -159,7 +161,9 @@ export default function App() {
   };
   const deleteAnalysis=async id=>{const next=analyses.filter(x=>x.analysisId!==id);try{await AsyncStorage.setItem(ANALYSIS_KEY,JSON.stringify(next));setAnalyses(next);}catch(error){Alert.alert("Suppression impossible",error?.message||"Réessaie.");}};
   const title=tab==="saved"?"Mes analyses":tab==="niche-sheets"?"Fiche niche":NAV.find(x=>x[0]===tab)?.[1]||"Resale Intelligent";
-  const content=tab==="niche-sheets"
+  const content=tab==="listings"
+    ? <ListingManager/>
+    : tab==="niche-sheets"
     ? <MarketIntelligence section="niche-sheets" onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche}/>
     : tab==="niches"
       ? <NicheCatalog section="explorer" analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab}/>
