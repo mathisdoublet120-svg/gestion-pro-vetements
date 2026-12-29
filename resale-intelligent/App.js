@@ -9,10 +9,12 @@ import { cloud } from "./src/resaleData";
 const KEY = "ri-niche-analyses-v1";
 const GREEN = "#35E879";
 const MUTED = "#9A9DA5";
-const NAV = [["home","Accueil"],["explorer","Explorer"],["categories","Catégories"],["radar","Radar"],["niche-sheets","Fiches niches"],["compare","Comparateur niches"],["product-compare","Comparateur articles"],["trends","Tendances"],["saved","Mes analyses"]];
+const NAV = [["home","Accueil","⌂"],["explorer","Explorer","⌕"],["radar","Radar","◈"],["compare","Comparer","⇄"],["saved","Analyses","▤"]];
+const MORE_NAV = [["categories","Catégories"],["niche-sheets","Fiches niches"],["product-compare","Comparer articles"],["trends","Tendances"]];
 
 export default function App() {
   const [tab, setTab] = useState("home");
+  const [moreOpen, setMoreOpen] = useState(false);
   const [analyses, setAnalyses] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [focusNiche, setFocusNiche] = useState("fleece");
@@ -100,15 +102,28 @@ export default function App() {
       <Animated.View style={{ flex: 1, minHeight: 0, opacity: pageOpacity, transform: [{ translateY: pageOffset }, { scale: pageScale }] }}>
         {["radar","niche-sheets","compare","trends"].includes(tab) ? <MarketIntelligence section={tab} onNavigate={setTab} focusNiche={focusNiche} onFocusNiche={setFocusNiche} /> : <NicheCatalog section={tab === "product-compare" ? "compare" : tab} analyses={analyses} onSaveAnalysis={saveAnalysis} onDeleteAnalysis={deleteAnalysis} onNavigate={setTab} />}
       </Animated.View>
-      <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", backgroundColor: "#0D1015", paddingTop: 8, paddingBottom: 4 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: "center", paddingHorizontal: 10, gap: 8 }}>
-          {NAV.map(([id,label]) => (
-            <TouchableOpacity key={id} accessibilityRole="button" accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)} style={{ minWidth: 76, height: 48, paddingHorizontal: 12, justifyContent: "center", alignItems: "center", borderRadius: 12, backgroundColor: tab === id ? "#173B29" : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640", transform: [{ scale: tab === id ? 1.04 : 1 }] }}>
-              <Text numberOfLines={1} style={{ color: tab === id ? GREEN : "#C7CBD2", fontSize: 10, fontWeight: "900" }}>{id === "saved" ? label + " (" + analyses.length + ")" : label}</Text>
+      <View style={{ flexShrink: 0, borderTopWidth: 1, borderTopColor: "#252A32", backgroundColor: "#0D1015", paddingTop: 7, paddingBottom: 5 }}>
+        {moreOpen ? <View style={{ paddingHorizontal: 12, paddingBottom: 9, flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+          {MORE_NAV.map(([id, label]) => (
+            <TouchableOpacity key={id} accessibilityRole="button" accessibilityState={{ selected: tab === id }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ minHeight: 38, justifyContent: "center", paddingHorizontal: 13, borderRadius: 11, backgroundColor: tab === id ? "#173B29" : "#171B21", borderWidth: 1, borderColor: tab === id ? GREEN : "#303640" }}>
+              <Text style={{ color: tab === id ? GREEN : "#D5D8DE", fontSize: 11, fontWeight: "800" }}>{label}</Text>
             </TouchableOpacity>
           ))}
-        </ScrollView>
-        <Text style={{ color: MUTED, textAlign: "center", fontSize: 9, paddingTop: 5 }}>{loaded ? "Analyses conservées sur cet appareil" : "Chargement des analyses…"}</Text>
+        </View> : null}
+        <View style={{ flexDirection: "row", alignItems: "stretch", justifyContent: "space-around", paddingHorizontal: 5, gap: 4 }}>
+          {NAV.map(([id, label, glyph]) => {
+            const active = tab === id || (id === "compare" && tab === "product-compare");
+            return <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={() => { setTab(id); setMoreOpen(false); }} style={{ flex: 1, minHeight: 54, justifyContent: "center", alignItems: "center", borderRadius: 13, backgroundColor: active ? "#173B29" : "transparent", borderWidth: 1, borderColor: active ? "#287347" : "transparent" }}>
+              <Text style={{ color: active ? GREEN : "#AEB4BE", fontSize: 18, lineHeight: 22, fontWeight: "800" }}>{glyph}</Text>
+              <Text numberOfLines={1} style={{ color: active ? GREEN : "#C7CBD2", fontSize: 10, fontWeight: active ? "900" : "700", marginTop: 2 }}>{id === "saved" ? label + " " + analyses.length : label}</Text>
+            </TouchableOpacity>;
+          })}
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Plus de sections" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen(value => !value)} style={{ flex: 0.85, minHeight: 54, justifyContent: "center", alignItems: "center", borderRadius: 13, backgroundColor: moreOpen || MORE_NAV.some(([id]) => id === tab) ? "#202A22" : "transparent", borderWidth: 1, borderColor: moreOpen || MORE_NAV.some(([id]) => id === tab) ? "#536747" : "transparent" }}>
+            <Text style={{ color: moreOpen || MORE_NAV.some(([id]) => id === tab) ? GREEN : "#AEB4BE", fontSize: 18, lineHeight: 22, fontWeight: "800" }}>•••</Text>
+            <Text style={{ color: moreOpen || MORE_NAV.some(([id]) => id === tab) ? GREEN : "#C7CBD2", fontSize: 10, fontWeight: "800", marginTop: 2 }}>Plus</Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={{ color: MUTED, textAlign: "center", fontSize: 9, paddingTop: 4 }}>{loaded ? "Données enregistrées sur cet appareil" : "Chargement des analyses…"}</Text>
       </View>
     </SafeAreaView>
     </SafeAreaProvider>
