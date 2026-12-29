@@ -26,39 +26,41 @@ const NAV = [
 ];
 
 function NicheAIScreen({ onExplore, onAnalyse }) {
-  const ideas = [
-    { title: "Polaires outdoor", detail: "Patagonia, Columbia, The North Face", season: "Automne / hiver", angle: "Comparer les matières, les tailles et l’état des zips." },
-    { title: "Vestes workwear", detail: "Carhartt, Dickies, vêtements robustes", season: "Toutes saisons", angle: "Repérer les modèles recherchés et les prix d’achat bas." },
-    { title: "Pulls demi-zip", detail: "Ralph Lauren, Chaps, Tommy Hilfiger", season: "Automne / hiver", angle: "Comparer les compositions, coupes et logos." },
-    { title: "Sportswear vintage", detail: "Nike, Adidas, Asics, Puma", season: "Toutes saisons", angle: "Vérifier l’état des flocages et l’authenticité." },
-    { title: "Jeans et pantalons workwear", detail: "Levi’s, Carhartt, Dickies, Wrangler", season: "Toutes saisons", angle: "Comparer les coupes, tailles et mesures." }
+  const [criteria,setCriteria]=useState(["favorites","days","price"]);
+  const [launched,setLaunched]=useState(false);
+  const ideas=[
+    {title:"Polaires outdoor vintage",detail:"Patagonia, Columbia, The North Face",note:"Comparer les favoris, le délai de vente et les prix réellement observés."},
+    {title:"Vestes workwear",detail:"Carhartt, Dickies, vêtements robustes",note:"Étudier la concurrence, les tailles et les prix d’achat cibles."},
+    {title:"Pulls demi-zip",detail:"Ralph Lauren, Chaps, Tommy Hilfiger",note:"Comparer les modèles, les matières et les marges possibles."}
   ];
-  return <ScrollView style={{flex:1}} contentContainerStyle={{padding:18,paddingBottom:28}}>
-    <Text style={{color:GREEN,fontSize:10,fontWeight:"900",letterSpacing:1.8}}>SUGGESTIONS DE RECHERCHE</Text>
-    <Text style={{color:"#F5F6F8",fontSize:26,fontWeight:"900",marginTop:8}}>Niches à investiguer</Text>
-    <Text style={{color:MUTED,fontSize:12,lineHeight:18,marginTop:6,marginBottom:15}}>Des pistes organisées à partir de critères de recherche. Elles ne représentent pas des tendances Vinted mesurées en direct.</Text>
-    <View style={{backgroundColor:"#1C261A",borderWidth:1,borderColor:"#536747",borderRadius:18,padding:15,marginBottom:14}}>
-      <Text style={{color:GREEN,fontSize:11,fontWeight:"900"}}>MOTEUR DE SUGGESTIONS</Text>
-      <Text style={{color:"#E7E9E4",fontSize:12,lineHeight:18,marginTop:6}}>Le classement devient pertinent lorsque tu ajoutes tes observations de prix, favoris, concurrence et délais dans Analyse. Aucune donnée fictive n’est ajoutée à tes résultats.</Text>
-      <TouchableOpacity onPress={onAnalyse} style={{alignSelf:"flex-start",marginTop:12,backgroundColor:GREEN,paddingHorizontal:13,paddingVertical:10,borderRadius:10}}>
-        <Text style={{color:"#11170C",fontWeight:"900",fontSize:11}}>OUVRIR MON ANALYSE</Text>
+  const toggle=id=>setCriteria(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
+  return <ScrollView style={{flex:1,backgroundColor:BG}} contentContainerStyle={{padding:18,paddingBottom:30}}>
+    <Text style={{color:GREEN,fontSize:10,fontWeight:"900",letterSpacing:1.8}}>RECHERCHE DE NICHES</Text>
+    <Text style={{color:"#F5F6F8",fontSize:24,fontWeight:"900",marginTop:8}}>Trouvez les niches à étudier</Text>
+    <Text style={{color:MUTED,fontSize:12,lineHeight:18,marginTop:6,marginBottom:15}}>Choisis les indicateurs à prendre en compte. Les résultats s’appuient sur les observations que tu renseignes, pas sur des statistiques Vinted en direct.</Text>
+    <View style={{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:18,padding:14,marginBottom:12}}>
+      <Text style={{color:"#F5F6F8",fontSize:13,fontWeight:"800",marginBottom:11}}>Critères analysés</Text>
+      <View style={{flexDirection:"row",gap:7}}>
+        {[["favorites","Favoris"],["days","Temps en ligne"],["price","Prix"]].map(([id,label])=><TouchableOpacity key={id} onPress={()=>toggle(id)} style={{flex:1,minHeight:42,alignItems:"center",justifyContent:"center",paddingHorizontal:6,borderRadius:22,borderWidth:2,borderColor:GREEN,backgroundColor:criteria.includes(id)?"#382E16":"#1A1A1A"}}><Text style={{color:criteria.includes(id)?GREEN:MUTED,fontSize:10,fontWeight:"800",textAlign:"center"}}>{label}</Text></TouchableOpacity>)}
+      </View>
+      <TouchableOpacity onPress={()=>{setLaunched(true);onAnalyse();}} style={{height:50,borderRadius:14,backgroundColor:GREEN,alignItems:"center",justifyContent:"center",marginTop:13}}>
+        <Text style={{color:"#0D0D0D",fontSize:13,fontWeight:"900"}}>Lancer la recherche IA</Text>
       </TouchableOpacity>
     </View>
-    {ideas.map((item,index)=><View key={item.title} style={{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:16,padding:14,marginBottom:10}}>
-      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
-        <View style={{flex:1,marginRight:8}}>
-          <Text style={{color:"#F5F6F8",fontSize:15,fontWeight:"900"}}>{item.title}</Text>
-          <Text style={{color:GREEN,fontSize:10,fontWeight:"800",marginTop:4}}>{item.season}</Text>
-        </View>
-        <Text style={{color:GREEN,fontSize:20,fontWeight:"900"}}>0{index+1}</Text>
+    <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:9}}>
+      <Text style={{color:"#F5F6F8",fontSize:16,fontWeight:"900"}}>{launched?"Pistes à analyser":"Pistes de recherche"}</Text>
+      <Text style={{color:MUTED,fontSize:10}}>Données à renseigner</Text>
+    </View>
+    {ideas.map((item,index)=><View key={item.title} style={{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:17,padding:14,marginBottom:10}}>
+      <View style={{flexDirection:"row",alignItems:"center",gap:9}}>
+        <View style={{width:28,height:28,borderRadius:14,backgroundColor:index===0?GREEN:"transparent",borderWidth:1,borderColor:GREEN,alignItems:"center",justifyContent:"center"}}><Text style={{color:index===0?"#0D0D0D":GREEN,fontSize:12,fontWeight:"900"}}>{index+1}</Text></View>
+        <Text style={{color:"#F5F1E6",fontSize:14,fontWeight:"800",flex:1}}>{item.title}</Text>
       </View>
-      <Text style={{color:"#D0D4DB",fontSize:11,marginTop:9}}>{item.detail}</Text>
-      <Text style={{color:MUTED,fontSize:11,lineHeight:17,marginTop:5}}>{item.angle}</Text>
-      <TouchableOpacity onPress={onExplore} style={{alignSelf:"flex-start",marginTop:11}}>
-        <Text style={{color:GREEN,fontSize:11,fontWeight:"900"}}>ÉTUDIER CETTE PISTE ›</Text>
-      </TouchableOpacity>
+      <Text style={{color:GREEN,fontSize:11,fontWeight:"700",marginTop:8}}>{item.detail}</Text>
+      <Text style={{color:MUTED,fontSize:11,lineHeight:17,marginTop:6}}>{item.note}</Text>
+      <TouchableOpacity onPress={onExplore} style={{alignSelf:"flex-start",marginTop:11}}><Text style={{color:GREEN,fontSize:10,fontWeight:"900"}}>ÉTUDIER CETTE NICHE ›</Text></TouchableOpacity>
     </View>)}
-    <Text style={{color:MUTED,fontSize:10,lineHeight:15,marginTop:4}}>Les suggestions sont des idées de recherche, pas des recommandations d’achat ni des garanties de revente.</Text>
+    <Text style={{color:MUTED,fontSize:10,lineHeight:16}}>Aucun score de demande n’est inventé : complète les fiches niches pour obtenir un classement fondé sur tes propres relevés.</Text>
   </ScrollView>;
 }
 
