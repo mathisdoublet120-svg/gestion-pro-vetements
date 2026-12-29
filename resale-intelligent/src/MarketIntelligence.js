@@ -59,6 +59,9 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
   const [loaded,setLoaded] = useState(false);
   const [showDetails,setShowDetails] = useState(false);
   const [showAdvanced,setShowAdvanced] = useState(false);
+  const [budgetInput,setBudgetInput] = useState("300");
+  const [targetInput,setTargetInput] = useState("3000");
+  const [budgetLoaded,setBudgetLoaded] = useState(false);
   useEffect(()=>{
     let alive = true;
     AsyncStorage.getItem(KEY).then(raw=>{
@@ -75,6 +78,20 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
     catch { Alert.alert("Enregistrement impossible","Vérifie l’espace disponible sur ton appareil."); }
   };
   useEffect(()=>{if(loaded)save(records);},[records,loaded]);
+  useEffect(()=>{
+    let alive = true;
+    AsyncStorage.getItem("ri-budget-planner-v1").then(raw=>{
+      if(!alive || !raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        if(saved && typeof saved === "object") {
+          setBudgetInput(String(saved.budget ?? 300));
+          setTargetInput(String(saved.target ?? 3000));
+        }
+      } catch {}
+    }).catch(()=>{}).finally(()=>{if(alive)setBudgetLoaded(true);});
+    return ()=>{alive=false;};
+  },[]);
   const selectedNiche = niches.find(item=>item.id===selected) || niches[0];
   const scored = useMemo(()=>niches.map(item=>({...item,record:records[item.id]||emptyRecord(),score:scoreFor(records[item.id]||emptyRecord())})).sort((a,b)=>(b.score??-1)-(a.score??-1)),[records]);
   const toggle = id => setCompare(old=>old.includes(id)?old.filter(x=>x!==id):old.length>=4?(Alert.alert("Comparateur","Sélectionne au maximum quatre niches."),old):[...old,id]);
@@ -85,6 +102,7 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
   const heading = section==="radar" ? ["Radar des niches","Classe les pistes à partir de tes observations de prix, ventes comparables et concurrence."] :
     section==="compare" ? ["Comparateur de niches","Compare jusqu’à quatre niches avec les mêmes indicateurs de recherche."] :
     section==="trends" ? ["Tendances saisonnières","Repères de saison pour planifier tes recherches. À confirmer avec des annonces et ventes observées."] :
+    section==="budget" ? ["Budget & simulation","Répartis ton budget à partir des prix et scores que tu as réellement renseignés."] :
     ["Fiches niches","Centralise les marques, modèles, tailles, couleurs et repères d’achat par niche."];
   return <ScrollView style={{flex:1}} contentContainerStyle={{paddingHorizontal:18,paddingTop:20,paddingBottom:36}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
     <SectionTitle title={heading[0]} subtitle={heading[1]}/>
@@ -144,6 +162,70 @@ export default function MarketIntelligence({section,onNavigate,focusNiche,onFocu
     {section==="compare" ? <>
       <View style={PANEL}><Txt style={{fontSize:13,fontWeight:"900"}}>Sélectionne 2 à 4 niches</Txt><Txt style={{color:MUTED,fontSize:10,marginTop:5}}>Les valeurs affichées proviennent de tes fiches de recherche enregistrées.</Txt><View style={{flexDirection:"row",flexWrap:"wrap",marginTop:11}}>{niches.map(item=><Button key={item.id} label={item.name} active={compare.includes(item.id)} onPress={()=>toggle(item.id)}/>)}</View></View>
       {compare.length<2?<View style={PANEL}><Txt style={{color:MUTED,fontSize:12}}>Choisis au moins deux niches pour afficher le comparatif.</Txt></View>:compare.map(id=>{const item=niches.find(x=>x.id===id);const data=records[id]||emptyRecord();const value=scoreFor(data);return <View key={id} style={PANEL}><View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center"}}><Txt style={{fontSize:14,fontWeight:"900",flex:1}}>{item.name}</Txt><Txt style={{fontSize:20,fontWeight:"900",color:value===null?MUTED:value>=70?GREEN:"#E8BD79"}}>{value===null?"—":value+"/100"}</Txt></View><View style={{marginTop:10,gap:7}}>{[["Achat cible",data.buyTarget?euro(data.buyTarget):"—"],["Revente comparable",data.salePrice?euro(data.salePrice):"—"],["Prix affiché moyen",data.askPriceAvg?euro(data.askPriceAvg):"—"],["Favoris moyens",metric(data,"favoritesAvg")],["Ventes observées / 30 j",metric(data,"soldCount")],["Annonces concurrentes",metric(data,"listingCount")],["Temps moyen en ligne",data.daysMedian?data.daysMedian+" jours":"—"],["ROI indicatif",number(data.buyTarget)>0&&number(data.salePrice)>number(data.buyTarget)?Math.round((number(data.salePrice)-number(data.buyTarget))/number(data.buyTarget)*100)+"%":"—"]].map(([label,val])=><View key={label} style={{flexDirection:"row",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:"#2A3039",paddingBottom:6}}><Text style={{color:MUTED,fontSize:10}}>{label}</Text><Txt style={{fontSize:11,fontWeight:"800"}}>{val}</Txt></View>)}</View><TouchableOpacity onPress={()=>{setSelected(id);onFocusNiche?.(id);onNavigate?.("niche-sheets");}} style={{marginTop:10}}><Text style={{color:GREEN,fontSize:10,fontWeight:"900"}}>SÉLECTIONNER CETTE NICHE POUR MODIFICATION ›</Text></TouchableOpacity></View>;})}
+    </> : null}
+    {section==="budget" ? <>
+      <View style={{backgroundColor:"#14251B",padding:17,borderRadius:18,marginBottom:14}}>
+        <Text style={{color:GREEN,fontSize:10,fontWeight:"900",letterSpacing:1.5}}>PLANIFICATEUR D’ACHAT</Text>
+        <Txt style={{fontSize:23,fontWeight:"900",marginTop:7}}>Comment utiliser ton budget ?</Txt>
+        <Txt style={{color:"#B7C9BD",fontSize:10,lineHeight:16,marginTop:5}}>La simulation utilise tes prix d’achat cibles, tes prix de revente et le score de tes fiches niches. Elle ne prédit pas les ventes et ne réserve aucun achat.</Txt>
+      </View>
+      <View style={PANEL}>
+        <Field label="Budget disponible (€)" value={budgetInput} onChangeText={setBudgetInput} keyboardType="decimal-pad" placeholder="300"/>
+        <Field label="Objectif de chiffre d’affaires (€)" value={targetInput} onChangeText={setTargetInput} keyboardType="decimal-pad" placeholder="3000"/>
+        <TouchableOpacity onPress={async()=>{
+          const next={budget:Math.max(0,number(budgetInput)),target:Math.max(0,number(targetInput))};
+          setBudgetInput(String(next.budget));setTargetInput(String(next.target));
+          try{await AsyncStorage.setItem("ri-budget-planner-v1",JSON.stringify(next));Alert.alert("Budget enregistré","Tes paramètres de simulation sont sauvegardés sur cet appareil.");}
+          catch{Alert.alert("Enregistrement impossible","Vérifie l’espace disponible sur ton appareil.");}
+        }} style={{backgroundColor:GREEN,padding:13,borderRadius:12,alignItems:"center",marginTop:12}}>
+          <Text style={{color:"#07140B",fontWeight:"900",fontSize:11}}>ENREGISTRER LE BUDGET</Text>
+        </TouchableOpacity>
+      </View>
+      {(()=>{
+        const amount=Math.max(0,number(budgetInput));
+        const goal=Math.max(0,number(targetInput));
+        const eligible=niches.map(item=>({item,data:records[item.id]||emptyRecord(),score:scoreFor(records[item.id]||emptyRecord())}))
+          .filter(row=>row.score!==null&&number(row.data.buyTarget)>0&&number(row.data.salePrice)>number(row.data.buyTarget))
+          .sort((a,b)=>b.score-a.score);
+        if(!eligible.length)return <View style={PANEL}><Txt style={{fontSize:13,fontWeight:"900"}}>Pas encore assez de données</Txt><Txt style={{color:MUTED,fontSize:11,lineHeight:17,marginTop:6}}>Complète au moins une fiche niche avec un prix d’achat cible, un prix de revente supérieur et suffisamment d’observations pour calculer son score. Elle apparaîtra ici automatiquement.</Txt><TouchableOpacity onPress={()=>onNavigate?.("niche-sheets")} style={{marginTop:12}}><Text style={{color:GREEN,fontSize:11,fontWeight:"900"}}>COMPLÉTER MES FICHES ›</Text></TouchableOpacity></View>;
+        const totalScore=eligible.reduce((sum,row)=>sum+Math.max(1,row.score),0);
+        const plan=eligible.map(row=>({ ...row,qty:Math.floor((amount*row.score/totalScore)/number(row.data.buyTarget)) }));
+        let remaining=amount-plan.reduce((sum,row)=>sum+row.qty*number(row.data.buyTarget),0);
+        let progressed=true;
+        while(progressed){
+          progressed=false;
+          for(const row of plan){
+            const cost=number(row.data.buyTarget);
+            if(cost>0&&remaining+0.0001>=cost){row.qty+=1;remaining-=cost;progressed=true;}
+          }
+        }
+        const invested=amount-remaining;
+        const units=plan.reduce((sum,row)=>sum+row.qty,0);
+        const revenue=plan.reduce((sum,row)=>sum+row.qty*number(row.data.salePrice),0);
+        const gross= revenue-invested;
+        return <>
+          <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginBottom:13}}>
+            {[["Investissement",euro(invested)],["Reste",euro(remaining)],["Articles estimés",String(units)],["Marge brute estimée",euro(gross)]].map(([label,value])=><View key={label} style={{flexGrow:1,flexBasis:"45%",backgroundColor:"#111820",borderWidth:1,borderColor:"#293440",borderRadius:14,padding:13}}><Text style={{color:MUTED,fontSize:9,fontWeight:"800"}}>{label.toUpperCase()}</Text><Txt style={{fontSize:18,fontWeight:"900",color:label==="Marge brute estimée"?(gross>=0?GREEN:"#F18B85"):"#F5F6F8",marginTop:5}}>{value}</Txt></View>)}
+          </View>
+          <View style={PANEL}>
+            <Txt style={{fontSize:14,fontWeight:"900"}}>Répartition indicative</Txt>
+            <Txt style={{color:MUTED,fontSize:10,lineHeight:16,marginTop:4}}>Les niches avec un meilleur score reçoivent une part plus importante du budget. Les quantités sont arrondies à des articles entiers.</Txt>
+            {plan.map(row=><View key={row.item.id} style={{paddingVertical:12,borderBottomWidth:1,borderBottomColor:"#293440"}}>
+              <View style={{flexDirection:"row",justifyContent:"space-between",gap:8}}>
+                <View style={{flex:1}}><Txt style={{fontSize:12,fontWeight:"900"}}>{row.item.name}</Txt><Txt style={{fontSize:9,color:MUTED,marginTop:3}}>Score {row.score}/100 · Achat cible {euro(row.data.buyTarget)} · Revente {euro(row.data.salePrice)}</Txt></View>
+                <View style={{alignItems:"flex-end"}}><Txt style={{color:GREEN,fontSize:16,fontWeight:"900"}}>{row.qty} article(s)</Txt><Txt style={{fontSize:9,color:MUTED}}>{euro(row.qty*number(row.data.buyTarget))}</Txt></View>
+              </View>
+              <View style={{height:5,backgroundColor:"#29313B",borderRadius:5,overflow:"hidden",marginTop:8}}><View style={{height:5,width:(amount>0?Math.min(100,row.qty*number(row.data.buyTarget)/amount*100):0)+"%",backgroundColor:GREEN}}/></View>
+            </View>)}
+            <View style={{backgroundColor:"#0D1218",borderRadius:11,padding:12,marginTop:12}}>
+              <Txt style={{fontSize:10,fontWeight:"900",color:GREEN}}>OBJECTIF DE CA</Txt>
+              <Txt style={{fontSize:12,marginTop:5}}>Chiffre d’affaires potentiel si tout est revendu : {euro(revenue)}.</Txt>
+              <Txt style={{fontSize:11,color:goal>0&&revenue>=goal?GREEN:MUTED,marginTop:4}}>{goal>0?(revenue>=goal?"Objectif atteint dans cette simulation.":"Objectif non atteint dans cette simulation."):"Aucun objectif mensuel renseigné."}</Txt>
+            </View>
+          </View>
+        </>;
+      })()}
+      <Txt style={{color:MUTED,fontSize:9,lineHeight:14,marginTop:4}}>Simulation brute hors frais de plateforme, négociation, expédition, invendus et temps passé. Ne dépense pas tout ton budget sur la seule base d’un score.</Txt>
     </> : null}
     {section==="trends" ? <>
       <View style={PANEL}><Txt style={{fontSize:13,fontWeight:"900"}}>Lecture saisonnière</Txt><Txt style={{color:MUTED,fontSize:10,lineHeight:16,marginTop:5}}>Ces fenêtres sont des hypothèses de planification générales, pas des tendances mesurées sur Vinted. Confirme-les par tes observations.</Txt></View>
