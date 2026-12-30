@@ -2321,9 +2321,28 @@ const salesGroups = useMemo(() => {
 
 <View style={[styles.statGrid, styles.dashboardStatGrid]}>
   <Stat label="Chiffre d’affaires" value={euro(revenue)} compact />
-  <Stat label="Ventes" value={dashboardSales.length} compact />
+  <Stat label="Ventes" value={dashboardSales.reduce((sum, sale) => sum + val(sale.qty), 0)} compact />
   <Stat label="Bénéfices" value={euro(netProfit)} compact />
 </View>
+
+  <View style={{ marginTop: 7 }}>
+    <Panel title="ACTIONS RAPIDES" compact tight>
+      <View style={styles.quickActionsGrid}>
+        {[
+          { label: 'Ajouter une vente', icon: '🛒', tab: 'Nouvelle vente' },
+          { label: 'Ajouter un achat', icon: '🧺', tab: 'Nouvel achat' },
+          { label: 'Voir le stock', icon: '📦', tab: 'Stock' },
+          { label: 'Analyser', icon: '📊', tab: 'Analyse' },
+        ].map(action => (
+          <TouchableOpacity key={action.tab} style={styles.quickAction}
+            activeOpacity={0.75} onPress={() => setTab(action.tab)}>
+            <Text style={styles.quickActionIcon}>{action.icon}</Text>
+            <Text style={styles.quickActionLabel}>{action.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </Panel>
+  </View>
 
   <View style={{ marginTop: 7 }}>
     <Panel title={"COACH BUSINESS · " + dailySalesAdvice.length + " CONSEIL(S) ACTIF(S)"} compact tight>
@@ -3372,21 +3391,22 @@ pageTitle: {
     marginBottom: 11
   },
  dashboardStatGrid: {
-  width: '90%',
+  width: '100%',
   alignSelf: 'center',
 },
  dashboardStat: {
-  minHeight: 58,
-  paddingVertical: 3,
+  minHeight: 112,
+  paddingVertical: 10,
   paddingHorizontal: 4,
+  borderRadius: 16,
 },
  dashboardStatLabel: {
-  fontSize: 9,
-  marginBottom: 2,
+  fontSize: 11,
+  marginBottom: 4,
  },
  dashboardStatValue: {
   fontSize: 18,
-  marginTop: 3,
+  marginTop: 7,
  },
  stat: {
   flex: 1,
@@ -3584,7 +3604,7 @@ pageTitle: {
     backgroundColor: '#17130D',
     borderWidth: 1,
     borderColor: '#806334',
-    borderRadius: 4,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 10,
