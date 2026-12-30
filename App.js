@@ -3757,7 +3757,7 @@ navLabelActive: {
     fontWeight: '900',
     textShadowColor: '#B88636',
     textShadowRadius: 8
-  }
+  },
 
   referenceHero:{minHeight:208,marginHorizontal:-16,marginTop:-12,marginBottom:12,paddingHorizontal:20,paddingTop:12,paddingBottom:8,backgroundColor:'#050505',overflow:'hidden'},
   referenceHeroTop:{height:88,flexDirection:'row',alignItems:'center',zIndex:2},
