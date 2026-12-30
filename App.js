@@ -2180,170 +2180,72 @@ const salesGroups = useMemo(() => {
 </>}
 
 {tab === 'Accueil' && <>
-    <View style={styles.hero}>
-
-<Svg
-  width="100%"
-  height="132"
-  viewBox="0 0 360 205"
-  style={{ position: 'absolute', top: 0, left: 0 }}
->
-  <Defs>
-    <SvgGradient id="auroraGold" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#8B5B12" stopOpacity="0" />
-      <Stop offset="0.28" stopColor="#B77A1D" stopOpacity="0.65" />
-      <Stop offset="0.58" stopColor="#FFE7A0" stopOpacity="1" />
-      <Stop offset="0.82" stopColor="#D99A28" stopOpacity="0.75" />
-      <Stop offset="1" stopColor="#D99A28" stopOpacity="0" />
-    </SvgGradient>
-    <SvgGradient id="auroraShadow" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#8A5A10" stopOpacity="0" />
-      <Stop offset="0.45" stopColor="#D69B28" stopOpacity="0.28" />
-      <Stop offset="0.7" stopColor="#F4C95B" stopOpacity="0.48" />
-      <Stop offset="1" stopColor="#8A5A10" stopOpacity="0" />
-    </SvgGradient>
-    <SvgGradient id="auroraWhite" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#FFF7D6" stopOpacity="0" />
-      <Stop offset="0.5" stopColor="#FFF7D6" stopOpacity="0.95" />
-      <Stop offset="1" stopColor="#FFF7D6" stopOpacity="0" />
-    </SvgGradient>
-  </Defs>
-
-  {/* Aurore boréale supérieure gauche : rubans souples et superposés */}
-  <Path d="M-28 92 C18 53 53 22 103 -8 C83 22 48 59 -12 119 C-24 131 -31 119 -28 92Z" fill="url(#auroraShadow)" opacity="0.72" />
-  <Path d="M-30 83 C20 49 59 12 111 -18" stroke="#D59A2A" strokeWidth="19" opacity="0.16" fill="none" strokeLinecap="round" />
-  <Path d="M-29 82 C20 48 62 13 113 -18" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.8" fill="none" strokeLinecap="round" />
-  <Path d="M-23 96 C29 59 68 25 126 -8" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.9" fill="none" strokeLinecap="round" />
-  <Path d="M-18 119 C35 79 82 44 143 5" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
-  <Path d="M-8 145 C44 105 93 69 151 30" stroke="#D9AC54" strokeWidth="0.9" opacity="0.45" fill="none" strokeLinecap="round" />
-
-  {/* Aurore inférieure droite : grand mouvement courbe autour du logo */}
-  <Path d="M229 208 C270 177 309 143 370 81 L372 118 C321 162 282 191 245 218Z" fill="url(#auroraShadow)" opacity="0.7" />
-  <Path d="M226 207 C274 173 322 130 378 75" stroke="#D59A2A" strokeWidth="21" opacity="0.14" fill="none" strokeLinecap="round" />
-  <Path d="M226 205 C278 169 326 126 379 77" stroke="url(#auroraGold)" strokeWidth="8" opacity="0.82" fill="none" strokeLinecap="round" />
-  <Path d="M239 207 C290 173 337 134 390 91" stroke="url(#auroraWhite)" strokeWidth="2.1" opacity="0.92" fill="none" strokeLinecap="round" />
-  <Path d="M215 215 C270 185 318 149 375 105" stroke="url(#auroraGold)" strokeWidth="1.5" opacity="0.75" fill="none" strokeLinecap="round" />
-  <Path d="M251 211 C302 181 343 147 386 111" stroke="#E4B85A" strokeWidth="0.9" opacity="0.55" fill="none" strokeLinecap="round" />
-</Svg>
-
-
-  <View style={styles.heroUtilityRow}>
-    <View style={{ flex: 1 }} />
-    <View style={styles.heroActions}>
-      <TouchableOpacity onPress={() => setTab('Notifications')} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel="Ouvrir les notifications" style={{ padding: 5 }}>
-        <Svg width="25" height="27" viewBox="0 0 24 26">
-          <Path d="M5 18.5h14l-1.8-2.4V10a5.2 5.2 0 0 0-10.4 0v6.1L5 18.5Z" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinejoin="round" />
-          <Path d="M9.5 21c.7 1.8 4.3 1.8 5 0" stroke="#F6C943" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          {(db.products || []).some(p => val(p.qty) <= 1) && <Circle cx="18.5" cy="5" r="3" fill="#E33B32" />}
-        </Svg>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={() => setTab('Paramètres')} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel="Ouvrir les paramètres" style={{ padding: 4 }}>
-        <Svg width="27" height="27" viewBox="0 0 24 24">
-          <Path d="M10 2h4l.6 2.2a8 8 0 0 1 1.7.9l2.1-.8 2 3.5-1.6 1.6a8 8 0 0 1 0 2l1.6 1.6-2 3.5-2.1-.8a8 8 0 0 1-1.7.9L14 19h-4l-.6-2.2a8 8 0 0 1-1.7-.9l-2.1.8-2-3.5 1.6-1.6a8 8 0 0 1 0-2L3.6 8l2-3.5 2.1.8a8 8 0 0 1 1.7-.9L10 2Z" stroke="#F6C943" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
-          <Circle cx="12" cy="10.5" r="3" stroke="#F6C943" strokeWidth="1.6" fill="none" />
-        </Svg>
-      </TouchableOpacity>
-    </View>
-  </View>
-
-  <View style={styles.heroBrand}>
-    <Svg width="112" height="72" viewBox="0 0 112 82">
-      <Path d="M56 18 C45 3 55 -2 62 5 C69 12 60 18 56 24 L13 55 Q8 60 16 63 L96 63 Q104 60 98 55 Z"
-        stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M16 63 Q56 78 96 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8" />
+  <View style={styles.referenceHero}>
+    <Svg width="100%" height="170" viewBox="0 0 360 170" style={{position:'absolute',top:0,left:0}}>
+      <Defs>
+        <SvgGradient id="referenceGold" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#8B5B12" stopOpacity="0"/><Stop offset="0.35" stopColor="#D99A28" stopOpacity="0.72"/><Stop offset="0.58" stopColor="#FFF0B4" stopOpacity="1"/><Stop offset="0.82" stopColor="#D99A28" stopOpacity="0.75"/><Stop offset="1" stopColor="#8B5B12" stopOpacity="0"/></SvgGradient>
+        <SvgGradient id="referenceGreen" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1DCB75" stopOpacity="0"/><Stop offset="0.5" stopColor="#1DCB75" stopOpacity="0.42"/><Stop offset="1" stopColor="#1DCB75" stopOpacity="0"/></SvgGradient>
+      </Defs>
+      <Path d="M-25 88 C40 12 95 10 150 56 S255 150 385 55" stroke="url(#referenceGold)" strokeWidth="23" opacity="0.18" fill="none"/>
+      <Path d="M-25 88 C40 12 95 10 150 56 S255 150 385 55" stroke="url(#referenceGold)" strokeWidth="5" fill="none"/>
+      <Path d="M-15 105 C45 32 102 30 157 74 S270 158 380 78" stroke="url(#referenceGold)" strokeWidth="1.5" fill="none" opacity="0.85"/>
+      <Path d="M250 0 C270 50 292 90 325 145" stroke="url(#referenceGreen)" strokeWidth="24" fill="none" opacity="0.65"/>
     </Svg>
-    <Text style={styles.heroTitle}>Gestion Pro</Text>
-    <Text style={styles.heroGold}>Vêtements</Text>
-    <View style={styles.heroEmblem}>
-      <Text style={styles.heroEmblemText}>❯</Text>
+    <View style={styles.referenceHeroTop}>
+      <Svg width="82" height="70" viewBox="0 0 112 82"><Path d="M56 18 C45 3 55 -2 62 5 C69 12 60 18 56 24 L13 55 Q8 60 16 63 L96 63 Q104 60 98 55 Z" stroke="#F6C943" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round"/><Path d="M16 63 Q56 78 96 63" stroke="#D99D22" strokeWidth="2" fill="none" opacity="0.8"/></Svg>
+      <View style={{flex:1,marginLeft:10}}><Text style={styles.referenceHeroTitle}>Gestion Pro</Text><Text style={styles.referenceHeroSubtitle}>Achat • Revente</Text></View>
+      <TouchableOpacity onPress={()=>setTab('Paramètres')} activeOpacity={0.8} style={styles.referenceSettings}><Text style={{color:'#F6C943',fontSize:25,fontWeight:'700'}}>⚙</Text></TouchableOpacity>
     </View>
+    <View style={styles.referenceTaglineRow}><View style={styles.referenceTaglineLine}/><Text style={styles.referenceTagline}>GÉREZ • VENDEZ • BOOSTEZ</Text><View style={styles.referenceTaglineLine}/></View>
   </View>
-  </View>
-  
-<View style={styles.dashboardHeading}>
-  <Text style={[styles.pageTitle, { marginBottom: 0 }]}>Tableau de bord</Text>
 
-  <View style={{ alignItems: 'flex-end', position: 'relative', zIndex: 50 }}>
-    <TouchableOpacity
-      style={styles.monthFilter}
-      onPress={() => setShowPeriodMenu(!showPeriodMenu)}
-      activeOpacity={0.8}
-    >
-      <Text style={styles.monthFilterText}>{selectedPeriod}</Text>
-      <Text style={styles.monthArrow}>⌄</Text>
+  <View style={styles.referenceStats}>
+    <LinearGradient colors={['#0A321E','#104A2D','#061A11']} style={[styles.referenceStat,{borderColor:'#12B96B'}]}>
+      <Svg width="48" height="48" viewBox="0 0 48 48"><Path d="M5 38V28h7v10M18 38V20h7v18M31 38V12h7v26M5 20l12-9 8 4L42 3" stroke="#F4CF61" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round"/><Path d="M34 3h8v8" stroke="#43D58A" strokeWidth="3" fill="none"/></Svg>
+      <Text style={styles.referenceStatLabel}>CA</Text><Text numberOfLines={1} adjustsFontSizeToFit style={styles.referenceStatValue}>{euro(revenue)}</Text><Text style={styles.referenceStatBadge}>↗ Activité</Text>
+    </LinearGradient>
+    <LinearGradient colors={['#3A2A0D','#72501B','#211607']} style={styles.referenceStat}>
+      <Svg width="48" height="48" viewBox="0 0 48 48"><Path d="M4 7h6l5 25h23l6-18H12" stroke="#F4CF61" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/><Circle cx="18" cy="39" r="3.5" fill="#F4CF61"/><Circle cx="36" cy="39" r="3.5" fill="#F4CF61"/></Svg>
+      <Text style={styles.referenceStatLabel}>Ventes</Text><Text numberOfLines={1} adjustsFontSizeToFit style={styles.referenceStatValue}>{dashboardSales.reduce((sum,sale)=>sum+val(sale.qty),0)}</Text><Text style={styles.referenceStatBadge}>↗ Transactions</Text>
+    </LinearGradient>
+    <LinearGradient colors={['#3A2A0D','#72501B','#211607']} style={styles.referenceStat}>
+      <Svg width="48" height="48" viewBox="0 0 48 48"><Path d="M15 7h18v8c0 10-4 15-9 15s-9-5-9-15V7Z" stroke="#F4CF61" strokeWidth="3.2" fill="none"/><Path d="M15 12H7v5c0 6 4 9 10 9M33 12h8v5c0 6-4 9-10 9M24 30v9M16 42h16" stroke="#F4CF61" strokeWidth="3" fill="none" strokeLinecap="round"/></Svg>
+      <Text style={styles.referenceStatLabel}>Bénéfices</Text><Text numberOfLines={1} adjustsFontSizeToFit style={styles.referenceStatValue}>{euro(netProfit)}</Text><Text style={styles.referenceStatBadge}>↗ Résultat net</Text>
+    </LinearGradient>
+  </View>
+
+  <TouchableOpacity onPress={()=>setTab('Stock')} activeOpacity={0.85} style={styles.referenceStockCard}>
+    <View style={styles.referenceSectionHead}><View style={styles.referenceSectionHeadLeft}><Text style={styles.referenceSectionIcon}>⬡</Text><Text style={styles.referenceSectionTitle}>Stock</Text></View><Text style={styles.referenceSectionLink}>{stockQty} articles  ›</Text></View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingRight:2}}>
+      {products.filter(p=>val(p.qty)>0).slice(0,5).map((product,index)=><TouchableOpacity key={product.id||index} onPress={()=>setTab('Stock')} activeOpacity={0.8} style={styles.referenceProductThumb}>{!!product.photos?.[0]?<Image source={{uri:product.photos[0]}} style={styles.referenceProductImage} resizeMode="cover"/>:<View style={styles.referenceProductPlaceholder}><Text style={{color:'#D6B36A',fontSize:28}}>♧</Text></View>}</TouchableOpacity>)}
+      <TouchableOpacity onPress={()=>{resetProductForm();setTab('Nouvel article');}} style={styles.referenceAddThumb} activeOpacity={0.8}><Text style={{color:'#F4C95B',fontSize:34,lineHeight:38}}>＋</Text><Text style={styles.referenceAddText}>Ajouter</Text></TouchableOpacity>
+    </ScrollView>
+  </TouchableOpacity>
+
+  <View style={styles.referenceRecentGrid}>
+    <TouchableOpacity activeOpacity={0.85} onPress={()=>setTab('Ventes')} style={styles.referenceRecentCard}>
+      <View style={styles.referenceRecentHeading}><Text style={styles.referenceRecentIcon}>◇</Text><Text style={styles.referenceRecentTitle}>Dernière vente</Text></View>
+      {(()=>{const sale=dashboardSales[dashboardSales.length-1];const product=sale&&products.find(p=>p.id===sale.productId);return sale?<View style={styles.referenceRecentBody}>{!!product?.photos?.[0]?<Image source={{uri:product.photos[0]}} style={styles.referenceRecentImage} resizeMode="cover"/>:<View style={styles.referenceRecentImageFallback}><Text style={{color:GOLD,fontSize:26}}>♧</Text></View>}<View style={{flex:1,minWidth:0}}><Text numberOfLines={2} style={styles.referenceRecentName}>{sale.product||product?.name||'Article vendu'}</Text><Text style={styles.referenceRecentPrice}>{euro(val(sale.price)*val(sale.qty))}</Text><Text style={styles.referenceRecentDate}>▦ {sale.date||'Date inconnue'}</Text></View></View>:<Text style={styles.referenceEmpty}>Aucune vente sur cette période.</Text>})()}
+      <View style={styles.referencePill}><Text style={styles.referencePillText}>✓ {(()=>{const sale=dashboardSales[dashboardSales.length-1];return sale?euro(val(sale.price)*val(sale.qty)-val(sale.cost)*val(sale.qty)-val(sale.fees))+' de bénéfice':'Voir les ventes';})()}</Text></View>
     </TouchableOpacity>
-
-    {showPeriodMenu && (
-      <View style={{
-        position: 'absolute',
-        top: 42,
-        right: 0,
-        minWidth: 132,
-        alignItems: 'stretch',
-        gap: 5,
-        padding: 6,
-        borderRadius: 14,
-        backgroundColor: '#080807',
-        borderWidth: 1,
-        borderColor: '#D6B36A',
-        zIndex: 50,
-        elevation: 18,
-        shadowColor: '#D6A53D',
-        shadowOpacity: 0.35,
-        shadowRadius: 10,
-      }}>
-        {['Ce mois', 'Mois dernier', 'Cette année', 'Tout'].filter(item => item !== selectedPeriod).map(item => (
-          <TouchableOpacity
-            key={item}
-            style={{
-              minHeight: 34,
-              justifyContent: 'center',
-              paddingHorizontal: 10,
-              borderRadius: 9,
-              backgroundColor: '#17130C',
-              borderWidth: 1,
-              borderColor: '#6E5426',
-            }}
-            onPress={() => {
-              setSelectedPeriod(item);
-              setShowPeriodMenu(false);
-            }}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.monthFilterText, { fontSize: 11 }]}>{item}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    )}
-  </View>
-</View>
-
-
-<View style={[styles.statGrid, styles.dashboardStatGrid]}>
-  <Stat label="Chiffre d’affaires" value={euro(revenue)} compact />
-  <Stat label="Ventes" value={dashboardSales.reduce((sum, sale) => sum + val(sale.qty), 0)} compact />
-  <Stat label="Bénéfices" value={euro(netProfit)} compact />
-</View>
-
-  <View style={{ marginTop: 7 }}>
-    <Panel title="ACTIONS RAPIDES" compact tight>
-      <View style={styles.quickActionsGrid}>
-        {[
-          { label: 'Ajouter une vente', icon: '🛒', tab: 'Nouvelle vente' },
-          { label: 'Ajouter un achat', icon: '🧺', tab: 'Nouvel achat' },
-          { label: 'Voir le stock', icon: '📦', tab: 'Stock' },
-          { label: 'Analyser', icon: '📊', tab: 'Analyse' },
-        ].map(action => (
-          <TouchableOpacity key={action.tab} style={styles.quickAction}
-            activeOpacity={0.75} onPress={() => setTab(action.tab)}>
-            <Text style={styles.quickActionIcon}>{action.icon}</Text>
-            <Text style={styles.quickActionLabel}>{action.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </Panel>
+    <TouchableOpacity activeOpacity={0.85} onPress={()=>setTab('Achats')} style={styles.referenceRecentCard}>
+      <View style={styles.referenceRecentHeading}><Text style={styles.referenceRecentIcon}>🛒</Text><Text style={styles.referenceRecentTitle}>Dernier achat</Text></View>
+      {(()=>{const purchase=purchases[purchases.length-1];const product=purchase&&products.find(p=>p.id===purchase.productId);return purchase?<View style={styles.referenceRecentBody}>{!!product?.photos?.[0]?<Image source={{uri:product.photos[0]}} style={styles.referenceRecentImage} resizeMode="cover"/>:<View style={styles.referenceRecentImageFallback}><Text style={{color:GOLD,fontSize:26}}>♧</Text></View>}<View style={{flex:1,minWidth:0}}><Text numberOfLines={2} style={styles.referenceRecentName}>{purchase.product||product?.name||'Article acheté'}</Text><Text style={styles.referenceRecentPrice}>{euro(val(purchase.total||purchase.cost))}</Text><Text style={styles.referenceRecentDate}>▦ {purchase.date||'Date inconnue'}</Text></View></View>:<Text style={styles.referenceEmpty}>Aucun achat enregistré.</Text>})()}
+      <View style={styles.referencePill}><Text style={styles.referencePillText}>− {(()=>{const purchase=purchases[purchases.length-1];return purchase?euro(val(purchase.total||purchase.cost)):'Voir les achats';})()}</Text></View>
+    </TouchableOpacity>
   </View>
 
+  <View style={styles.referenceAnalytics}>
+    <View style={styles.referenceAnalyticsHeader}>
+      <View style={styles.referenceSectionHeadLeft}><Text style={styles.referenceSectionIcon}>▥</Text><Text style={styles.referenceSectionTitle}>Analyse rapide</Text></View>
+      <View style={{alignItems:'flex-end',position:'relative',zIndex:30}}>
+        <TouchableOpacity style={styles.referencePeriodButton} onPress={()=>setShowPeriodMenu(!showPeriodMenu)} activeOpacity={0.8}><Text style={styles.referencePeriodText}>{selectedPeriod}</Text><Text style={styles.referencePeriodText}>⌄</Text></TouchableOpacity>
+        {showPeriodMenu&&<View style={styles.referencePeriodMenu}>{['Ce mois','Mois dernier','Cette année','Tout'].filter(item=>item!==selectedPeriod).map(item=><TouchableOpacity key={item} onPress={()=>{setSelectedPeriod(item);setShowPeriodMenu(false);}} style={styles.referencePeriodOption}><Text style={styles.referencePeriodText}>{item}</Text></TouchableOpacity>)}</View>}
+      </View>
+    </View>
+    <DashboardLineChart items={dashboardSales.slice(-7).map((sale,index)=>({key:sale.id||String(index),label:String(sale.date||'').slice(5),ca:val(sale.price)*val(sale.qty)}))}/>
+  </View>
+  <View style={styles.referenceDashboardHeading}><Text style={styles.referenceDashboardHeadingText}>Votre activité</Text><Text style={styles.referenceDashboardCaption}>Pilotage complet de votre achat-revente</Text></View>
   <View style={{ marginTop: 7 }}>
     <Panel title={"COACH BUSINESS · " + dailySalesAdvice.length + " CONSEIL(S) ACTIF(S)"} compact tight>
       <Text style={{ color: '#A99F8D', fontSize: 9, marginBottom: 7 }}>Conseils IA sur l’achat-revente, Vinted, la vente et la rentabilité. Coche chaque conseil une fois réalisé : il sera archivé.</Text>
@@ -3856,4 +3758,52 @@ navLabelActive: {
     textShadowColor: '#B88636',
     textShadowRadius: 8
   }
+
+  referenceHero:{minHeight:208,marginHorizontal:-16,marginTop:-12,marginBottom:12,paddingHorizontal:20,paddingTop:12,paddingBottom:8,backgroundColor:'#050505',overflow:'hidden'},
+  referenceHeroTop:{height:88,flexDirection:'row',alignItems:'center',zIndex:2},
+  referenceHeroTitle:{color:'#FFFFFF',fontSize:29,fontWeight:'900',letterSpacing:-0.8},
+  referenceHeroSubtitle:{color:'#F0C45B',fontSize:19,fontWeight:'800'},
+  referenceSettings:{width:48,height:48,borderRadius:24,borderWidth:2,borderColor:'#E8B94F',alignItems:'center',justifyContent:'center',marginLeft:5},
+  referenceTaglineRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,marginTop:14},
+  referenceTaglineLine:{height:1.5,flex:1,backgroundColor:'#D6AD60'},
+  referenceTagline:{color:'#F0C45B',fontSize:10,fontWeight:'900',letterSpacing:2.5},
+  referenceStats:{flexDirection:'row',gap:8,marginBottom:12},
+  referenceStat:{flex:1,minWidth:0,minHeight:132,borderRadius:17,borderWidth:1.5,borderColor:'#C08B2A',paddingVertical:10,paddingHorizontal:5,alignItems:'center',justifyContent:'center',shadowColor:'#D6AD60',shadowOpacity:0.22,shadowRadius:8,elevation:4},
+  referenceStatLabel:{color:'#FFFFFF',fontSize:11,fontWeight:'800',marginTop:4},
+  referenceStatValue:{color:'#FFFFFF',fontSize:19,fontWeight:'900',marginTop:7,maxWidth:'100%'},
+  referenceStatBadge:{color:'#F7D36E',fontSize:8,fontWeight:'900',marginTop:7,backgroundColor:'#3B2A0B',borderWidth:1,borderColor:'#8B671D',borderRadius:18,paddingHorizontal:9,paddingVertical:5,overflow:'hidden'},
+  referenceStockCard:{backgroundColor:'#0D0C0B',borderWidth:1.5,borderColor:'#6C5126',borderRadius:22,padding:13,marginBottom:12,shadowColor:'#D6AD60',shadowOpacity:0.12,shadowRadius:8,elevation:2},
+  referenceSectionHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:10},
+  referenceSectionHeadLeft:{flexDirection:'row',alignItems:'center',gap:10},
+  referenceSectionIcon:{color:'#F0C45B',fontSize:28,fontWeight:'800'},
+  referenceSectionTitle:{color:'#FFFFFF',fontSize:20,fontWeight:'900',letterSpacing:-0.4},
+  referenceSectionLink:{color:'#EDE8DE',fontSize:12,fontWeight:'700'},
+  referenceProductThumb:{width:78,height:88,borderRadius:13,overflow:'hidden',backgroundColor:'#E6E0D7'},
+  referenceProductImage:{width:'100%',height:'100%'},
+  referenceProductPlaceholder:{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:'#17130D'},
+  referenceAddThumb:{width:78,height:88,borderRadius:13,borderWidth:1.5,borderColor:'#5A472B',backgroundColor:'#100F0D',alignItems:'center',justifyContent:'center'},
+  referenceAddText:{color:'#F0C45B',fontSize:11,fontWeight:'800'},
+  referenceRecentGrid:{flexDirection:'row',gap:9,marginBottom:12},
+  referenceRecentCard:{flex:1,minWidth:0,backgroundColor:'#0D0C0B',borderWidth:1.5,borderColor:'#6C5126',borderRadius:20,padding:10},
+  referenceRecentHeading:{flexDirection:'row',alignItems:'center',gap:7,marginBottom:9},
+  referenceRecentIcon:{color:'#F0C45B',fontSize:22,fontWeight:'900'},
+  referenceRecentTitle:{color:'#FFFFFF',fontSize:14,fontWeight:'900',flexShrink:1},
+  referenceRecentBody:{flexDirection:'row',alignItems:'center',gap:8,minHeight:84},
+  referenceRecentImage:{width:70,height:82,borderRadius:12,backgroundColor:'#E8E2D9'},
+  referenceRecentImageFallback:{width:70,height:82,borderRadius:12,backgroundColor:'#17130D',alignItems:'center',justifyContent:'center'},
+  referenceRecentName:{color:'#FFFFFF',fontSize:12,fontWeight:'700',lineHeight:16},
+  referenceRecentPrice:{color:'#F0C45B',fontSize:19,fontWeight:'900',marginTop:4},
+  referenceRecentDate:{color:'#C4BDAF',fontSize:9,marginTop:5},
+  referenceEmpty:{color:'#AAA08E',fontSize:10,lineHeight:15,paddingVertical:12},
+  referencePill:{borderWidth:1.5,borderColor:'#E5B63E',borderRadius:22,paddingVertical:7,paddingHorizontal:5,marginTop:9,alignItems:'center'},
+  referencePillText:{color:'#F5CD63',fontSize:10,fontWeight:'900',textAlign:'center'},
+  referenceAnalytics:{backgroundColor:'#0D0C0B',borderWidth:1.5,borderColor:'#76571F',borderRadius:21,padding:12,marginBottom:13,overflow:'hidden'},
+  referenceAnalyticsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+  referencePeriodButton:{flexDirection:'row',alignItems:'center',gap:8,borderRadius:20,borderWidth:1,borderColor:'#82765F',paddingHorizontal:10,paddingVertical:5,backgroundColor:'#101010'},
+  referencePeriodText:{color:'#FFFFFF',fontSize:11,fontWeight:'800'},
+  referencePeriodMenu:{position:'absolute',top:34,right:0,minWidth:125,backgroundColor:'#080807',borderWidth:1,borderColor:'#D6B36A',borderRadius:12,padding:5,zIndex:50,elevation:20},
+  referencePeriodOption:{paddingHorizontal:9,paddingVertical:9,borderRadius:8,backgroundColor:'#17130C',marginBottom:3},
+  referenceDashboardHeading:{marginTop:3,marginBottom:8,paddingHorizontal:3},
+  referenceDashboardHeadingText:{color:'#FFFFFF',fontSize:18,fontWeight:'900'},
+  referenceDashboardCaption:{color:'#A99F8D',fontSize:10,marginTop:3},
 });
