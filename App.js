@@ -3174,14 +3174,15 @@ root: {
   },
   brand: {
     color: '#F0CF83',
-    fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 2.5
+    fontFamily: 'serif',
+    fontSize: 21,
+    fontWeight: '700',
+    letterSpacing: 1.1
   },
   subtitle: {
     color: '#A99B7E',
-    fontSize: 8,
-    letterSpacing: 1.5,
+    fontSize: 9,
+    letterSpacing: 2,
     marginTop: 5
   },
   topIcon: {
@@ -3199,7 +3200,7 @@ root: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     marginTop: 10, marginBottom: 18, paddingVertical: 13,
     paddingHorizontal: 14, backgroundColor: '#171512',
-    borderRadius: 16, borderWidth: 1, borderColor: '#4B3A20'
+    borderRadius: 4, borderWidth: 1, borderColor: '#4B3A20'
   },
   simplePageHeaderMark: { width: 4, height: 34, borderRadius: 4, backgroundColor: '#D6B36A' },
   simplePageHeaderTitle: { color: '#F6E7C5', fontSize: 20, fontWeight: '800', letterSpacing: 0.2 },
@@ -3391,7 +3392,7 @@ pageTitle: {
   flex: 1,
   minWidth: 0,
   borderWidth: 1.5,
-  borderRadius: 14,
+  borderRadius: 4,
   padding: 12,
   minHeight: 112,
   justifyContent: 'center',
@@ -3435,10 +3436,14 @@ pageTitle: {
   paddingVertical: 6,
 },
   panel: {
-  backgroundColor: '#171614', borderRadius: 15,
-  borderWidth: 1, borderColor: '#403522',
-  padding: 14, marginBottom: 10, elevation: 1
-}, 
+    backgroundColor: '#161519',
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#6A542B',
+    padding: 14,
+    marginBottom: 10,
+    elevation: 1
+  }, 
   panelTitle: {
     color: '#E7C783', fontSize: 11, fontWeight: '800',
     letterSpacing: 0.7, marginBottom: 10
@@ -3579,7 +3584,7 @@ pageTitle: {
     backgroundColor: '#17130D',
     borderWidth: 1,
     borderColor: '#806334',
-    borderRadius: 15,
+    borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 10,
@@ -3604,7 +3609,7 @@ pageTitle: {
   paddingTop: 14,
   paddingBottom: 8,
   backgroundColor: '#15130F',
-  borderRadius: 16,
+  borderRadius: 4,
   borderWidth: 1,
   borderColor: '#5E4929',
   paddingHorizontal: 10,
@@ -3653,7 +3658,7 @@ pageTitle: {
 },
   itemCard: {
   backgroundColor: '#15130F',
-  borderRadius: 17,
+  borderRadius: 4,
   borderWidth: 1,
   borderColor: '#806334',
   padding: 14,
